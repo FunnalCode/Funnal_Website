@@ -13,16 +13,20 @@ async function tvPayout(game,g,note){if(g<=0)return;try{await writeDay(S.me,G.to
 /* ---------- 21 against Bill ---------- */
 const BJ={};const bjVal=h=>{let v=0,a=0;h.forEach(c=>{v+=c.r>=11&&c.r<=13?10:c.r===14?11:c.r;if(c.r===14)a++;});while(v>21&&a){v-=10;a--;}return v;};
 ACT.bjStart=async()=>{const st=await tvStakePay('21');if(!st)return;Object.assign(BJ,{deck:newDeck(),p:[],d:[],st,done:false,msg:''});BJ.p.push(BJ.deck.pop(),BJ.deck.pop());BJ.d.push(BJ.deck.pop(),BJ.deck.pop());
-  if(bjVal(BJ.p)===21){await bjEnd();return;}bjShow();};
-function bjShow(){const T=TV();openModal(`<div class="tvGame"><h2>21 with Bill</h2><p class="tiny muted">Stake ${BJ.st}</p>
+  if(bjVal(BJ.p)===21||bjVal(BJ.d)===21){await bjEnd();return;}bjShow();};// 1 Dec: Bill's blackjack shows at once (it used to wait until you stood)
+function bjShow(){const T=TV();openModal(`<div class="tvGame"><h2>21 with Bill</h2><p class="tiny muted">Stake ${fmtN(BJ.st)} · blackjack pays 3 to 2 · five cards without busting wins 2 to 1</p>
   <div class="hand"><small>Bill${BJ.done?` · ${bjVal(BJ.d)}`:''}</small><div>${BJ.d.map((c,i)=>cardHtml(c,!BJ.done&&i===1)).join('')}</div></div>
-  <div class="hand"><small>You · ${bjVal(BJ.p)}</small><div>${BJ.p.map(c=>cardHtml(c)).join('')}</div></div>
+  <div class="hand"><small>You · ${bjVal(BJ.p)}${!BJ.done&&BJ.p.length>=3?` · ${5-BJ.p.length} more for a five-card trick`:''}</small><div>${BJ.p.map(c=>cardHtml(c)).join('')}</div></div>
   ${BJ.msg?`<p class="gameMsg">${BJ.msg}</p>`:''}
   <div class="row">${BJ.done?`<button class="btn primary" data-act="bjStart">Deal again (${tvStakeNow()})</button><button class="btn ghost" data-act="closeModal">Leave the table</button>`:`<button class="btn primary" data-act="bjHit">Hit</button><button class="btn" data-act="bjStand">Stand</button>`}</div></div>`);}
-ACT.bjHit=async()=>{if(BJ.done)return;BJ.p.push(BJ.deck.pop());if(bjVal(BJ.p)>21){BJ.done=true;BJ.msg=`Bust. ${esc(TV().lose21||'')}`;SND.err();bjShow();}else if(bjVal(BJ.p)===21)await ACT.bjStand();else bjShow();};
+ACT.bjHit=async()=>{if(BJ.done||BJ.p.length>=5)return;BJ.p.push(BJ.deck.pop());
+  // 1 Dec: five cards without going bust is a five-card trick and wins outright, 2 to 1
+  if(BJ.p.length===5&&bjVal(BJ.p)<=21){BJ.done=true;const g=BJ.st*3;BJ.msg=`Five-card trick! Five cards and still standing beats anything Bill holds: +${fmtN(g-BJ.st)} ${CN}. Bill counts your cards twice, just to be sure.`;bjShow();await tvPayout('21',g,'five');return;}
+  if(bjVal(BJ.p)>21){BJ.done=true;BJ.msg=`Bust. ${esc(TV().lose21||'')}`;SND.err();bjShow();}else if(bjVal(BJ.p)===21)await ACT.bjStand();else bjShow();};
 ACT.bjStand=async()=>{if(BJ.done)return;while(bjVal(BJ.d)<17)BJ.d.push(BJ.deck.pop());await bjEnd();};
 async function bjEnd(){BJ.done=true;const T=TV();const pv=bjVal(BJ.p),dv=bjVal(BJ.d),nat=pv===21&&BJ.p.length===2;
   if(nat&&!(dv===21&&BJ.d.length===2)){const g=Math.floor(BJ.st*2.5);BJ.msg=`Blackjack! +${g-BJ.st} ${CN}. ${esc(T.bj21||'')}`;await tvPayout('21',g,'blackjack');}
+  else if(dv===21&&BJ.d.length===2&&!nat){BJ.msg=`Bill turns over a blackjack. ${esc(T.lose21||'')}`;SND.err();}
   else if(pv>21){BJ.msg=`Bust. ${esc(T.lose21||'')}`;}
   else if(dv>21||pv>dv){BJ.msg=`${dv>21?'Bill busts. ':''}You win +${BJ.st} ${CN}. ${esc(T.win21||'')}`;await tvPayout('21',BJ.st*2,'win');}
   else if(pv===dv){BJ.msg=`Push. Stake back. ${esc(T.push21||'')}`;await tvPayout('21',BJ.st,'push');}
@@ -49,11 +53,11 @@ function garyTurn(){const b=LD.bid;const mine=LD.gary.filter(d=>d===b.f).length;
   if(pTrue<(bluffy?.18:.42)){LD.msg=`Gary squawks: "LIAR!"`;return ldReveal('gary');}
   const cnt=[0,0,0,0,0,0,0];LD.gary.forEach(d=>cnt[d]++);let best=1;for(let f=2;f<=6;f++)if(cnt[f]>cnt[best]||(cnt[f]===cnt[best]&&f>best))best=f;
   let nb=best>b.f?{q:b.q,f:best}:{q:b.q+1,f:best};if(bluffy&&Math.random()<.4)nb={q:b.q+1,f:b.f};if(nb.q>10){LD.msg='Gary squawks: "LIAR!"';return ldReveal('gary');}
-  LD.bid=nb;LD.by='gary';LD.q=nb.q;LD.f=nb.f;LD.msg=`Gary bids <b>${nb.q} × ${pips[nb.f]}</b>. ${hPick(['He looks very calm. Too calm.','He is sweating. Gulls don\'t sweat.','He winks at you. It\'s horrible.','He taps the cup twice.'],Math.random())} Raise, or call him a liar.`;ldShow();}
+  LD.bid=nb;LD.by='gary';if(nb.f<6){LD.q=nb.q;LD.f=nb.f+1;}else{LD.q=Math.min(10,nb.q+1);LD.f=nb.f;}/* 1 Dec: your next bid starts one step above his */LD.msg=`Gary bids <b>${nb.q} × ${pips[nb.f]}</b>. ${hPick(['He looks very calm. Too calm.','He is sweating. Gulls don\'t sweat.','He winks at you. It\'s horrible.','He taps the cup twice.'],Math.random())} Raise, or call him a liar.`;ldShow();}
 ACT.ldCall=()=>{if(LD.by!=='gary')return;LD.msg='You slam the table: "LIAR!"';ldReveal('me');};
 async function ldReveal(caller){LD.done=true;const T=TV().dice||{};const b=LD.bid;const total=[...LD.me,...LD.gary].filter(d=>d===b.f).length;const bidTrue=total>=b.q;
   let win=caller==='me'?!bidTrue:bidTrue;let note='';if(!win&&Math.random()<.1){win=true;note=' '+esc(T.caught||'Caught him cheating!');}
-  LD.msg+=` There ${total===1?'is':'are'} <b>${total} × ${pips[b.f]}</b>. ${win?`You win +${LD.st} ${CN}.${note||' '+esc(T.win||'')}`:`Gary wins. ${esc(T.lose||'')}`}`;if(win)await tvPayout('dice',LD.st*2,note?'caught':'win');else SND.err();ldShow();}
+  LD.msg+=` There ${total===1?'is':'are'} <b>${total} × ${pips[b.f]}</b>. ${win?`You win +${LD.st} ${CN}.${note||' '+esc(T.win||'')}`:(/^Gary wins/i.test(T.lose||'')?esc(T.lose):`Gary wins. ${esc(T.lose||'')}`)}`;if(win)await tvPayout('dice',LD.st*2,note?'caught':'win');else SND.err();ldShow();}
 
 /* ---------- Pirate Poker against Old Pete and One-Eyed Sal ---------- */
 function evalHand(h){const rs=h.map(c=>c.r).sort((a,b)=>b-a);const cnt={};rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);const groups=Object.entries(cnt).map(([r,n])=>[n,+r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);

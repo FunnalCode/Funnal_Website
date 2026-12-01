@@ -93,7 +93,8 @@ function drawLiArt(cv,t){if(typeof hdCanvas==='function')hdCanvas(cv,140/300);co
     if(crew){c.save();c.translate(-15,-10+Math.sin(t/800)*.5);c.translate(36,48);c.scale(.72,.72);c.translate(-36,-48);c.globalAlpha=.92;fishBoat(t+800);c.restore();}
     c.save();c.translate(crew?6:0,Math.sin(t/900+1)*.5);fishBoat(t);c.restore();}
   else{const g=c.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#3A3F6A');g.addColorStop(.55,'#6A6A9A');g.addColorStop(.56,'#3E5F86');g.addColorStop(1,'#1C2E4A');c.fillStyle=g;c.fillRect(0,0,W2,H2);
-    for(let i=0;i<14;i++){const x=(i*23+t/30)%W2,y=(i*13+t/14)%40;line(c,x,y,x-1.4,y+4,'rgba(200,210,255,.35)',.4);}
+    /* 1 Dec: the new rain in miniature: two depths, each drop its own speed and length, leaning with the wind */
+    {const gust=Math.sin(t/2300)*.2;[[18,.3,3.2,.3,.28],[9,.55,5.4,.5,.5]].forEach(([n,spd,len,w,a],L)=>{c.strokeStyle=`rgba(205,218,238,${a})`;c.lineWidth=w;c.beginPath();for(let i=0;i<n;i++){const r=h32('lr'+L+'_'+i)>>>0;const v=spd*(.8+((r%100)/100)*.5);const p=((t*v/700)+(r%1000)/1000)%1;const y=-4+p*(H2*.62),x=((((r>>>10)%1000)/1000*W2)+p*30*(.3+gust))%W2;const l=len*(.7+((r>>>4)%10)/20);c.moveTo(x,y);c.lineTo(x-l*(.3+gust),y+l);}c.stroke();});}
     if(Math.sin(t/700)>.92){c.fillStyle='rgba(255,255,255,.15)';c.fillRect(0,0,W2,H2);}
     const prev=THEME.scene;try{THEME.scene=null;drawBoss(c,{type:'kraken',col:'#9B5DE5',eye:'#3F3A30'},108,40,12,.8,t,false,46);}catch(e){}THEME.scene=prev;
     const crewM=liSplit(S.view.lockMode||'hunt').crew;const monBoat=(t)=>{

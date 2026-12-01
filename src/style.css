@@ -2176,3 +2176,20 @@ html[data-hc-theme=dark] #crm .cCard.wCold{border-color:rgba(127,170,210,.35)}
 button.lvDyeSlot.lvDyeRm{font-family:inherit;background:none;cursor:pointer;padding-right:4px}
 button.lvDyeSlot.lvDyeRm b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(127,127,127,.18);font-size:13px;line-height:1;margin-left:2px}
 button.lvDyeSlot.lvDyeRm:hover b{background:#C0392B;color:#fff}
+/* 1 Dec: darts on a real board */
+.tvGame .dartCv{display:block;width:100%;max-width:380px;height:auto;margin:6px auto 8px;border-radius:12px;cursor:crosshair;touch-action:manipulation}
+.tvGame .dtScores{max-width:380px;margin:0 auto 6px;text-align:left}
+.tvGame .dtScores .li{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.tvGame .dtTot{font-size:20px;min-width:36px;text-align:right}
+.tvGame .dtTot.me{color:#C98A1E}.tvGame .dtTot.them{color:#4A7EC2}
+html[data-hc-theme=dark] .tvGame .dtTot.me{color:#F2C462}html[data-hc-theme=dark] .tvGame .dtTot.them{color:#8FB4E8}
+/* 1 Dec: cards and dice keep real ivory faces in dark mode (the dark faces hid the dice pips completely) */
+html[data-hc-theme=dark] .sheet .pc{background:#ECE5D4;border-color:#8A7F6C;color:#2A2730;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+html[data-hc-theme=dark] .sheet .pc.red{color:#B0102A}
+html[data-hc-theme=dark] .sheet .pc.back{background:repeating-linear-gradient(45deg,#7A3E22 0 6px,#8E4C2C 6px 12px);border-color:#5C2E18}
+html[data-hc-theme=dark] .sheet .pc.sel{border-color:#E8B43A;box-shadow:0 0 0 2px #E8B43A}
+html[data-hc-theme=dark] .sheet .die{background:#ECE5D4;border-color:#8A7F6C;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+html[data-hc-theme=dark] .sheet .die.mine{background:#F5E2B8;border-color:#C99A55}
+html[data-hc-theme=dark] .sheet .die i.on,html[data-hc-theme=dark] .sheet .dieS i.on{background:#2A2730}
+html[data-hc-theme=dark] .sheet .dieS{background:#ECE5D4;border-color:#8A7F6C}
+html[data-hc-theme=dark] .sheet .chip.on .dieS{border-color:#F2C462}
