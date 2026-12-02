@@ -22,7 +22,10 @@ function billRoundDue(){return !!(G&&S.me&&tvTargetHit(S.me)&&!tvDayHas(S.me,x=>
 
 /* ============================== 2. The new-client party ============================== */
 DRINKS.push({id:'dk_party',name:'The Signing Sour',kind:'party',price:0,glass:'coupe',col:'#F2C462',desc:'Poured for a new client. Gold, fizzy, gone in a minute.'});DRINK_BY.dk_party=DRINKS[DRINKS.length-1];
-function partyNow(){const ps=(C().parties)||{};const now=Date.now();let best=null;for(const id in ps){const x=ps[id];if(x&&x.until>now&&x.at<=now+60000&&(!best||x.at>best.at))best={id,...x};}return best;}
+// a client logged with the Client button on the game bar throws the party too (named from the pipeline if the handle matches)
+function partyName(h){h=String(h||'').replace(/^@/,'').trim();const r=(typeof PIPE!=='undefined'&&PIPE.rows||[]).find(x=>x.insta&&String(x.insta).replace(/^@/,'').toLowerCase()===h.toLowerCase());return (r&&r.business)||h||'a new client';}
+function partyNow(){const now=Date.now();let best=null;const ps=(C().parties)||{};for(const id in ps){const x=ps[id];if(x&&x.until>now&&x.at<=now+60000&&(!best||x.at>best.at))best={id,...x};}
+  try{(G&&G.evs||[]).forEach(e=>{if(e.k!=='c'||!e.date)return;const until=londonTs(addDays(e.date,1),1439)+60000;if(until<=now)return;const nm=partyName(e.pr).slice(0,40);if(Object.values(ps).some(x=>x&&x.until>now&&String(x.name).toLowerCase()===nm.toLowerCase()))return;const at=e.t||now;if(!best||at>best.at)best={id:'ev_'+e.id,name:nm,by:e.pid,at,until};});}catch(e){}return best;}
 const partyDrinkName=pt=>`${String(pt.name||'New Client').replace(/^the\s+/i,'')} Sour`;
 function partyDrinkTaken(pt,p){return tvDayHas(p||S.me,x=>x.onhouse==='party_'+pt.id);}
 async function tvThrowParty(r){if(!r||!G)return;const until=londonTs(addDays(G.today,1),1439)+60000;
