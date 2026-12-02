@@ -23,8 +23,8 @@ function drawBoard(c,t,darts,aim,fly){c.fillStyle='#5A3A26';c.fillRect(0,0,240,1
   c.strokeStyle='rgba(200,200,200,.5)';c.lineWidth=.3;[DB.r,DB.dbl,DB.tre1,DB.tre0].forEach(r=>{c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke();});
   disc(c,cx,cy,DB.ob,'#2F8F4E');disc(c,cx,cy,DB.bull,'#C8102E');
   // darts already thrown: gold flights are yours, blue are theirs
-  (darts||[]).forEach(d=>dartSprite(c,d.x,d.y,d.who==='them'?'#4A7EC2':'#E0A030',1));
-  if(fly){const u=fly.u,x=fly.x+(1-u)*120,y=fly.y-(1-u)*30-Math.sin(u*Math.PI)*22;dartSprite(c,x,y,fly.who==='them'?'#4A7EC2':'#E0A030',1);}
+  (darts||[]).forEach(d=>{if(d.who==='ghost'){const a=.55+.25*Math.sin(t/240+d.x);c.save();c.globalCompositeOperation='lighter';glowAt(c,d.x,d.y,6,'150,220,255',.6*a);c.restore();disc(c,d.x,d.y,1.3,`rgba(200,240,255,${a})`);}else dartSprite(c,d.x,d.y,d.who==='them'?'#4A7EC2':'#E0A030',1);});
+  if(fly&&fly.who!=='ghost'){const u=fly.u,x=fly.x+(1-u)*120,y=fly.y-(1-u)*30-Math.sin(u*Math.PI)*22;dartSprite(c,x,y,fly.who==='them'?'#4A7EC2':'#E0A030',1);}
   if(aim){const [x,y]=aim;c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=.9;c.beginPath();c.arc(x,y,5,0,TAU);c.stroke();
     c.beginPath();c.moveTo(x-8,y);c.lineTo(x-2.5,y);c.moveTo(x+2.5,y);c.lineTo(x+8,y);c.moveTo(x,y-8);c.lineTo(x,y-2.5);c.moveTo(x,y+2.5);c.lineTo(x,y+8);c.stroke();disc(c,x,y,.8,'#FFFFFF');}}
 // the tip sits exactly on the point that scored
@@ -37,7 +37,7 @@ function dtLoop(){const cv=document.getElementById('dartCv');if(!cv||!DT.mode){D
   const now=performance.now();if(DT.fly){DT.fly.u=Math.min(1,(now-DT.fly.t0)/380);}
   drawBoard(c,now,DT.darts,dtCanAim()?dartAim(now):null,DT.fly);DT.raf=requestAnimationFrame(dtLoop);}
 function dtStartLoop(){if(!DT.raf)DT.raf=requestAnimationFrame(dtLoop);}
-function dtCanAim(){if(DT.busy||DT.fly)return false;if(DT.mode==='free')return !DT.done;if(DT.mode==='bill')return !DT.done&&DT.turn==='me';if(DT.mode==='h2h'){const g=H2H.g;if(!g||g.done)return false;const n=g.throws[S.me].length;return n<3&&!(DT.wait>n);}return false;}
+function dtCanAim(){if(DT.busy||DT.fly)return false;if(DT.mode==='free')return !DT.done;if(DT.mode==='bill'||DT.mode==='tom')return !DT.done&&DT.turn==='me';if(DT.mode==='h2h'){const g=H2H.g;if(!g||g.done)return false;const n=g.throws[S.me].length;return n<3&&!(DT.wait>n);}return false;}
 // throw where the aim is right now, with a little shake of the hand
 function dtRelease(){const [ax,ay]=dartAim(performance.now());return [ax+gauss()*2.6,ay+gauss()*2.6];}
 function dtFlyTo(x,y,who){return new Promise(res=>{DT.fly={x,y,u:0,t0:performance.now(),who};setTimeout(()=>{DT.fly=null;DT.darts.push({x,y,who});SND.pop();res();},400);});}
@@ -71,6 +71,7 @@ ACT.dtThrow=async()=>{if(!dtCanAim())return;const [x,y]=dtRelease();const s=dart
     try{await writeDay(S.me,G.today,{bonus:{[key]:{xp:0,g:s.v,ts:Date.now(),darts:s.l}}});}catch(e){DT.busy=false;return writeFail(e);}
     await dtFlyTo(x,y,'me');DT.busy=false;DT.done=true;DT.res=s;if(s.v)SND.coin();dtShowFree();return;}
   if(DT.mode==='bill'){DT.busy=true;await dtFlyTo(x,y,'me');DT.busy=false;DT.mine.push(s);DT.msg=`You: ${s.l}${s.v?` (${s.v})`:''}.`;if(DT.mine.length>=3){dtBillTurn();return;}dtShowBill();return;}
+  if(DT.mode==='tom'){DT.busy=true;await dtFlyTo(x,y,'me');DT.busy=false;DT.mine.push(s);DT.msg=`You: ${s.l}${s.v?` (${s.v})`:''}.`;if(DT.mine.length>=3){tomDartsTurn();return;}tomDartsShow();return;}
   if(DT.mode==='h2h'){const g=H2H.g;if(!g)return;DT.busy=true;await dtFlyTo(x,y,'me');DT.busy=false;DT.wait=g.throws[S.me].length+1;h2hAct({k:'throw',x:Math.round(x*10)/10,y:Math.round(y*10)/10});}};
 
 /* ---------- vs the other captain: the same board, scored from where each dart really lands ---------- */

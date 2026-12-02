@@ -2193,3 +2193,42 @@ html[data-hc-theme=dark] .sheet .die.mine{background:#F5E2B8;border-color:#C99A5
 html[data-hc-theme=dark] .sheet .die i.on,html[data-hc-theme=dark] .sheet .dieS i.on{background:#2A2730}
 html[data-hc-theme=dark] .sheet .dieS{background:#ECE5D4;border-color:#8A7F6C}
 html[data-hc-theme=dark] .sheet .chip.on .dieS{border-color:#F2C462}
+/* ---- tavern extras (2 Dec) ---- */
+.tvRound{background:linear-gradient(135deg,#FFF3D6,#FBE3B0);border:1.5px solid #E2B860;text-align:center}
+.tvRound small,.tvParty small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#8A5A12}
+.tvRound h3{margin:2px 0;color:#5A3A12}.tvRound p{font-size:13px;color:#6E5030;margin:0}
+.tvMenu.onHouse .mName b.was{text-decoration:line-through;opacity:.45;font-weight:600}.tvMenu.onHouse .mName b.free{color:#2F7A52;margin-left:6px}
+.tvParty{background:linear-gradient(135deg,#FFF0D4,#FFE0EA 55%,#DDEEFF);border:1.5px solid #E9B85C;position:relative;overflow:hidden}
+.tvParty h3{margin:2px 0 4px;color:#7A2E1E;font-size:22px}.tvParty p{font-size:13px;color:#5E4A3A;margin:0 0 8px}
+.tvParty::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:repeating-linear-gradient(90deg,#E0453B 0 14px,#F2C462 14px 28px,#3E8DDB 28px 42px,#5DBE9C 42px 56px)}
+.tomCard{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:linear-gradient(135deg,#25344A,#1C2738);color:#DDEFF7;border:1px solid #4F6E8A}
+.tomCard b{flex:1 1 60%;color:#BFEFFF}.tomCard small{flex:1 1 100%;order:3;color:#A9C2D2}.tomCard .btn{background:#BFE3EE;color:#1C2738;border-color:#BFE3EE}
+.tomGame .tomSay{font-style:italic;color:#3E5A6E}
+.tomSet{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.tomSet span{font-size:11px;padding:2px 7px;border-radius:8px;background:#EEF2F4;color:#7A8A94;border:1px dashed #C8D3DA}
+.tomSet span.own{background:#DFF3F8;color:#1F5A6E;border:1px solid #9FD3E2;font-weight:700}
+.tvGame .pc.faded{opacity:.25;filter:blur(.6px)}
+.cup.ghostCup{display:inline-block;width:46px;height:40px;border-radius:10px 10px 4px 4px;background:linear-gradient(#C9E4EE,#9CC3D2);opacity:.45;box-shadow:0 0 12px rgba(140,210,255,.6)}
+.hilo .hlGary{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.hilo .garySay{text-align:center;font-style:italic;color:#4A5A66;min-height:2.6em;margin:2px 0 8px}
+.hilo .hlRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;margin:6px 0}
+.hilo .pc.small{transform:scale(.72);transform-origin:bottom center;margin:0 -6px;opacity:.75}
+.hilo .hlCur .pc{box-shadow:0 0 0 3px #F2C462,0 4px 10px rgba(0,0,0,.15)}
+.hlPot{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0}.hlPot span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7A8A94}
+.hlPot b{font:700 26px Fredoka,Nunito,sans-serif;color:#2F7A52}.hlPot small{color:#7A8A94;font-size:12px}
+.tvBottle textarea{width:100%;border:1.5px solid #D9C49A;border-radius:10px;padding:8px 10px;font:600 14px/1.4 Nunito,sans-serif;background:#FFFCF4;color:#3F3326;resize:vertical;margin:6px 0}
+.tvBottle .btlRow{align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.btlSent{display:flex;flex-direction:column;gap:2px;margin-top:8px;color:#7A8A94}
+.btlCard{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#EAF6FB,#FFF6E4);border:1.5px solid #B9DCEA}
+.btlCard .btlIco{width:72px;height:48px;flex:none;border-radius:8px}.btlCard .grow{flex:1;min-width:0}.btlCard small{display:block;color:#5E6E78;font-size:12.5px}
+.btlNote{background:#F6E9C8;border-radius:6px;padding:18px 18px 14px;box-shadow:inset 0 0 30px rgba(140,100,40,.25);color:#4A3420;text-align:center}
+.btlNote small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#8A6A3A}.btlNote p{font:italic 400 18px/1.45 Georgia,serif;margin:10px 0}
+.btlNote .btlGift{font:700 16px Fredoka,Nunito,sans-serif;color:#2F7A52;font-style:normal}.btlNote .btn{margin-top:8px}
+html[data-hc-theme=dark] .tvRound{background:linear-gradient(135deg,#3E3220,#33291C);border-color:#7A6030}
+html[data-hc-theme=dark] .tvRound h3{color:#F6DFA8}html[data-hc-theme=dark] .tvRound p{color:#D8C8A8}html[data-hc-theme=dark] .tvRound small,html[data-hc-theme=dark] .tvParty small{color:#F2C462}
+html[data-hc-theme=dark] .tvParty{background:linear-gradient(135deg,#3E2E22,#3A2433 55%,#22324A);border-color:#7A6030}
+html[data-hc-theme=dark] .tvParty h3{color:#FFD7A0}html[data-hc-theme=dark] .tvParty p{color:#D9CFC4}
+html[data-hc-theme=dark] .tomGame .tomSay{color:#BFE3EE}
+html[data-hc-theme=dark] .tomSet span{background:#2A3540;color:#9AAAB4;border-color:#45545F}html[data-hc-theme=dark] .tomSet span.own{background:#1F4452;color:#CFF3FF;border-color:#4F8FA4}
+html[data-hc-theme=dark] .hilo .garySay{color:#C9D3DA}html[data-hc-theme=dark] .hlPot b{color:#8FE0B0}html[data-hc-theme=dark] .hlPot span,html[data-hc-theme=dark] .hlPot small{color:#9AAAB4}
+html[data-hc-theme=dark] .tvBottle textarea{background:#1E2833;border-color:#45545F;color:#E6EDF2}html[data-hc-theme=dark] .btlSent{color:#9AAAB4}
+html[data-hc-theme=dark] .btlCard{background:linear-gradient(135deg,#1F3442,#2E2A22);border-color:#3D6070}html[data-hc-theme=dark] .btlCard small{color:#B8C6CE}
+.btlNote .muted{color:#8A6A3A!important}html[data-hc-theme=dark] .btlNote p{color:#4A3420}html[data-hc-theme=dark] .btlNote .btlGift{color:#2F7A52}
