@@ -77,8 +77,9 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
   const rows=cRows();const items=pSchedItems(rows);const due=items.filter(x=>x.cls==='over'||x.cls==='today').length;
   const open=rows.filter(r=>r.stage in P_IDX&&r.stage!=='client').length;const cl=rows.filter(r=>r.stage==='client').length;
   const evT=typeof evLive==='function'?evLive().filter(e=>evDay(e)===G.today).length:0;
-  const views=[['today','Today','today',due,'due'],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['analytics','Analytics','chart',0]];
-  const crumbs={today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
+  const tdN=typeof todoOpen==='function'?todoOpen(S.me).length:0;const tdOver=typeof todoOpen==='function'&&todoOpen(S.me).some(x=>x.due&&x.due<=G.today);
+  const views=[['today','Today','today',due,'due'],['todo','To-do','todo',tdN,tdOver?'due':''],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['analytics','Analytics','chart',0]];
+  const crumbs={todo:'To-do',today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
   const mrr=Math.round(PIPE.rows.filter(r=>r.stage==='client').reduce((a,r)=>a+pMonthly(r),0));const goal=pGoal();const gp=Math.min(100,Math.round(mrr/goal*100));
   root.classList.toggle('rail',CRM.rail);
   const P={side:`
@@ -98,7 +99,7 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
       <button class="cIconBtn cSetTop" data-c="settings" aria-label="Settings">${cSvg('cog')}</button><button class="cIconBtn cThemeTop" data-c="theme" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${cSvg(dark?'sun':'moon')}</button>
       <button class="crmPrimary crmAddBtn" data-c="add">${cSvg('plus')}<span>New prospect</span></button>
      </div>
-    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):crmToday(rows,items)}</main>`}`};
+    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):CRM.view==='todo'?crmTodo(rows):crmToday(rows,items)}</main>`}`};
   P.topK=P.top.replace(/value="[^"]*" aria-label="Search prospects"/,'');const prevP=el.__p;let swapped=false;
   const col=el.querySelector(':scope>.cMainCol');
   if(!prevP||!col){el.innerHTML=P.side+`<div class="cMainCol">${P.top}${P.err}${P.main}</div><button class="crmFab" data-c="add" aria-label="New prospect">${cSvg('plus')}</button>`;swapped=true;}
@@ -151,10 +152,11 @@ function crmToday(rows,items){const open=rows.filter(r=>r.stage in P_IDX&&r.stag
      ${list.length?`<div class="crmRows">${list.map((x,i)=>crmRow(x,i)).join('')}</div>`:`<div class="crmEmpty"><span class="cEmptyIc">${cSvg('check')}</span><b>${CRM.tab==='over'?'Nothing overdue.':'Nothing here.'}</b><span>${CRM.tab==='quiet'?'Nobody has gone quiet on you.':'A good moment to add someone new.'}</span><button class="crmGhost" data-c="add">${cSvg('plus')}New prospect</button></div>`}
     </section>
     <div class="cSideCol">
+     ${typeof crmTodoPanel==='function'?crmTodoPanel(6):''}
      ${up?`<section ${cIn(6,'cUp')}><header><span>Up next</span><button class="cRound" data-c="open" data-id="${up.r.id}" aria-label="Open ${cEsc(up.r.business)}">${cSvg('up')}</button></header>
        <div class="cUpWho">${cBiz(up.r,'lg')}<div><b>${cEsc(up.r.business||'Unnamed')}</b><small>${cEsc([up.r.contact,(PIPE_BY[up.r.stage]||{}).name].filter(Boolean).join(' · '))}</small></div></div>
-       <small class="cUpK">${cEsc(up.kind)}</small><div class="cUpBig">${cEsc(up.big)}</div><small class="cUpAgo">${cEsc(cMsgAgo(up.r))}</small>${up.r.notes?`<p class="cUpNote">${cEsc(up.r.notes.slice(0,120))}${up.r.notes.length>120?'…':''}</p>`:''}
-       <footer><span class="grow"></span>${up.it?`<button class="cUpDone" data-c="done" data-id="${up.r.id}">${cSvg('check')}${cEsc(up.it.done)}</button>`:''}<button class="cUpGhost" data-c="open" data-id="${up.r.id}">Open</button></footer></section>`:''}
+       <small class="cUpK">${cEsc(up.kind)}</small><div class="cUpBig">${cEsc(up.big)}</div><small class="cUpAgo">${up.it&&up.it.unc?`${cSvg('flag')}Not in the calendar · confirm the time`:cEsc(cMsgAgo(up.r))}</small>${up.r.notes?`<p class="cUpNote">${cEsc(up.r.notes.slice(0,120))}${up.r.notes.length>120?'…':''}</p>`:''}
+       <footer><span class="grow"></span>${up.it&&up.it.meet?(up.it.fut?`<button class="cUpGhost" data-c="resched" data-id="${up.r.id}">Reschedule</button>`:`<button class="cUpGhost" data-c="resched" data-id="${up.r.id}">Rescheduled</button><button class="cUpDone" data-c="done" data-id="${up.r.id}">${cSvg('check')}Held</button>`):up.it?`<button class="cUpDone" data-c="done" data-id="${up.r.id}">${cSvg('check')}${cEsc(up.it.done)}</button>`:''}<button class="cUpGhost" data-c="open" data-id="${up.r.id}">Open</button></footer></section>`:''}
      ${rev.length?`<section ${cIn(7,'cPanel cChecks')}><header class="cPanelH"><div><h3>Needs a check</h3><p>Imported rows that could be read two ways.</p></div><span class="cBadge">${rev.length}</span></header>
        ${rev.slice(0,3).map(r=>`<div class="cCheckRow">${cBiz(r)}<div><b>${cEsc(r.business||'Unnamed')}</b><small>${cEsc(r.review)}</small><span class="cCheckAct"><button class="cPillBtn dark" data-c="okRow" data-id="${r.id}">${cSvg('check')}Looks right</button><button class="cPillBtn" data-c="open" data-id="${r.id}">Review</button></span></div></div>`).join('')}
        ${rev.length>3?`<button class="cMore" data-c="review">See all ${rev.length}</button>`:''}</section>`:''}
@@ -168,7 +170,7 @@ function crmRow(x,i){const r=x.r;const st=PIPE_BY[r.stage]||{};const sub=[x.what
    <div class="crmRowMain"><b>${cEsc(r.business||'Unnamed')}</b><small>${cEsc(sub)}</small></div>
    <span class="crmStage" style="--sc:${CRM_STAGE_COL[r.stage]}"><span class="crmDot"></span>${cEsc(st.name||'')}</span>
    <span class="crmDue ${x.cls}">${cSvg('clock')}${cEsc(cDueLabel(x))}</span>
-   <div class="crmRowAct">${x.cls==='stale'?`<button class="cPillBtn" data-c="quiet" data-id="${r.id}">Let go</button>`:''}<button class="crmDone" data-c="done" data-id="${r.id}" title="${cEsc(x.done)}">${cSvg('check')}<span>${cEsc(x.done)}</span></button>${r.stage==='meeting'&&r.meeting_at&&!r.meeting_held?'':`<button class="cIconBtn sm" data-c="snooze" data-id="${r.id}" title="Push back 3 days" aria-label="Push back 3 days">${cSvg('clock')}</button>`}</div></div>`;}
+   <div class="crmRowAct">${x.cls==='stale'?`<button class="cPillBtn" data-c="quiet" data-id="${r.id}">Let go</button>`:''}${x.fut?`<button class="crmDone" data-c="resched" data-id="${r.id}" title="Move the meeting">${cSvg('clock')}<span>Reschedule</span></button>`:`<button class="crmDone" data-c="done" data-id="${r.id}" title="${cEsc(x.done)}">${cSvg('check')}<span>${cEsc(x.done)}</span></button>`}${x.meet?(x.fut?'':`<button class="cPillBtn" data-c="resched" data-id="${r.id}">Rescheduled</button>`):r.stage==='meeting'&&r.meeting_at&&!r.meeting_held?'':`<button class="cIconBtn sm" data-c="snooze" data-id="${r.id}" title="Push back 3 days" aria-label="Push back 3 days">${cSvg('clock')}</button>`}</div></div>`;}
 function crmWhoM(){const o=CRM.calOwner||'all';return `<div class="cWhoM" data-pill="whoM">${[['all','Both'],['sam',cName('sam')],['james',cName('james')]].map(([k,n])=>`<button class="${o===k?'on':''}" data-c="calOwner" data-o="${k}">${n}</button>`).join('')}</div>`;}
 
 /* ---------- Board ---------- */
@@ -218,15 +220,16 @@ function crmDrawerFill(first){const d=document.querySelector('#crm .crmDrawer');
      <input class="cContact" data-f="contact" value="${cEsc(r.contact||'')}" placeholder="Add a contact name" aria-label="Contact name"></div></div>
     <div class="cLinks">${link(r.insta?'https://instagram.com/'+r.insta:'','ig','@'+(r.insta||''))}${link(r.website,'web',pHost(r.website||'')||'Website')}${link(r.video_url,'play','Video')}${link(r.quote_url,'doc','Quote')}</div>
     ${r.review?`<div class="cReview">${cSvg('flag')}<div><b>Check this one</b><p>${cEsc(r.review)}</p></div><button class="cPillBtn dark" data-c="ok">Looks right</button></div>`:''}
-    ${sItem?`<div class="cNextUp ${sItem.cls}"><div><small>${cEsc(sItem.what)}</small><b>${cEsc(cDueLabel(sItem))}${sItem.cls!=='today'&&sItem.cls!=='stale'?` · ${pShortD(sItem.d)}`:''}</b></div><button class="crmDone" data-c="done" data-id="${r.id}">${cSvg('check')}<span>${cEsc(sItem.done)}</span></button>${r.stage==='meeting'&&r.meeting_at&&!r.meeting_held?'':`<button class="cPillBtn" data-c="snooze" data-id="${r.id}">+3 days</button>`}</div>`:''}
+    ${sItem?`<div class="cNextUp ${sItem.cls}"><div><small>${cEsc(sItem.what)}</small><b>${cEsc(cDueLabel(sItem))}${sItem.cls!=='today'&&sItem.cls!=='stale'?` · ${pShortD(sItem.d)}`:''}</b></div>${sItem.fut?`<button class="crmDone" data-c="resched" data-id="${r.id}">${cSvg('clock')}<span>Reschedule</span></button>`:`<button class="crmDone" data-c="done" data-id="${r.id}">${cSvg('check')}<span>${cEsc(sItem.done)}</span></button>`}${sItem.meet?(sItem.fut?'':`<button class="cPillBtn" data-c="resched" data-id="${r.id}">Rescheduled</button>`):r.stage==='meeting'&&r.meeting_at&&!r.meeting_held?'':`<button class="cPillBtn" data-c="snooze" data-id="${r.id}">+3 days</button>`}${sItem.unc?`<p class="cUncNote">${cSvg('flag')}Not in the calendar. Confirm the time, then <button class="cTxtLink" data-c="evNew" data-pid="${r.id}" data-d="${r.meeting_at}">book it in</button>.</p>`:''}</div>`:''}
     <div class="cGroup"><h4>Deal</h4>
      <div class="cSeg" role="group" aria-label="Likelihood">${Object.entries(PIPE_RAG).map(([k,v])=>`<button class="${r.rag===k?'on':''} ${k}" data-c="rag" data-v="${k}"><span class="crmDot"></span>${v.n}</button>`).join('')}<button class="${r.priority?'on pri':''}" data-c="pri">${cSvg('star')}Priority</button></div>
      <div class="cChips">${PIPE_PRODUCTS.map(p=>`<button class="${(r.products||[]).includes(p)?'on':''}" data-c="prod" data-p="${cEsc(p)}">${cEsc(p)}</button>`).join('')}</div>
-     <div class="cGrid">${crmDealHtml(r)}${f('quote_value','Quote (£)',r.quote_value,'number')}${f('deal_value','Deal (£)',r.deal_value,'number')}
+     <div class="cGrid">${crmDealHtml(r)}${f('quote_value','Quote (£)',r.quote_value,'number')}${f('deal_value','Deal (£)',r.deal_value,'number')}${crmSetupHtml(r)}
       ${crmBillHtml(r)}${f('editor','Editor',r.editor)}
       ${f('video_url','Video link',r.video_url,'url','Loom link')}${f('quote_url','Quote link',r.quote_url,'url','Drive link')}</div></div>
     <div class="cGroup"><h4>Quotes</h4>${crmQuotesHtml(r)}</div>
     <div class="cGroup"><h4>Meetings and calls</h4>${crmMeetHtml(r)}</div>
+    <div class="cGroup cTdGroup"><h4>To-dos</h4>${typeof crmTodoPr==='function'?crmTodoPr(r):''}</div>
     <div class="cGroup"><h4>Contact</h4><div class="cGrid">${f('insta','Instagram',r.insta,'text','handle')}${f('website','Website',r.website,'url','https://')}${f('email','Email',r.email,'email')}${f('phone','Phone',r.phone,'tel')}</div></div>
     <div class="cGroup"><h4>Dates</h4><div class="cGrid">${f('last_contact','Last contact',r.last_contact,'date')}${f('next_due','Next follow-up',r.next_due||'','date')}
       <label class="cF"><span>Follow-ups sent</span><input data-f="follow_ups" type="number" min="0" value="${r.follow_ups||0}"></label>${r.stage==='not_now'?f('return_on','Bring back on',r.return_on,'date'):''}
