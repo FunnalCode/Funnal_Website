@@ -498,7 +498,7 @@
     root.className = REDUCED ? '' : 'cc-enter';
     setTimeout(function () { root.classList.remove('cc-enter'); }, 1100);
     root.innerHTML =
-      '<header class="cc-top"><div class="cc-hl">' + brand(S.client && !isAdmin() ? S.client : (LOCKED ? S.client : null)) + '</div>' +
+      '<header class="cc-top"><div class="cc-hl">' + brand(null) + '</div>' +
       '<span class="cc-sync"><i></i>Live</span>' + themeBtn() +
       '<div class="cc-me"><button class="cc-av' + (!isAdmin() && S.client && S.client.logo_url ? ' img' : '') + '" aria-haspopup="true" aria-expanded="false" title="' + esc(S.me.email) + '">' + avatar() + '</button></div></header>' +
       '<div class="cc-title"><small>' + esc(greeting()) + '</small><h1>' +

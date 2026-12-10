@@ -491,3 +491,11 @@ textarea.cc-in{min-height:120px;resize:vertical;line-height:1.5}
   .cc-top{gap:8px}
 }
 .cc-field .cc-link,.cc-field>span .cc-link{text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:4px}
+/* client logos: always show the whole logo, never cropped */
+.cc-clogo,.cc-login-logo,.cc-av img,.cc-menu .who img,.cc-clh img{object-fit:contain!important;background:#fff;box-sizing:border-box}
+.cc-login-logo{padding:7px}
+.cc-av.img img{padding:6px}
+.cc-menu .who img{padding:4px;box-shadow:0 0 0 1px var(--c-line)}
+.cc-clh img{padding:2px;box-shadow:0 0 0 1px var(--c-line)}
+.cc-clogo{padding:3px}
+.cc-login-logo{width:96px!important;height:96px!important;border-radius:22px!important}
