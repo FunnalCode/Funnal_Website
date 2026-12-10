@@ -258,7 +258,7 @@
 
   /* ---------------- state ---------------- */
   var S = {
-    me: null, member: null, clients: [], client: null, posts: [], dates: [], urls: {}, cmeta: {}, brand: null,
+    me: null, member: null, clients: [], client: null, posts: [], dates: [], urls: {}, cmeta: {}, brand: window.CC_BRAND || null,
     view: (function () { try { return localStorage.getItem('cc-view') || (innerWidth < 760 ? 'list' : 'month'); } catch (e) { return 'month'; } })(),
     cursor: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     sel: todayIso(), filters: { platforms: [], poster: '', status: [], keyDates: true, payments: true, q: '' }, showFilters: false,
@@ -331,7 +331,7 @@
 
   /* ---------------- login ---------------- */
   function renderLogin(msg) {
-    var b = S.brand;
+    var b = S.brand; applyBrand();
     root.className = '';
     root.innerHTML = '<div class="cc-login"><div class="cc-login-top">' + brand(null) + themeBtn() + '</div><form class="cc-login-c" novalidate>' +
       '<div class="cc-login-brand">' + (b && b.logo_url ? '<img class="cc-login-logo" src="' + esc(b.logo_url) + '" alt="' + esc(b.name) + '">' : '<span class="cc-login-mark">' + LOGO + '</span>') + '</div>' +
