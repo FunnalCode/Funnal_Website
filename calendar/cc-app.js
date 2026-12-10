@@ -631,14 +631,13 @@
     var inBlock = S.posts.filter(function (p) { return p.post_date >= a && p.post_date <= b && counts12(p); });
     var extra = S.posts.filter(function (p) { return p.post_date >= a && p.post_date <= b && !counts12(p); }).length;
     var counts = {}; Object.keys(STATUS).forEach(function (s) { counts[s] = 0; }); inBlock.forEach(function (p) { counts[p.status]++; });
-    var pays = paymentsBetween(todayIso(), iso(addDays(t, 400))), nextPay = Object.keys(pays).sort()[0];
     var pct = Math.min(100, Math.round(inBlock.length / per * 100)), done = inBlock.length >= per;
     var review = S.posts.filter(function (p) { return p.status === 'review'; }).length;
     var unreadIds = S.posts.filter(function (p) { return unread(p.id); });
     el.classList.toggle('full', done);
     el.innerHTML = '<div><b>' + label + '</b> · ' + fmtDay(a, { day: 'numeric', month: 'short' }) + ' to ' + fmtDay(b, { day: 'numeric', month: 'short' }) + '<br><span>' + (done ? 'All ' + per + ' posts planned ' + '<span class="cc-yay">✓</span>' : inBlock.length + ' of ' + per + ' posts planned') + '</span>' +
       '<small class="cc-rule">Stories' + (isAdmin() ? ' and posts ' + esc(clientName()) + ' adds' : ' and posts you add yourself') + ' don’t count towards the ' + per + (extra ? ' (' + extra + ' extra this block)' : '') + '.</small>' +
-      (nextPay ? '<small class="cc-nextpay">' + ICON.card + 'Next payment: ' + pays[nextPay] + ' on ' + esc(fmtDay(nextPay, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small>' : '') + '</div>' +
+      '</div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + per + '" aria-valuenow="' + inBlock.length + '"><i style="width:' + S.lastPct + '%"></i></div>' +
       '<div class="cc-legend">' + Object.keys(STATUS).filter(function (s) { return counts[s]; }).map(function (s) { return '<span><i style="background:var(--s-' + s + ')"></i>' + counts[s] + ' ' + STATUS[s].n.toLowerCase() + '</span>'; }).join('') + '</div>' +
       '<div class="cc-acts">' + (unreadIds.length ? '<button class="cc-btn ghost sm cc-new" data-a="unread">' + ICON.chat + unreadIds.length + ' new comment' + (unreadIds.length > 1 ? 's' : '') + '</button>' : '') +
