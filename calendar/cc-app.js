@@ -51,6 +51,7 @@
     x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     filter: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+    note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
     flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4m0 0h13l-2 4 2 4H4"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
     img: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
@@ -189,6 +190,7 @@
       async dates(cid) { return ok(await sb.from('cc_dates').select('*').eq('client_id', cid)); },
       async addDate(d) { return ok(await sb.from('cc_dates').insert(d).select().single()); },
       async deleteDate(id) { ok(await sb.from('cc_dates').delete().eq('id', id)); },
+      async updateDate(d) { return ok(await sb.from('cc_dates').update({ date: d.date, label: d.label, kind: d.kind }).eq('id', d.id).select().single()); },
       async upload(cid, pid, file) {
         var name = file.name.replace(/[^\w.\-]+/g, '-').slice(-80);
         var path = cid + '/' + pid + '/' + Date.now() + '-' + name;
@@ -247,6 +249,7 @@
       async dates(c) { return wait(db.dates.filter(function (d) { return d.client_id === c; })); },
       async addDate(d) { d.id = uuid(); db.dates.push(d); return wait(d); },
       async deleteDate(id) { db.dates = db.dates.filter(function (d) { return d.id !== id; }); return wait(true); },
+      async updateDate(d) { return wait(up(db.dates, clone(d))); },
       async upload(c, p, file) { return wait({ path: 'mock/' + file.name, name: file.name, type: file.type, size: file.size, _url: URL.createObjectURL(file) }); },
       async urls() { return {}; },
       async removeFile() { return wait(true); },
@@ -414,7 +417,7 @@
   function datesOn(d) {
     var out = [];
     if (S.filters.keyDates) { var k = keyDates(+d.slice(0, 4))[d]; if (k) out.push({ label: k }); }
-    S.dates.forEach(function (x) { if (x.date === d) out.push({ label: x.label, id: x.id, own: true }); });
+    S.dates.forEach(function (x) { if (x.date === d) out.push({ label: x.label, id: x.id, own: true, kind: x.kind || 'note' }); });
     return out;
   }
 
@@ -601,7 +604,7 @@
       '<div><span class="cc-lbl">Platform</span><div class="cc-chips">' + plats.map(function (p) { return '<button class="cc-chip' + (f.platforms.indexOf(p) >= 0 ? ' on' : '') + '" data-f="platforms" data-v="' + p + '">' + esc(PLATFORMS[p].n) + '</button>'; }).join('') + '</div></div>' +
       '<div><span class="cc-lbl">Who posts</span><div class="cc-chips">' + ['funnal', 'client'].map(function (x) { return '<button class="cc-chip' + (f.poster === x ? ' on' : '') + '" data-f="poster" data-v="' + x + '">' + esc(sideName(x)) + '</button>'; }).join('') + '</div></div>' +
       '<div><span class="cc-lbl">Status</span><div class="cc-chips">' + Object.keys(STATUS).map(function (s) { return '<button class="cc-chip' + (f.status.indexOf(s) >= 0 ? ' on' : '') + '" data-f="status" data-v="' + s + '"><span class="dot" style="color:var(--s-' + s + ')"></span>' + STATUS[s].n + '</button>'; }).join('') + '</div></div>' +
-      '<div><span class="cc-lbl">Show</span><div class="cc-chips"><button class="cc-chip' + (f.keyDates ? ' on' : '') + '" data-f="keyDates">Key dates</button><button class="cc-chip' + (f.payments ? ' on' : '') + '" data-f="payments">Payment dates</button>' + (n ? '<button class="cc-chip" data-f="clear">Clear filters</button>' : '') + '</div></div>';
+      '<div><span class="cc-lbl">Show</span><div class="cc-chips"><button class="cc-chip' + (f.keyDates ? ' on' : '') + '" data-f="keyDates">UK key dates</button><button class="cc-chip' + (f.payments ? ' on' : '') + '" data-f="payments">Payment dates</button>' + (n ? '<button class="cc-chip" data-f="clear">Clear filters</button>' : '') + '</div></div>';
     box.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var k = b.dataset.f, v = b.dataset.v;
@@ -685,9 +688,9 @@
     for (var d = new Date(r.start); d <= r.end; d = addDays(d, 1)) {
       var k = iso(d), ps = postsOn(k), kd = datesOn(k), max = 3, past = k < tday;
       html += '<div class="cc-day' + (d.getMonth() !== m ? ' out' : '') + (k === tday ? ' today' : '') + (past ? ' past' : '') + (k === S.sel ? ' sel' : '') + (kd.length ? ' kd' : '') + '" data-d="' + k + '" role="gridcell" tabindex="-1" aria-label="' + esc(fmtDay(k)) + (ps.length ? ', ' + ps.length + ' posts' : '') + '">' +
-        '<div class="hd"><span class="n">' + d.getDate() + '</span><button class="add" data-add="' + k + '" aria-label="Add a post on ' + esc(fmtDay(k)) + '">' + ICON.plus + '</button></div>' +
+        '<div class="hd"><span class="n">' + d.getDate() + '</span><span class="hda"><button class="add" data-kd="' + k + '" aria-label="Add a note on ' + esc(fmtDay(k)) + '" title="Add a note (wedding, event…)">' + ICON.note + '</button><button class="add" data-add="' + k + '" aria-label="Add a post on ' + esc(fmtDay(k)) + '" title="Add a post">' + ICON.plus + '</button></span></div>' +
         (pays[k] ? '<div class="cc-pay" title="' + pays[k] + ' payment">' + ICON.card + '<span>' + pays[k] + ' payment</span></div>' : '') +
-        kd.map(function (x) { return '<div class="cc-kd' + (x.own ? ' own' : '') + '" title="' + esc(x.label) + '">' + ICON.flag + '<span>' + esc(x.label) + '</span>' + (x.own ? '<button class="x" data-deldate="' + x.id + '" aria-label="Remove key date">×</button>' : '') + '</div>'; }).join('') +
+        kd.map(noteTag).join('') +
         ps.slice(0, max).map(chip).join('') +
         (ps.length > max ? '<button class="cc-more" data-more="' + k + '">+' + (ps.length - max) + ' more</button>' : '') +
         '<div class="cc-dots">' + (pays[k] ? '<i class="pay"></i>' : '') + ps.slice(0, 4).map(function (p) { return '<i class="' + p.status + '" style="--st:var(--s-' + p.status + ')"></i>'; }).join('') + '</div>' +
@@ -714,9 +717,9 @@
   }
   function dayList(k, withAdd) {
     var ps = postsOn(k), kd = datesOn(k), t = k === todayIso(), pay = payOn(k);
-    return '<div class="cc-lday"><h3>' + esc(fmtDay(k)) + (t ? '<span class="today">Today</span>' : '') + (pay ? '<small class="pay">' + ICON.card + pay + ' payment</small>' : '') + kd.map(function (x) { return '<small>' + esc(x.label) + '</small>'; }).join('') + '</h3>' +
+    return '<div class="cc-lday"><h3>' + esc(fmtDay(k)) + (t ? '<span class="today">Today</span>' : '') + (pay ? '<small class="pay">' + ICON.card + pay + ' payment</small>' : '') + '</h3>' + (kd.length ? '<div class="cc-notes">' + kd.map(noteTag).join('') + '</div>' : '') +
       (ps.length ? ps.map(card).join('') : '<div class="cc-empty sm"><b>Nothing planned yet</b>Tap Add post to plan something for this day.</div>') +
-      (withAdd ? '<div class="cc-dayacts"><button class="cc-btn ghost sm" data-add="' + k + '">' + ICON.plus + 'Add a post</button><button class="cc-btn ghost sm" data-kd="' + k + '">' + ICON.flag + 'Add a key date</button></div>' : '') + '</div>';
+      (withAdd ? '<div class="cc-dayacts"><button class="cc-btn ghost sm" data-add="' + k + '">' + ICON.plus + 'Add a post</button><button class="cc-btn ghost sm" data-kd="' + k + '">' + ICON.note + 'Add a note</button></div>' : '') + '</div>';
   }
   function renderList() {
     var r = range(), first = iso(r.first), last = iso(new Date(r.first.getFullYear(), r.first.getMonth() + 1, 0));
@@ -732,13 +735,15 @@
     el.addEventListener('click', function (e) {
       var c = e.target.closest('.cc-card,.cc-post'); if (c) { e.stopPropagation(); openPost(S.posts.find(function (p) { return p.id === c.dataset.id; })); return; }
       var a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); openPost(null, a.dataset.add); return; }
-      var k = e.target.closest('[data-kd]'); if (k) { e.stopPropagation(); addKeyDate(k.dataset.kd); }
+      var ed = e.target.closest('[data-editdate]'); if (ed) { e.stopPropagation(); noteModal(null, ed.dataset.editdate); return; }
+      var k = e.target.closest('[data-kd]'); if (k) { e.stopPropagation(); noteModal(k.dataset.kd); }
     });
   }
   function bindMonth(main) {
     var grid = $('.cc-grid', main);
     grid.addEventListener('click', function (e) {
-      var x = e.target.closest('[data-deldate]'); if (x) { e.stopPropagation(); delKeyDate(x.dataset.deldate); return; }
+      var x = e.target.closest('[data-editdate]'); if (x) { e.stopPropagation(); noteModal(null, x.dataset.editdate); return; }
+      var nk = e.target.closest('[data-kd]'); if (nk) { e.stopPropagation(); noteModal(nk.dataset.kd); return; }
       var c = e.target.closest('.cc-post'); if (c) { openPost(S.posts.find(function (p) { return p.id === c.dataset.id; })); return; }
       var more = e.target.closest('[data-more]'); if (more) { daySheet(more.dataset.more); return; }
       var add = e.target.closest('[data-add]'); if (add) { openPost(null, add.dataset.add); return; }
@@ -769,21 +774,45 @@
   }
 
   /* ---------------- key dates ---------------- */
-  function addKeyDate(d) {
-    modal('<h2>Add a key date</h2><p class="cc-note">' + esc(fmtDay(d)) + '. Use it for things like markets, launches, sales or holidays, so posts can be planned around them.</p>' +
-      '<label class="cc-field"><span>What’s happening?</span><input class="cc-in" name="label" maxlength="80" placeholder="For example: Christmas market stall"></label>' +
-      '<div class="cc-mfoot"><button class="cc-btn ghost" data-close>Cancel</button><button class="cc-btn" data-ok>Add key date</button></div>',
-      async function (m) {
-        var v = $('[name="label"]', m).value.trim(); if (!v) { shake(m); return false; }
-        try { S.dates.push(await api.addDate({ client_id: S.client.id, date: d, label: v })); renderMain(); SND('save'); toast('Key date added', { kind: 'ok' }); } catch (e) { fail(e); return false; }
+  var NOTE_KINDS = { wedding: ['💐', 'Wedding'], event: ['📍', 'Event'], market: ['🛍️', 'Market or fair'], launch: ['✨', 'Launch or offer'], dayoff: ['🌙', 'Day off'], note: ['📝', 'Note'] };
+  function noteTag(x) {
+    if (!x.own) return '<div class="cc-kd" title="' + esc(x.label) + '">' + ICON.flag + '<span>' + esc(x.label) + '</span></div>';
+    var K = NOTE_KINDS[x.kind] || NOTE_KINDS.note;
+    return '<button type="button" class="cc-kd own k-' + esc(x.kind || 'note') + '" data-editdate="' + x.id + '" title="' + esc(K[1] + ': ' + x.label) + '"><i aria-hidden="true">' + K[0] + '</i><span>' + esc(x.label) + '</span></button>';
+  }
+  // Add or edit a note on a day: weddings, events, markets, days off…
+  function noteModal(d, id) {
+    var ex = id ? S.dates.find(function (x) { return x.id === id; }) : null; if (id && !ex) return;
+    var day = ex ? ex.date : d, kind = ex ? (ex.kind || 'note') : 'wedding';
+    var ph = { wedding: 'For example: Smith wedding, Harewood House', event: 'For example: Open day at the studio', market: 'For example: Christmas market stall', launch: 'For example: Valentine’s pre-orders open', dayoff: 'For example: Closed for the holidays', note: 'Anything we should know about this day' };
+    var m = modal('<h2>' + (ex ? 'Edit note' : 'Add a note') + '</h2><p class="cc-note" style="margin:-4px 0 0">Let us know what’s happening, so we can plan posts around it.</p>' +
+      '<div class="cc-field"><span>What is it?</span><div class="cc-chips">' + Object.keys(NOTE_KINDS).map(function (k) { return '<button type="button" class="cc-chip' + (k === kind ? ' on' : '') + '" data-nk="' + k + '">' + NOTE_KINDS[k][0] + ' ' + NOTE_KINDS[k][1] + '</button>'; }).join('') + '</div></div>' +
+      '<label class="cc-field"><span>Details</span><input class="cc-in" name="label" maxlength="120" value="' + esc(ex ? ex.label : '') + '" placeholder="' + esc(ph[kind]) + '"></label>' +
+      '<label class="cc-field"><span>Date</span><input class="cc-in" type="date" name="date" value="' + day + '"></label>' +
+      '<div class="cc-mfoot">' + (ex ? '<button class="cc-btn danger" data-delnote style="margin-right:auto">Delete</button>' : '') + '<button class="cc-btn ghost" data-close>Cancel</button><button class="cc-btn" data-ok>' + (ex ? 'Save' : 'Add note') + '</button></div>',
+      async function (mm) {
+        var v = $('[name="label"]', mm).value.trim(), dt = $('[name="date"]', mm).value;
+        if (!v || !dt) { shake(mm); SND('err'); return false; }
+        try {
+          if (ex) { var u = await api.updateDate({ id: ex.id, date: dt, label: v, kind: kind }); var i = S.dates.findIndex(function (x) { return x.id === ex.id; }); if (i >= 0) S.dates[i] = u; }
+          else S.dates.push(await api.addDate({ client_id: S.client.id, date: dt, label: v, kind: kind }));
+          cacheData(); renderMain(); SND('save'); toast(ex ? 'Note saved' : 'Note added', { kind: 'ok' });
+        } catch (e) { fail(e); return false; }
       });
+    var inp = $('[name="label"]', m);
+    m.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-nk]');
+      if (c) { kind = c.dataset.nk; $$('[data-nk]', m).forEach(function (x) { x.classList.toggle('on', x === c); }); inp.placeholder = ph[kind]; SND('tap'); inp.focus(); return; }
+      if (e.target.closest('[data-delnote]')) { closeModal(true); delKeyDate(ex.id); }
+    });
   }
   async function delKeyDate(id) {
     var x = S.dates.find(function (k) { return k.id === id; }); if (!x) return;
     S.dates = S.dates.filter(function (k) { return k.id !== id; }); renderMain(); SND('del');
     try {
       await api.deleteDate(id);
-      toast('Key date removed', { action: 'Undo', fn: async function () { try { S.dates.push(await api.addDate({ client_id: x.client_id, date: x.date, label: x.label })); renderMain(); SND('drop'); } catch (e) { fail(e); } } });
+      cacheData();
+      toast('Note deleted', { action: 'Undo', fn: async function () { try { S.dates.push(await api.addDate({ client_id: x.client_id, date: x.date, label: x.label, kind: x.kind || 'note' })); renderMain(); SND('drop'); } catch (e) { fail(e); } } });
     } catch (e) { S.dates.push(x); renderMain(); fail(e); }
   }
 
@@ -815,7 +844,8 @@
     m.addEventListener('click', function (e) {
       var c = e.target.closest('.cc-card'); if (c) { closeModal(true); openPost(S.posts.find(function (p) { return p.id === c.dataset.id; })); return; }
       var a = e.target.closest('[data-add]'); if (a) { closeModal(true); openPost(null, k); return; }
-      var kd = e.target.closest('[data-kd]'); if (kd) { closeModal(true); addKeyDate(k); }
+      var ed = e.target.closest('[data-editdate]'); if (ed) { closeModal(true); noteModal(null, ed.dataset.editdate); return; }
+      var kd = e.target.closest('[data-kd]'); if (kd) { closeModal(true); noteModal(k); }
     });
   }
 
@@ -1037,7 +1067,7 @@
       '<p><b>Reviewing:</b> when a post is Ready for review, open it, then tap Approve or ask for changes in the comments. Approved posts show a green tick.</p>' +
       '<p><b>Payments</b> show on the calendar on the day they’re taken.</p>' +
       '<p><b>Moving a post:</b> on a computer, drag it to another day. On a phone, open it and change the date. Swipe left or right to change month.</p>' +
-      '<p><b>Key dates</b> such as Mother’s Day are shown for you, and you can add your own, like markets or launches.</p>' +
+      '<p><b>Notes:</b> add a note to any day for weddings, events, markets or days off, so we can plan posts around them. On a computer, hover over a day and tap the note icon. On a phone, tap the day and then Add a note. Tap a note to edit or delete it. UK key dates like Mother’s Day are shown for you.</p>' +
       '<p class="cc-note">Shortcuts on a computer: N for a new post, T for today, / to search, and the arrow keys to change month. Sounds can be turned off from the menu.</p>');
   }
   async function clientsPanel() {
