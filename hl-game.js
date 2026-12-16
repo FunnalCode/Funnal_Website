@@ -11402,8 +11402,9 @@ const FF_LINES={
 function ffDayIdx(){return Math.max(0,Math.min(3,Math.round((new Date(G.today+'T12:00:00Z')-new Date(FF.from+'T12:00:00Z'))/864e5)));}
 function ffTomatoes(){const t=(C().forfeit||{}).tom||{};return Object.values(t).filter(x=>x&&x.ts&&x.d>=FF.from).length;}
 const ffTomToday=p=>Object.values(((C().forfeit||{}).tom)||{}).filter(x=>x&&x.by===p&&x.d===G.today).length;
-ACT.ffTomato=async()=>{if(!ffLive()||S.me===FF.p)return;if(ffTomToday(S.me)>=20)return toast('<b>Out of tomatoes.</b> Gary ate the rest. Back tomorrow.','joke');
-  try{await writeConfig({forfeit:{tom:{[uid()]:{by:S.me,d:G.today,ts:Date.now()}}}});}catch(e){return writeFail(e);}FF.splat=Date.now();try{SND.pop();}catch(e){}
+ACT.ffTomato=async()=>{if(!ffLive()||S.me===FF.p)return;if(FF.anim&&performance.now()-FF.anim.t0<FF_FLY)return;if(ffTomToday(S.me)>=20)return toast('<b>Out of tomatoes.</b> Gary ate the rest. Back tomorrow.','joke');
+  ffThrow();try{SND.pop();setTimeout(()=>{try{SND.splash();}catch(e){}},FF_FLY);}catch(e){}
+  try{await writeConfig({forfeit:{tom:{[uid()]:{by:S.me,d:G.today,ts:Date.now()}}}});}catch(e){FF.anim=null;return writeFail(e);}
   toast(tvPick(['<b>Splat.</b> Right on the hat.','<b>Splat.</b> Gary applauds.','<b>Splat.</b> A gull takes the leftovers.','<b>Splat.</b> Bill writes it on the chalkboard.']),'joke');render();};
 ACT.ffPlead=()=>{toast(`<b>You plead for mercy.</b> ${tvPick(FF_LINES.plead)}`,'joke');};
 function ffCardHtml(){const n=ffTomatoes();const me=S.me===FF.p;const nm=esc(ffName());
@@ -11413,19 +11414,43 @@ function ffCardHtml(){const n=ffTomatoes();const me=S.me===FF.p;const nm=esc(ffN
    <p class="ffQuote">${esc(line)}</p><div class="ffStats"><span><b>${fmtN(n)}</b> tomato${n===1?'':'es'}</span><span>Released <b>Sunday</b></span></div>
    <div class="row">${me?'<button class="btn" data-act="ffPlead">Plead for mercy</button>':'<button class="btn primary" data-act="ffTomato">Throw a tomato</button>'}</div></div></div>`;}
 {const _hFF=SCREENS.harbour;SCREENS.harbour=function(){const h=_hFF.apply(this,arguments);try{if(!ffLive())return h;const k='<div class="card today">';return h.includes(k)?h.replace(k,ffCardHtml()+k):ffCardHtml()+h;}catch(e){return h;}};}
-(function ffLoop(){const run=()=>{document.querySelectorAll('canvas.ffCv').forEach(cv=>{const c=cv.getContext('2d');const t=performance.now();c.setTransform(cv.width/90,0,0,cv.width/90,0,0);c.clearRect(0,0,90,50);
+// the stocks scene: drawn at the screen's real pixel density so it stays sharp
+const FF_FLY=520,FF_HIT=900;
+function ffThrow(base){const r=Math.random();FF.anim={base:base==null?ffTomatoes():base,t0:performance.now(),sx:96,sy:44+r*4,tx:44.2+Math.random()*2.4,ty:18+Math.random()*2.5,spin:(r<.5?-1:1)*(10+r*6),drops:Array.from({length:11},(_,k)=>{const a=-Math.PI*(.05+.9*k/10),v=9+Math.random()*14;return {vx:Math.cos(a)*v*(Math.random()<.5?1:-1),vy:Math.sin(a)*v,r:.35+Math.random()*.5};})};}
+function ffTomatoDraw(c,x,y,rot,sc){c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);
+  const g=c.createRadialGradient(-.5,-.6,.2,0,0,2);g.addColorStop(0,'#FF6B5E');g.addColorStop(.6,'#E0283A');g.addColorStop(1,'#A8141F');c.fillStyle=g;c.beginPath();c.ellipse(0,0,2,1.8,0,0,TAU);c.fill();
+  c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-.75,-.7,.5,.32,-.5,0,TAU);c.fill();
+  c.fillStyle='#3E8E3A';for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.beginPath();c.ellipse(0,-1.75,.28,.7,0,0,TAU);c.fill();c.restore();}disc(c,0,-1.75,.3,'#2E6B2B');c.restore();}
+function ffSplatDraw(c,x,y,sz,seed,a){c.save();c.globalAlpha=a;const r0=h32('sp'+seed)>>>0;c.fillStyle='#C81E2E';c.beginPath();
+  for(let k=0;k<=14;k++){const an=k/14*TAU,rr=sz*(.75+((r0>>>(k%24))&7)/16);c[k?'lineTo':'moveTo'](x+Math.cos(an)*rr,y+Math.sin(an)*rr*.85);}c.closePath();c.fill();
+  for(let k=0;k<4;k++){const an=((r0>>>(k*5))&31)/32*TAU,d=sz*1.5;disc(c,x+Math.cos(an)*d,y+Math.sin(an)*d*.85,sz*.28,'#C81E2E');}
+  disc(c,x-sz*.3,y-sz*.25,sz*.3,'rgba(255,140,140,.75)');disc(c,x+sz*.2,y+sz*.1,sz*.18,'#F3D36B');c.restore();}
+(function ffLoop(){const run=()=>{const t=performance.now();const cvs=document.querySelectorAll('canvas.ffCv');
+  if(cvs.length){const n=ffTomatoes();if(FF.lastN!=null&&n>FF.lastN&&!(FF.anim&&t-FF.anim.t0<FF_FLY+FF_HIT+400)){ffThrow(FF.lastN);try{setTimeout(()=>SND.splash(),FF_FLY);}catch(e){}}FF.lastN=n;}
+  cvs.forEach(cv=>{const dpr=Math.min(3,window.devicePixelRatio||1),cw=cv.clientWidth||360,W=Math.round(cw*dpr),H=Math.round(W*50/90);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+    const c=cv.getContext('2d');const k=W/90;c.setTransform(k,0,0,k,0,0);c.imageSmoothingEnabled=true;c.clearRect(0,0,90,50);
+    const A=FF.anim,at=A?t-A.t0:1e9;const hit=at>=FF_FLY&&at<FF_FLY+FF_HIT,hu=hit?(at-FF_FLY)/FF_HIT:0;
+    const shake=hit?Math.sin(hu*40)*(1-hu)*1.6:0,squash=hit?1-Math.sin(Math.min(1,hu*3)*Math.PI)*.12:1;
     const sky=c.createLinearGradient(0,0,0,50);sky.addColorStop(0,'#F7E7C4');sky.addColorStop(1,'#E9CFA0');c.fillStyle=sky;c.fillRect(0,0,90,50);R(c,0,40,90,10,'#B98A56');R(c,0,40,90,.8,'#8E6438');
-    // the stocks
-    R(c,30,24,1.6,17,'#6B4A2E');R(c,58,24,1.6,17,'#6B4A2E');rr(c,26,22.4,38,4.6,1,'#8A5E38');R(c,26,24.4,38,.5,'#6B4A2E');
-    const pl=G.players[FF.p]||{};try{c.save();c.translate(45,30);c.scale(1.6,1.6);drawKeeper(c,-4,-14,FF.p,pl,t);c.restore();}catch(e){}
-    rr(c,26,22.4,38,4.6,1,'rgba(138,94,56,.96)');disc(c,38,24.7,1.4,'#E8B98E');disc(c,52,24.7,1.4,'#E8B98E');
-    // splats, one per tomato (up to 40 drawn)
-    const n=Math.min(40,ffTomatoes());for(let i=0;i<n;i++){const r=h32('ff'+i)>>>0;const x=28+(r%34),y=8+((r>>>6)%30);disc(c,x,y,.9+((r>>>3)%3)*.3,'rgba(200,30,40,.85)');disc(c,x+.6,y-.4,.4,'rgba(255,120,120,.8)');}
-    // a fresh tomato in flight
-    if(FF.splat&&t-FF.splat<700){const u=(t-FF.splat)/700;disc(c,90-u*45,30-Math.sin(u*Math.PI)*18,1.3,'#D7263D');}
-    // Gary on the post, delighted
-    try{c.save();c.translate(60.5,17+Math.abs(Math.sin(t/300))*-.8);c.scale(.9,.9);drawGull(c,-5,-4,t);c.restore();}catch(e){}
-    c.fillStyle='#5A3A26';c.font='700 3.6px Nunito,sans-serif';c.textAlign='center';c.fillText('THE STOCKS',45,47.4);});requestAnimationFrame(run);};requestAnimationFrame(run);})();
+    R(c,30,27,1.6,14,'#6B4A2E');R(c,58,27,1.6,14,'#6B4A2E');rr(c,26,25.4,38,4.6,1,'#8A5E38');R(c,26,27.4,38,.5,'#6B4A2E');
+    const pl=G.players[FF.p]||{};try{c.save();c.translate(45+shake,34);c.scale(1.45,1.45*squash);drawKeeper(c,-4,-14,FF.p,pl,t);c.restore();}catch(e){}
+    rr(c,26,25.4,38,4.6,1,'rgba(138,94,56,.97)');disc(c,38+shake*.4,27.7,1.4,'#E8B98E');disc(c,52+shake*.4,27.7,1.4,'#E8B98E');
+    // old splats stuck to him and the stocks (the newest one is drawn by the animation while it plays)
+    const n=Math.min(30,A&&at<FF_FLY+FF_HIT?Math.min(ffTomatoes(),A.base):ffTomatoes());for(let i=0;i<n;i++){const r=h32('ff'+i)>>>0;const onFace=i%3===0;
+      const x=onFace?41.5+(r%8):28+(r%34),y=onFace?16+((r>>>6)%6):24+((r>>>6)%6);ffSplatDraw(c,x,y,.9+((r>>>3)%3)*.25,i,.9);}
+    // Gary on the post, laughing when one lands
+    const gb=hit?Math.abs(Math.sin(hu*30))*1.6*(1-hu):Math.abs(Math.sin(t/300))*.8;try{c.save();c.translate(60.5,20-gb);c.scale(.9,.9);drawGull(c,-5,-4,t);c.restore();}catch(e){}
+    if(A&&at<FF_FLY){// the throw: a spinning tomato on an arc, with a little shadow on the ground
+      const u=at/FF_FLY,x=A.sx+(A.tx-A.sx)*u,y=A.sy+(A.ty-A.sy)*u-Math.sin(u*Math.PI)*14;c.fillStyle='rgba(60,30,10,.18)';c.beginPath();c.ellipse(x,41,1.8*(1-u*.4),.5,0,0,TAU);c.fill();
+      ffTomatoDraw(c,x,y,A.spin*u,1-u*.15);}
+    else if(hit){// splat: it squashes, juice flies, then it sticks
+      const sq=Math.min(1,hu*6);ffSplatDraw(c,A.tx,A.ty,1.6+sq*.9,'new'+Math.round(A.t0),1);
+      if(hu<.55){const dt=hu*FF_HIT/1000;A.drops.forEach(d=>disc(c,A.tx+d.vx*dt,A.ty+d.vy*dt+30*dt*dt,d.r*(1-hu),'#D7263D'));}
+      if(hu<.22){c.strokeStyle='rgba(255,255,255,'+(1-hu/.22)+')';c.lineWidth=.35;c.beginPath();c.arc(A.tx,A.ty,2+hu*24,0,TAU);c.stroke();}
+      if(hu>.08&&hu<.85){c.save();c.globalAlpha=Math.min(1,(hu-.08)*8)*(hu>.7?(.85-hu)/.15:1);rr(c,63.5,9.5,9,4.2,1.6,'#FFFFFF');poly(c,[[65.5,13.4],[64.4,15.2],[67.2,13.4]],'#FFFFFF');
+        c.fillStyle='#5A3A26';c.font='800 2.6px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('HA!',68,11.7);c.restore();}}
+    c.fillStyle='#5A3A26';c.font='700 3.6px Nunito,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillText('THE STOCKS',45,47.4);});
+  requestAnimationFrame(run);};requestAnimationFrame(run);})();
 // once a day, the Cove Court sends word
 function ffNotice(){if(!ffLive()||!G||!S.me)return;const k='ff_seen_'+S.me+'_'+G.today;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1');}catch(e){return;}
   const [who,line]=FF_LINES.court[ffDayIdx()];const nm={bill:'Barnacle Bill',gary:'Gary',crumb:'Mrs Crumb',oldtom:'Old Tom'}[who];
