@@ -11359,16 +11359,17 @@ HELP.push(['Tavern extras','Bill buys your first drink on a day you hit your tar
       250 stake (no all-in) and 5 a day. Over many games Bill comes out ahead, as a pub should.
    2. James's forfeit for the darts business, 16 to 19 Dec, then it all disappears by itself. No money is taken:
       - The Stocks: a card on both Harbours. Sam can pelt him with tomatoes (free); James can plead (it never works).
-      - Barred from the tables: no stakes at the tavern, Bill won't take his money.
+      - Bill is in a mood: he grumbles about the scam whenever either of you is in the tavern.
       - The Cheat's Cap: a paper dunce cap on his captain, wherever he appears.
-      - The locals: a morning notice from the Cove Court, Bill and Gary in the tavern, and the Herald's front page. */
+      - The locals: a morning notice from the Cove Court, Bill and Gary in the tavern, and the Herald's front page.
+   3. Bill never really forgets. After the forfeit he brings the darts business up now and then. */
 
 /* ---------- 1. darts, harder ---------- */
 const DARTS_MAX_STAKE=250,DARTS_BILL_PER_DAY=5;
 dartAim=function(t){const s=t/1000*1.9;return [DB.cx+Math.sin(s*1.3)*30+Math.sin(s*3.1+1)*14+Math.sin(s*5.3+2)*3,DB.cy+Math.sin(s*1.7+.6)*28+Math.cos(s*2.5)*13+Math.cos(s*4.7)*3];};
 dtRelease=function(){const [ax,ay]=dartAim(performance.now());return [ax+gauss()*7,ay+gauss()*7];};
 const dtBillGamesToday=()=>tvSpends(S.me).filter(x=>x.item==='tv_bet'&&x.game==='darts'&&x.date===G.today).length;
-ACT.dtBillStart=async()=>{if(ffOn(S.me))return ffBarred();
+ACT.dtBillStart=async()=>{
   if(dtBillGamesToday()>=DARTS_BILL_PER_DAY)return toast(`<b>Bill's had enough.</b> ${DARTS_BILL_PER_DAY} games of darts a day. "My arm's going, and so's my patience."`,'joke');
   const st=await tvStakePay('darts',Math.min(tvStakeNow(),DARTS_MAX_STAKE));if(!st)return;
   Object.assign(DT,{mode:'bill',darts:[],fly:null,busy:false,done:false,st,turn:'me',mine:[],bills:[],msg:`Three darts each. Highest total takes the pot. (Stakes top out at ${DARTS_MAX_STAKE} at this board.)`});dtShowBill();dtStartLoop();};
@@ -11384,11 +11385,6 @@ const FF={p:'james',from:'2026-12-16',to:'2026-12-19'};
 function ffOn(p,d){d=d||(G&&G.today);return !!(d&&p===FF.p&&d>=FF.from&&d<=FF.to);}
 const ffLive=()=>!!(G&&G.today>=FF.from&&G.today<=FF.to);
 const ffName=()=>pnameRaw(FF.p)||'James';
-// barred from the tables
-function ffBarred(){const l=tvPick(['"Not a chance. Not after what you did to my dartboard."','"Your money\'s no good here till Saturday. Mostly because it was MY money."','"Barred. I\'ve put your name on the wall. Spelt it wrong on purpose."']);
-  toast(`<b>Barred from the tables until Saturday night.</b> Bill: ${l}`,'joke');try{VOX.say('bill',l);}catch(e){}return 0;}
-{const _sp=tvStakePay;tvStakePay=async function(){if(ffOn(S.me))return ffBarred();return _sp.apply(this,arguments);};}
-if(typeof ACT.h2hInvite==='function'){const _hi=ACT.h2hInvite;ACT.h2hInvite=function(){if(ffOn(S.me))return ffBarred();return _hi.apply(this,arguments);};}
 // the Cheat's Cap
 {const _dkF=drawKeeper;drawKeeper=function(c,x,y,pid,pl,t,opts={}){const r=_dkF.apply(this,arguments);try{if(pid===FF.p&&ffLive()&&!opts.chicken){
   c.save();poly(c,[[x+.8,y+1.6],[x+4,y-8.2],[x+7.2,y+1.6]],'#F6F1E4');c.strokeStyle='#3F3A30';c.lineWidth=.35;c.beginPath();c.moveTo(x+.8,y+1.6);c.lineTo(x+4,y-8.2);c.lineTo(x+7.2,y+1.6);c.closePath();c.stroke();
@@ -11396,7 +11392,7 @@ if(typeof ACT.h2hInvite==='function'){const _hi=ACT.h2hInvite;ACT.h2hInvite=func
 
 // the locals have their say
 const FF_LINES={
- court:[['bill','The Cove Court finds James guilty of making a mockery of my dartboard. Three days in the stocks, a cap that says what he is, and barred from my tables till Saturday night.'],
+ court:[['bill','The Cove Court finds James guilty of making a mockery of my dartboard. Three days in the stocks and a cap that says what he is. And I\'m not happy. Not happy at all.'],
   ['gary','Day two of James in the stocks. I\'ve started charging for tomatoes. Not to Sam. Sam gets them free. I\'m not a monster.'],
   ['crumb','Last day in the stocks, love. I\'ve made you a sandwich. Gary ate it. Tomorrow you\'re a free man.'],
   ['oldtom','I cheated at darts once, in 1803. Look where it got me. Learn from Tom.']],
@@ -11413,7 +11409,7 @@ ACT.ffPlead=()=>{toast(`<b>You plead for mercy.</b> ${tvPick(FF_LINES.plead)}`,'
 function ffCardHtml(){const n=ffTomatoes();const me=S.me===FF.p;const nm=esc(ffName());
   const line=me?FF_LINES.james[ffDayIdx()%FF_LINES.james.length]:FF_LINES.sam[ffDayIdx()%FF_LINES.sam.length];
   return `<div class="card ffCard"><canvas class="ffCv" width="360" height="200" aria-hidden="true"></canvas><div class="ffTxt"><small>The Cove Court</small>
-   <h3>${me?'You\'re in the stocks':`${nm} is in the stocks`}</h3><p>For the darts business. Until Saturday night: barred from the tables, the cap stays on, and ${me?'Sam has':'you have'} a basket of tomatoes.</p>
+   <h3>${me?'You\'re in the stocks':`${nm} is in the stocks`}</h3><p>For the darts business. Until Saturday night the cap stays on, Bill is in a mood, and ${me?'Sam has':'you have'} a basket of tomatoes.</p>
    <p class="ffQuote">${esc(line)}</p><div class="ffStats"><span><b>${fmtN(n)}</b> tomato${n===1?'':'es'}</span><span>Released <b>Sunday</b></span></div>
    <div class="row">${me?'<button class="btn" data-act="ffPlead">Plead for mercy</button>':'<button class="btn primary" data-act="ffTomato">Throw a tomato</button>'}</div></div></div>`;}
 {const _hFF=SCREENS.harbour;SCREENS.harbour=function(){const h=_hFF.apply(this,arguments);try{if(!ffLive())return h;const k='<div class="card today">';return h.includes(k)?h.replace(k,ffCardHtml()+k):ffCardHtml()+h;}catch(e){return h;}};}
@@ -11436,9 +11432,21 @@ function ffNotice(){if(!ffLive()||!G||!S.me)return;const k='ff_seen_'+S.me+'_'+G
   setTimeout(()=>{if(!$('#modal').hidden)return setTimeout(()=>{try{localStorage.removeItem(k);}catch(e){}ffNotice();},4000);openModal(`<div class="ffNote"><small>Notice from the Cove Court</small><h2>${S.me===FF.p?'You\'re in the stocks':`${esc(ffName())} is in the stocks`}</h2><p class="ffSay"><b>${nm}:</b> "${esc(line)}"</p>
     <p class="tiny muted">Until Saturday 19 December, end of day. Then the cap comes off and all is forgiven. Mostly.</p><button class="btn primary" data-act="closeModal">${S.me===FF.p?'Fair enough':'Ha'}</button></div>`);try{VOX.say(who,line);}catch(e){}},1600);}
 {const _rFF=render;let ffDone=false;render=function(){const r=_rFF.apply(this,arguments);if(!ffDone&&G&&S.me){ffDone=true;ffNotice();}return r;};}
-// the tavern knows
-{const _tFF=SCREENS.tavern;SCREENS.tavern=function(){let h=_tFF.apply(this,arguments);try{if(!ffLive())return h;const k='<div class="card tvGames">';const me=S.me===FF.p;
-  const card=`<div class="card ffBar"><b>${me?'You\'re barred from the tables':`${esc(ffName())} is barred from the tables`}</b><small>${me?'Until Saturday night. Bill: "Drinks, yes. Darts, cards, dice, anything with money in it: no."':'Until Saturday night, for the darts business. Bill has stuck his picture behind the bar, facing the wall.'}</small></div>`;
+// Bill is not happy (for the three days), and never quite forgets
+const FF_BILL={
+ james:['Oh. It\'s you. Board\'s been fixed, by the way. Fixed properly.','I\'ve counted the darts. All of them. Twice.','You can drink here. You can sit there. You can stop looking at my dartboard.','Grog, is it? Paid for with WHOSE money?','I had that board thirty years. Thirty years! Never once did it pay out like a fruit machine.','I\'m not talking to you. ...Grog? Fine. But I\'m not talking to you.','Mind the hat. Gary\'s been aiming for it all day.','The parrot saw everything. The parrot is a witness.'],
+ sam:['Has he been in? James? If he comes in, I\'m busy. I\'m always busy.','Four hundred thousand. Off MY board. I\'ve had to sell a barrel.','Throw a tomato for me, would you? My arm\'s not what it was.','New rule: nobody touches the dartboard who has the word "James" in their name.','I trusted that man with a dart. Never again.','He wants his hull back, I hear. He can want.']};
+const FF_LATER={
+ james:['Board\'s behaving, in case you were wondering. Unlike some.','Remember the darts? I do. Every night.','Fancy a game? Joking. I\'m joking. Mostly.','Gary still talks about the stocks. Well, squawks.','I\'ve still got a tomato stain on the wall with your name on it.'],
+ sam:['Your mate behaving himself? I\'m keeping one eye on the dartboard, just in case.','Never forget, that\'s my motto. Specifically about darts.','I\'ve framed the Herald from that week. Front page. Behind the bar.','Still finding tomato in the floorboards.']};
+const ffMood=()=>ffLive()&&G&&G.today<=FF.to;
+const ffLater=()=>G&&G.today>FF.to;
+{const _nl=tvNextLine;tvNextLine=function(){try{const who=S.me===FF.p?'james':'sam';
+  if(ffMood()&&Math.random()<.6)return tvPick(FF_BILL[who]);
+  if(ffLater()&&Math.random()<.07)return tvPick(FF_LATER[who]);}catch(e){}return _nl.apply(this,arguments);};}
+{const _te=tvEnter;tvEnter=function(){const r=_te.apply(this,arguments);try{if(ffMood()&&tvOpenNow())tvSetLine(S.me===FF.p?tvPick(['Oh. It\'s you.','Look what the tide dragged in. Hat suits you.','We\'re closed. ...We\'re not closed. I just wish we were.']):tvPick(['Sam! Thank goodness. Has HE been in?','Close the door, quick. In case he follows you.']),'');}catch(e){}return r;};}
+{const _tFF=SCREENS.tavern;SCREENS.tavern=function(){let h=_tFF.apply(this,arguments);try{if(!ffMood())return h;const k='<div class="card tvGames">';const me=S.me===FF.p;
+  const card=`<div class="card ffBar"><b>Bill is not happy</b><small>${me?'Not since the darts business. He\'ll serve you, but he won\'t smile about it. Until Saturday, at least.':`Not since ${esc(ffName())}'s darts business. He's put ${esc(ffName())}'s picture behind the bar, facing the wall.`}</small></div>`;
   h=h.includes(k)?h.replace(k,card+k):h;}catch(e){}return h;};}
 // the Herald runs the story
 const FF_HEADS={'2026-12-16':'DARTS SCANDAL: BILL\'S BOARD RIGGED, CAPTAIN JAMES IN THE STOCKS','2026-12-17':'DAY TWO IN THE STOCKS: TOMATO PRICES SOAR','2026-12-18':'FINAL DAY OF SHAME. BILL INSTALLS NEW DARTBOARD, \"CHEAT-PROOF\"'};
