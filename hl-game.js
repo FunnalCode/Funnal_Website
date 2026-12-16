@@ -11357,9 +11357,8 @@ HELP.push(['Tavern extras','Bill buys your first drink on a day you hit your tar
    1. Darts can't be farmed any more. The aim drifts faster and less predictably, the hand shakes more, and Bill has
       sobered up: he goes for treble 20 every time and usually gets close. Games against Bill are capped at a
       250 stake (no all-in) and 5 a day. Over many games Bill comes out ahead, as a pub should.
-   2. James's forfeit for the darts business, 16 to 19 Dec, then it all disappears by itself:
+   2. James's forfeit for the darts business, 16 to 19 Dec, then it all disappears by itself. No money is taken:
       - The Stocks: a card on both Harbours. Sam can pelt him with tomatoes (free); James can plead (it never works).
-      - The Dartboard Fund: 1,000 a day comes out of his doubloons on 17, 18 and 19 Dec, to pay for Bill's new board.
       - Barred from the tables: no stakes at the tavern, Bill won't take his money.
       - The Cheat's Cap: a paper dunce cap on his captain, wherever he appears.
       - The locals: a morning notice from the Cove Court, Bill and Gary in the tavern, and the Herald's front page. */
@@ -11381,13 +11380,10 @@ dtBillTurn=async function(){DT.turn='bill';DT.msg=tvPick(['Bill rolls his should
   else{DT.msg=`Bill wins ${bi} to ${me}. "New board, new rules," he says, pocketing it.`;SND.err();}dtShowBill();};
 
 /* ---------- 2. the forfeit ---------- */
-const FF={p:'james',from:'2026-12-16',to:'2026-12-19',titheFrom:'2026-12-17',tithe:1000};
+const FF={p:'james',from:'2026-12-16',to:'2026-12-19'};
 function ffOn(p,d){d=d||(G&&G.today);return !!(d&&p===FF.p&&d>=FF.from&&d<=FF.to);}
 const ffLive=()=>!!(G&&G.today>=FF.from&&G.today<=FF.to);
 const ffName=()=>pnameRaw(FF.p)||'James';
-function ffTitheDays(today){let n=0,d=FF.titheFrom;while(d<=FF.to&&d<=today){n++;d=addDays(d,1);}return n;}
-// the Dartboard Fund comes out of his doubloons on each forfeit day, no writes needed
-{const _dFF=derive;derive=function(){const g=_dFF.apply(this,arguments);try{const pl=g.players[FF.p];if(pl&&g.today>=FF.titheFrom){const t=ffTitheDays(g.today)*FF.tithe;if(t){pl.spent+=t;pl.balance-=t;pl.ffTithe=t;}}}catch(e){}return g;};}
 // barred from the tables
 function ffBarred(){const l=tvPick(['"Not a chance. Not after what you did to my dartboard."','"Your money\'s no good here till Saturday. Mostly because it was MY money."','"Barred. I\'ve put your name on the wall. Spelt it wrong on purpose."']);
   toast(`<b>Barred from the tables until Saturday night.</b> Bill: ${l}`,'joke');try{VOX.say('bill',l);}catch(e){}return 0;}
@@ -11400,7 +11396,7 @@ if(typeof ACT.h2hInvite==='function'){const _hi=ACT.h2hInvite;ACT.h2hInvite=func
 
 // the locals have their say
 const FF_LINES={
- court:[['bill','The Cove Court finds James guilty of making a mockery of my dartboard. Three days in the stocks, 1,000 a day to the Dartboard Fund, and barred from my tables till Saturday night.'],
+ court:[['bill','The Cove Court finds James guilty of making a mockery of my dartboard. Three days in the stocks, a cap that says what he is, and barred from my tables till Saturday night.'],
   ['gary','Day two of James in the stocks. I\'ve started charging for tomatoes. Not to Sam. Sam gets them free. I\'m not a monster.'],
   ['crumb','Last day in the stocks, love. I\'ve made you a sandwich. Gary ate it. Tomorrow you\'re a free man.'],
   ['oldtom','I cheated at darts once, in 1803. Look where it got me. Learn from Tom.']],
@@ -11414,11 +11410,11 @@ ACT.ffTomato=async()=>{if(!ffLive()||S.me===FF.p)return;if(ffTomToday(S.me)>=20)
   try{await writeConfig({forfeit:{tom:{[uid()]:{by:S.me,d:G.today,ts:Date.now()}}}});}catch(e){return writeFail(e);}FF.splat=Date.now();try{SND.pop();}catch(e){}
   toast(tvPick(['<b>Splat.</b> Right on the hat.','<b>Splat.</b> Gary applauds.','<b>Splat.</b> A gull takes the leftovers.','<b>Splat.</b> Bill writes it on the chalkboard.']),'joke');render();};
 ACT.ffPlead=()=>{toast(`<b>You plead for mercy.</b> ${tvPick(FF_LINES.plead)}`,'joke');};
-function ffCardHtml(){const n=ffTomatoes();const me=S.me===FF.p;const paid=(G.players[FF.p]||{}).ffTithe||0;const left=3*FF.tithe-paid;const nm=esc(ffName());
+function ffCardHtml(){const n=ffTomatoes();const me=S.me===FF.p;const nm=esc(ffName());
   const line=me?FF_LINES.james[ffDayIdx()%FF_LINES.james.length]:FF_LINES.sam[ffDayIdx()%FF_LINES.sam.length];
   return `<div class="card ffCard"><canvas class="ffCv" width="360" height="200" aria-hidden="true"></canvas><div class="ffTxt"><small>The Cove Court</small>
-   <h3>${me?'You\'re in the stocks':`${nm} is in the stocks`}</h3><p>${me?'For the darts business. Until Saturday night: barred from the tables, 1,000 a day to Bill\'s Dartboard Fund, and the cap stays on.':'For the darts business. Until Saturday night: barred from the tables, 1,000 a day to Bill\'s Dartboard Fund, and the cap stays on.'}</p>
-   <p class="ffQuote">${esc(line)}</p><div class="ffStats"><span><b>${fmtN(n)}</b> tomato${n===1?'':'es'}</span><span><b>${fmtN(paid)}</b> paid to the Fund${left>0?` \u00b7 ${fmtN(left)} to go`:''}</span></div>
+   <h3>${me?'You\'re in the stocks':`${nm} is in the stocks`}</h3><p>For the darts business. Until Saturday night: barred from the tables, the cap stays on, and ${me?'Sam has':'you have'} a basket of tomatoes.</p>
+   <p class="ffQuote">${esc(line)}</p><div class="ffStats"><span><b>${fmtN(n)}</b> tomato${n===1?'':'es'}</span><span>Released <b>Sunday</b></span></div>
    <div class="row">${me?'<button class="btn" data-act="ffPlead">Plead for mercy</button>':'<button class="btn primary" data-act="ffTomato">Throw a tomato</button>'}</div></div></div>`;}
 {const _hFF=SCREENS.harbour;SCREENS.harbour=function(){const h=_hFF.apply(this,arguments);try{if(!ffLive())return h;const k='<div class="card today">';return h.includes(k)?h.replace(k,ffCardHtml()+k):ffCardHtml()+h;}catch(e){return h;}};}
 (function ffLoop(){const run=()=>{document.querySelectorAll('canvas.ffCv').forEach(cv=>{const c=cv.getContext('2d');const t=performance.now();c.setTransform(cv.width/90,0,0,cv.width/90,0,0);c.clearRect(0,0,90,50);
