@@ -2439,3 +2439,9 @@ html[data-hc-theme=dark] .bkTools{background:var(--bg);box-shadow:0 6px 10px -8p
 html[data-hc-theme=dark] .bkGot{color:#7ED6A4}
 html[data-hc-theme=dark] .bkNear{color:#F2C462}
 .bkCats .chip.on small{color:#fff;opacity:.85}
+.bkClr{border:0;background:none;padding:0 0 0 4px;font:700 12px var(--display);color:#B5761F;text-decoration:underline;cursor:pointer}
+html[data-hc-theme=dark] .bkClr{color:#F2C462}
+#bkCount{min-width:0;flex:1;line-height:1.4}
+
+.bkTools{padding-bottom:4px}
+.bkTools2{padding-top:4px}.bkTools2 .chips{padding-top:2px}
