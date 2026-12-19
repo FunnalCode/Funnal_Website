@@ -2392,3 +2392,50 @@ html[data-hc-theme=dark] .ffBar{background:#3A2422;border-color:#7A3A32}html[dat
 
 /* narrow phones: the title stacks on 2 lines instead of disappearing under the sound and theme buttons */
 @media (max-width:420px){.brand b{white-space:normal;font-size:14px;line-height:1.02;max-width:76px;overflow-wrap:normal}}
+/* ---- achievements page (19 Dec): search, filters, collections, one clear list ---- */
+.bkSum{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.bkSum .ring2{width:64px;height:64px;flex:none}
+.bkSumT{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bkSumT b{font:700 20px var(--display);color:var(--ink)}.bkSumT small{color:var(--muted);font-size:13px}
+.bkNear{align-self:flex-start;margin-top:4px;border:0;background:none;padding:0;font:700 13px var(--display);color:#B5761F;cursor:pointer}
+.bkTools{position:sticky;top:-1px;z-index:3;background:var(--bg);margin:12px -16px 0;padding:10px 16px 6px;box-shadow:0 6px 10px -8px rgba(60,45,20,.25)}
+.bkSearch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:0 6px 0 12px;box-shadow:inset 0 0 0 2px var(--line)}
+.bkSearch:focus-within{box-shadow:inset 0 0 0 2px var(--gold)}
+.bkSearch input,.bkSearch input:focus{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;border-radius:0;font:500 16px var(--body,inherit);color:var(--ink);padding:11px 0;outline:none}
+.bkSearch input::-webkit-search-cancel-button{display:none}
+.bkClear{border:0;background:var(--card2);color:var(--muted);width:30px;height:30px;border-radius:99px;font-size:13px;cursor:pointer}
+.bkTools .chips{padding:8px 2px 2px}
+.bkCats .chip{display:inline-flex;align-items:center;gap:4px}.bkCats .chip small{opacity:.75;font-weight:600}
+.bkBar2{margin-top:6px;align-items:center}
+.bkSort{display:flex;align-items:center;gap:6px;font:600 12px var(--display);color:var(--muted)}
+.bkSort select{font:600 13px var(--display);color:var(--ink);background:var(--card);border:0;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 2px var(--line)}
+.bkGroup{margin-top:16px}.bkGroup[hidden]{display:none}
+.bkGH{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font:700 16px var(--display);color:var(--ink)}
+.bkGH small{margin-left:auto;color:var(--muted);font-size:13px}
+.bkIc{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+.bkList{display:grid;gap:8px}
+.bkRow{--rc:var(--r-common);display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--card);border-radius:16px;padding:10px 12px;
+  box-shadow:0 3px 0 var(--shadow),inset 3px 0 0 var(--rc);cursor:pointer;color:var(--ink)}
+.bkRow[hidden]{display:none}
+.bkRow.got{background:color-mix(in srgb,var(--card) 88%,var(--rc) 12%)}
+.bkRow.todo .bkMedal,.bkRow.near .bkMedal{opacity:.7}
+.bkMedal{width:44px;height:44px;flex:none;border-radius:12px}
+.bkTxt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bkTop{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.bkTop b{font:700 15px var(--display);line-height:1.25}
+.bkTop .rtag{flex:none}
+.bkDesc{font-size:13px;color:var(--muted);line-height:1.35}
+.bkMeta{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12px}
+.bkBar{flex:1;max-width:160px}.bkNum{color:var(--muted);font-weight:600}
+.bkGot{color:#2F8A5B;font-weight:700}
+.bkRow.near .bkBar i{background:linear-gradient(90deg,#E8B04B,#DDA94D)}
+.bkEmpty{margin-top:16px;text-align:center}.bkEmpty[hidden]{display:none}
+.bkTrophy{margin-top:20px}
+.bkTrophy>summary{list-style:none;cursor:pointer;background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:0 4px 0 var(--shadow);font:700 16px var(--display);color:var(--ink)}
+.bkTrophy>summary::-webkit-details-marker{display:none}
+.bkTrophy>summary small{font-weight:500;font-size:13px;margin-left:6px}
+.bkTrophy[open]>summary{margin-bottom:10px}
+html[data-hc-theme=dark] .bkTools{background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)}
+html[data-hc-theme=dark] .bkGot{color:#7ED6A4}
+html[data-hc-theme=dark] .bkNear{color:#F2C462}
+.bkCats .chip.on small{color:#fff;opacity:.85}
