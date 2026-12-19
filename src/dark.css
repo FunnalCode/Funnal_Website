@@ -343,3 +343,5 @@ html[data-hc-theme=dark] .mTile.need{border-color:#B8862B}
 @media (max-width:520px){#crm .cDFoot .crmGhost span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#crm .cDFoot .crmGhost{padding-left:12px;padding-right:12px}}
 #crm .cGSetup summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}#crm .cGSetup summary::-webkit-details-marker{display:none}#crm .cGSetup summary::after{content:"+";font-weight:700;opacity:.6}#crm .cGSetup[open] summary::after{content:"\2212"}#crm .cGSetup summary h4{margin:0}
 #crm .cGSetup code,#crm .cCopy{word-break:break-all;white-space:normal;cursor:pointer;display:inline-block;max-width:100%}#crm .cSteps{padding-left:20px}#crm .cSteps li{margin:4px 0}#crm .crmPrimary[disabled]{opacity:.45;pointer-events:none}
+
+html[data-hc-theme=dark] .qhLink{color:#9DBFEA}html[data-hc-theme=dark] .qhChip{color:#0F1720}html[data-hc-theme=dark] .qhChip.ok{background:#5ED39E}

@@ -2361,3 +2361,18 @@ html[data-hc-theme=dark] .ffCard{background:linear-gradient(135deg,#3A2C20,#3326
 html[data-hc-theme=dark] .ffTxt small,html[data-hc-theme=dark] .ffNote small{color:#F2C462}html[data-hc-theme=dark] .ffTxt h3{color:#FFD7A0}
 html[data-hc-theme=dark] .ffTxt p,html[data-hc-theme=dark] .ffStats{color:#D9CBB8}html[data-hc-theme=dark] .ffQuote{color:#E8C9A0!important}html[data-hc-theme=dark] .ffStats b{color:#FFE7C0}
 html[data-hc-theme=dark] .ffBar{background:#3A2422;border-color:#7A3A32}html[data-hc-theme=dark] .ffBar b{color:#FFB4A8}html[data-hc-theme=dark] .ffBar small{color:#E0C0B8}
+
+/* 19 Dec: More > Quotes */
+.qhBack{display:inline-flex;align-items:center;min-height:36px;padding:0 6px;margin:0 0 2px;color:var(--muted);font-weight:700;font-size:13.5px;text-decoration:none}
+.qhIntro{margin:-4px 4px 14px;font-size:13.5px}
+.qhN{font-style:normal;font-size:11.5px;opacity:.75}
+.qhPage .mGroup{display:flex;flex-direction:column;gap:8px}
+.qhGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.qhCard{display:flex;flex-direction:column;gap:9px;min-width:0;animation:pPop .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*40ms)}
+.qhTop{display:flex;align-items:flex-start;gap:10px}.qhTop .grow{flex:1;min-width:0}.qhTop b{display:block;font:600 17px/1.2 var(--display)}.qhTop small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.qhChip{flex:none;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;color:#fff;background:var(--muted)}.qhChip.ok{background:#2B7D5C}
+.qhLink{color:var(--res);font-size:13px;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.qhPw{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px 8px 8px 12px;min-height:46px}
+.qhPw span{font-size:12px;color:var(--muted);font-weight:700}.qhPw code{flex:1;min-width:0;font:700 15px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.qhPw em{font-style:normal;font-size:13px;color:var(--muted)}
+.qhActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:2px}.qhActs .btn{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.qhCard{animation:none}}
