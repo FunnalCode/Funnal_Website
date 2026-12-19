@@ -2405,14 +2405,23 @@ html[data-hc-theme=dark] .ffBar{background:#3A2422;border-color:#7A3A32}html[dat
 .bkSearch input::-webkit-search-cancel-button{display:none}
 .bkClear{border:0;background:var(--card2);color:var(--muted);width:30px;height:30px;border-radius:99px;font-size:13px;cursor:pointer}
 .bkTools .chips{padding:8px 2px 2px}
-.bkCats .chip{display:inline-flex;align-items:center;gap:4px}.bkCats .chip small{opacity:.75;font-weight:600}
+.bkCats .chip{display:inline-flex;align-items:center;gap:6px}.bkCats .chip small{opacity:.75;font-weight:600}
 .bkBar2{margin-top:6px;align-items:center}
 .bkSort{display:flex;align-items:center;gap:6px;font:600 12px var(--display);color:var(--muted)}
 .bkSort select{font:600 13px var(--display);color:var(--ink);background:var(--card);border:0;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 2px var(--line)}
 .bkGroup{margin-top:16px}.bkGroup[hidden]{display:none}
-.bkGH{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font:700 16px var(--display);color:var(--ink)}
-.bkGH small{margin-left:auto;color:var(--muted);font-size:13px}
-.bkIc{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+.bkGH{display:flex;align-items:center;gap:12px;margin:0 2px 12px;padding-bottom:10px;border-bottom:2px dashed var(--line)}
+.bkGT{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.bkGT b{font:700 17px/1.1 var(--display);color:var(--ink)}
+.bkGBar{display:block;height:6px;max-width:150px;border-radius:99px;background:var(--track,#EFE6D0);overflow:hidden}
+.bkGBar i{display:block;height:100%;border-radius:99px;background:var(--bc)}
+.bkGN{font:700 16px var(--display);color:var(--ink);flex:none}.bkGN small{font-size:13px;color:var(--muted);font-weight:600}
+.bkBadge{--bc:#7F8A95;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bc);
+  box-shadow:0 3px 0 color-mix(in srgb,var(--bc) 62%,#000)}
+.bkBadge svg{width:20px;height:20px;fill:#fff;overflow:visible}
+.bkBadge.sm{width:22px;height:22px;box-shadow:0 2px 0 color-mix(in srgb,var(--bc) 62%,#000)}
+.bkBadge.sm svg{width:13px;height:13px}
+.bkCats .chip{padding-left:6px}
 .bkList{display:grid;gap:8px}
 .bkRow{--rc:var(--r-common);display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--card);border-radius:16px;padding:10px 12px;
   box-shadow:0 3px 0 var(--shadow),inset 3px 0 0 var(--rc);cursor:pointer;color:var(--ink)}
@@ -2438,10 +2447,11 @@ html[data-hc-theme=dark] .ffBar{background:#3A2422;border-color:#7A3A32}html[dat
 html[data-hc-theme=dark] .bkTools{background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)}
 html[data-hc-theme=dark] .bkGot{color:#7ED6A4}
 html[data-hc-theme=dark] .bkNear{color:#F2C462}
-.bkCats .chip.on small{color:#fff;opacity:.85}
+.bkCats .chip.on small{color:inherit;opacity:.8}
 .bkClr{border:0;background:none;padding:0 0 0 4px;font:700 12px var(--display);color:#B5761F;text-decoration:underline;cursor:pointer}
 html[data-hc-theme=dark] .bkClr{color:#F2C462}
 #bkCount{min-width:0;flex:1;line-height:1.4}
 
 .bkTools{padding-bottom:4px}
 .bkTools2{padding-top:4px}.bkTools2 .chips{padding-top:2px}
+html[data-hc-theme=dark] .bkGBar{background:rgba(255,255,255,.12)}
