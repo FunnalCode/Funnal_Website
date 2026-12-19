@@ -91,6 +91,18 @@ textarea.cc-in{min-height:120px;resize:vertical;line-height:1.5}
 .cc-legend span{display:inline-flex;align-items:center;gap:5px}
 .cc-legend i{width:8px;height:8px;border-radius:99px;display:inline-block}
 
+/* Funnal's own calendar: links to each client's calendar */
+.cc-others{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:14px}
+.cc-olist{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.cc-other{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:100%;padding:5px 12px 5px 6px;border-radius:999px;background:var(--c-card);color:var(--c-ink);font-size:14px;font-weight:600;text-decoration:none;transition:background-color .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.cc-other:hover{background:var(--c-card2)}
+.cc-other:active{transform:scale(.97)}
+.cc-other:focus-visible{outline:2px solid var(--c-brand);outline-offset:2px}
+.cc-other .lg{width:32px;height:32px;border-radius:99px;background:#fff;color:#3F5160;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--c-line)}
+.cc-other .lg img{width:100%;height:100%;object-fit:contain;padding:3px}
+.cc-other .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-other svg{flex:none;width:14px;height:14px;color:var(--c-mu)}
+
 /* month grid */
 .cc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:22px;overflow:hidden;background:var(--c-line);gap:1px;box-shadow:0 0 0 1px var(--c-line)}
 .cc-dow{background:var(--c-card);padding:10px 12px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mu)}

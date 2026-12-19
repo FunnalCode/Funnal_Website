@@ -75,6 +75,7 @@
   var LOCKED = String(window.CC_CLIENT || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   var LINK = LOCKED || (function () { try { return (new URLSearchParams(location.search).get('c') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); } catch (e) { return ''; } })();
   var HUB = '/content-calendar';
+  var OWN = 'funnal';
   var LOGO = '<svg class="cc-logo-ic" viewBox="0 0 295 295" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M289.6 2.9C288.6 2.3 288.0 2.1 287.0 1.7C286.0 1.4 285.6 1.1 283.7 0.8C281.7 0.5 278.5 0.0 275.2 0.0C271.9 -0.0 267.6 0.4 263.8 0.8C260.1 1.1 256.8 1.6 252.7 2.3C248.7 3.0 245.2 3.6 239.5 4.8C233.8 6.1 225.5 8.0 218.7 9.7C211.9 11.4 206.5 12.9 198.9 15.1C191.3 17.2 182.1 19.9 173.1 22.7C164.1 25.4 154.8 28.4 144.8 31.7C134.8 34.9 133.1 35.3 113.1 42.2C93.2 49.1 40.9 67.3 25.3 73.0C9.6 78.7 21.4 74.9 19.4 76.2C17.4 77.5 15.1 79.2 13.2 80.7C11.4 82.2 9.8 83.9 8.4 85.5C7.0 87.1 5.8 88.9 5.0 90.2C4.1 91.6 3.7 92.4 3.2 93.5C2.7 94.7 2.4 95.3 1.9 97.1C1.4 98.9 0.6 102.1 0.4 104.4C0.1 106.7 0.1 108.5 0.3 111.0C0.5 113.5 1.0 116.7 1.6 119.5C2.2 122.3 3.0 125.0 3.9 128.0C4.9 131.0 6.1 134.1 7.5 137.5C8.9 140.8 9.5 142.3 12.2 148.1C15.0 153.9 21.7 168.0 23.9 172.4C26.2 176.9 25.1 174.0 25.8 174.7C26.5 175.4 27.1 176.0 28.1 176.6C29.1 177.3 30.5 178.1 31.9 178.7C33.2 179.4 33.1 179.5 36.1 180.6C39.2 181.6 42.2 182.8 50.1 185.0C58.0 187.3 76.6 192.0 83.6 194.1C90.7 196.1 90.5 196.6 92.3 197.4C94.2 198.2 94.2 198.4 94.9 198.9C95.7 199.4 96.1 199.9 96.7 200.5C97.2 201.2 97.7 202.0 98.2 202.9C98.6 203.8 99.1 204.9 99.5 206.0C99.8 207.1 100.1 208.2 100.3 209.5C100.6 210.8 100.8 211.7 100.8 213.5C100.9 215.4 101.2 216.0 100.8 220.6C100.4 225.2 98.8 236.7 98.3 241.4C97.8 246.0 97.8 246.1 97.8 248.5C97.8 250.8 97.9 253.4 98.1 255.6C98.3 257.8 98.6 259.5 99.2 261.7C99.8 263.9 100.8 266.6 101.9 268.8C103.0 270.9 104.0 272.7 105.7 274.7C107.5 276.7 109.8 279.0 112.2 281.0C114.6 283.0 117.3 285.0 120.0 286.6C122.7 288.2 125.5 289.6 128.3 290.7C131.0 291.8 134.4 292.7 136.8 293.3C139.1 293.9 140.5 294.0 142.2 294.2C143.8 294.3 144.7 294.5 146.7 294.4C148.6 294.4 151.8 294.1 153.8 293.9C155.7 293.6 156.9 293.3 158.2 292.9C159.6 292.5 160.1 292.5 161.8 291.7C163.5 290.9 167.0 289.1 168.6 288.2C170.3 287.2 170.7 286.8 171.7 285.9C172.7 285.0 173.5 284.4 174.8 283.0C176.0 281.5 177.8 279.5 179.2 277.0C180.6 274.6 179.7 276.7 183.3 268.5C187.0 260.4 187.7 259.2 201.1 228.4C214.6 197.6 248.5 119.0 263.9 83.8C279.3 48.7 288.3 29.1 293.4 17.2C298.6 5.4 294.5 13.9 294.7 12.5C294.8 11.1 294.7 10.2 294.4 9.0C294.1 7.8 293.5 6.5 292.7 5.5C291.9 4.4 290.5 3.5 289.6 2.9ZM245.1 37.3C245.5 37.5 246.0 38.0 246.3 38.5C246.5 39.1 246.6 39.7 246.6 40.6C246.5 41.6 246.4 42.8 246.1 44.2C245.8 45.5 245.7 46.3 244.9 48.9C244.0 51.5 243.1 54.7 241.1 59.8C239.1 64.8 237.1 69.6 232.9 79.1C228.7 88.6 223.3 100.4 215.8 116.7C208.3 132.9 195.8 159.7 187.7 176.7C179.6 193.6 172.4 207.8 167.0 218.5C161.7 229.1 159.2 233.8 155.7 240.4C152.2 247.1 147.9 255.0 146.0 258.4C144.0 261.8 144.8 260.2 144.0 260.6C143.3 261.1 142.7 261.2 141.7 261.2C140.8 261.2 139.8 261.1 138.4 260.9C137.0 260.6 135.1 260.2 133.4 259.6C131.8 259.1 129.6 258.3 128.5 257.7C127.5 257.2 127.5 257.1 127.1 256.4C126.7 255.8 126.5 254.7 126.3 253.7C126.1 252.7 126.0 252.3 125.9 250.4C125.8 248.4 125.7 245.7 125.9 242.1C126.2 238.5 126.4 235.6 127.5 228.9C128.6 222.1 131.4 207.8 132.5 201.5C133.6 195.1 133.8 194.0 134.1 190.8C134.4 187.7 134.4 184.2 134.3 182.3C134.3 180.4 134.0 180.3 133.8 179.5C133.6 178.7 133.4 178.1 132.9 177.4C132.5 176.7 131.9 175.9 131.1 175.4C130.2 174.8 134.2 175.6 128.0 174.1C121.8 172.6 101.5 168.1 94.0 166.3C86.5 164.5 86.5 164.3 83.1 163.3C79.8 162.3 77.4 161.7 73.9 160.4C70.4 159.1 64.9 156.8 62.1 155.6C59.4 154.4 58.7 153.8 57.4 153.0C56.1 152.3 55.4 152.0 54.3 151.0C53.2 150.0 52.0 148.8 50.8 147.1C49.6 145.5 48.3 143.3 47.2 141.2C46.1 139.2 45.1 137.1 44.0 134.6C43.0 132.1 41.8 129.0 40.9 126.4C40.0 123.8 39.4 121.6 38.8 119.0C38.2 116.5 37.7 113.4 37.4 111.2C37.1 109.1 37.1 107.4 37.1 106.0C37.2 104.7 37.4 103.8 37.6 103.0C37.8 102.2 37.8 101.8 38.3 101.1C38.7 100.4 39.2 99.7 40.4 98.9C41.6 98.1 41.6 97.9 45.3 96.2C49.1 94.5 56.3 91.4 63.1 88.8C69.9 86.2 75.4 84.2 86.2 80.5C97.0 76.9 114.2 71.3 127.8 67.1C141.4 62.9 153.2 59.3 167.7 55.1C182.1 51.0 204.3 45.0 214.5 42.3C224.6 39.6 224.9 39.8 228.6 38.9C232.4 38.1 234.8 37.7 236.9 37.3C239.0 37.0 240.2 36.9 241.4 36.8C242.5 36.8 243.1 36.8 243.7 36.9C244.4 37.0 244.7 37.0 245.1 37.3Z"/></svg>';
   function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function setTheme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('fnl-theme', t); } catch (e) {} }
@@ -214,7 +215,7 @@
   function mockBackend() {
     var cid = 'c1', today = new Date();
     var db = {
-      clients: [{ id: cid, name: 'The Wildflowers Company', slug: 'wildflowers', accent: '#C7B1B1', logo_url: 'https://static.wixstatic.com/media/d259b6_e7816fed93314e02a5074ce97bbdf0e4~mv2.png/v1/fill/w_240,h_240,al_c,q_90/wildflowers-logo.png', billing_start: iso(addDays(today, 4)), billing_amount: 399, billing_every: 'month', contact_name: 'Amy', team_name: 'Funnal', platforms: ['instagram', 'facebook', 'tiktok'], posts_per_block: 12, block_days: 28, block_start: iso(addDays(today, -6)) },
+      clients: [{ id: 'c0', name: 'Funnal', slug: 'funnal', accent: '#C7B1B1', logo_url: null, contact_name: null, platforms: ['instagram', 'facebook', 'tiktok'], posts_per_block: 12, block_days: 28, block_start: null, billing_start: null, billing_amount: null, billing_every: 'month' }, { id: cid, name: 'The Wildflowers Company', slug: 'wildflowers', accent: '#C7B1B1', logo_url: 'https://static.wixstatic.com/media/d259b6_e7816fed93314e02a5074ce97bbdf0e4~mv2.png/v1/fill/w_240,h_240,al_c,q_90/wildflowers-logo.png', billing_start: iso(addDays(today, 4)), billing_amount: 399, billing_every: 'month', contact_name: 'Amy', team_name: 'Funnal', platforms: ['instagram', 'facebook', 'tiktok'], posts_per_block: 12, block_days: 28, block_start: iso(addDays(today, -6)) },
         { id: 'c2', name: 'Occurelle', slug: 'occurelle', accent: '#9C8AB4', contact_name: 'Rosie', team_name: 'Sam', platforms: ['instagram'], posts_per_block: 12, block_days: 28, block_start: null }],
       members: [{ email: 'sam@funnal.co.uk', role: 'admin', name: 'Sam', client_id: null }, { email: 'info@thewildflowers.co', role: 'client', name: 'Amy', client_id: cid }, { email: 'lucy@thewildflowers.co', role: 'client', name: 'Lucy', client_id: cid }],
       posts: [], comments: [], dates: [{ id: 'd1', client_id: cid, date: iso(addDays(today, 9)), label: 'Winter market stall' }]
@@ -272,6 +273,8 @@
   function myEmail() { return S.me ? S.me.email.toLowerCase() : ''; }
   function posterName(p) { var c = S.client || {}; return p === 'client' ? (c.contact_name || 'Client') : (c.team_name || 'Funnal'); }
   function phone() { return innerWidth < 760; }
+  // Funnal's own calendar: no client side to it, and it links to every client's calendar
+  function own() { return !!(S.client && S.client.slug === OWN); }
   function clientName() { return (S.client && S.client.name) || 'Client'; }
   function sideName(side) { return side === 'client' ? clientName() : 'Funnal'; }
   function personName(p) { return sideName(p.poster); }
@@ -516,13 +519,13 @@
       '<div class="cc-seg" role="tablist"><i class="ind"></i><button data-v="month" role="tab">Month</button><button data-v="list" role="tab">List</button></div>' +
       '<button class="cc-chip" data-a="filters" aria-expanded="false">' + ICON.filter + 'Filter<span class="fc"></span></button>' +
       '<button class="cc-btn cc-addbtn" data-a="add">' + ICON.plus + '<span>Add post</span></button>' +
-      '</div><div class="cc-filters cc-hide"></div><div class="cc-prog"></div><div class="cc-main"></div>';
+      '</div><div class="cc-filters cc-hide"></div><nav class="cc-others cc-hide" aria-label="Client calendars"></nav><div class="cc-prog"></div><div class="cc-main"></div>';
     S.rendered = null; S.sig = '';
     var sel = $('.cc-client-sel');
     if (sel) sel.addEventListener('change', function () {
       S.client = S.clients.find(function (c) { return c.id === sel.value; }); applyBrand();
       try { localStorage.setItem('cc-client', S.client.id); } catch (e) {}
-      SND('swipe'); S.rendered = null; useCached(); subscribe(); load('in');
+      SND('swipe'); S.rendered = null; renderFilters(); renderOthers(); useCached(); subscribe(); load('in');
     });
     $('.cc-bar').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -538,7 +541,7 @@
     var main = $('.cc-main'), sx = 0, sy = 0, st = 0;
     main.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
     main.addEventListener('touchend', function (e) { var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Date.now() - st < 600 && Math.abs(dx) > 60 && Math.abs(dy) < 45 && !$('.cc-drawer')) { buzz(6); nav(dx < 0 ? 1 : -1); } }, { passive: true });
-    renderFilters();
+    renderFilters(); renderOthers();
     if (!S.client) $('.cc-main').innerHTML = '<div class="cc-empty"><b>No calendar yet</b>' + (isAdmin() ? 'Add your first client from the menu.' : 'Sam is setting it up.') + '</div>';
   }
   function nav(dir) {
@@ -602,9 +605,9 @@
     box.innerHTML =
       '<div class="cc-search"><span class="cc-lbl">Search</span><label class="cc-sbox">' + ICON.search + '<input data-q type="search" placeholder="Titles, captions, hashtags, notes" value="' + esc(f.q) + '"></label></div>' +
       '<div><span class="cc-lbl">Platform</span><div class="cc-chips">' + plats.map(function (p) { return '<button class="cc-chip' + (f.platforms.indexOf(p) >= 0 ? ' on' : '') + '" data-f="platforms" data-v="' + p + '">' + esc(PLATFORMS[p].n) + '</button>'; }).join('') + '</div></div>' +
-      '<div><span class="cc-lbl">Who posts</span><div class="cc-chips">' + ['funnal', 'client'].map(function (x) { return '<button class="cc-chip' + (f.poster === x ? ' on' : '') + '" data-f="poster" data-v="' + x + '">' + esc(sideName(x)) + '</button>'; }).join('') + '</div></div>' +
+      (own() ? '' : '<div><span class="cc-lbl">Who posts</span><div class="cc-chips">' + ['funnal', 'client'].map(function (x) { return '<button class="cc-chip' + (f.poster === x ? ' on' : '') + '" data-f="poster" data-v="' + x + '">' + esc(sideName(x)) + '</button>'; }).join('') + '</div></div>') +
       '<div><span class="cc-lbl">Status</span><div class="cc-chips">' + Object.keys(STATUS).map(function (s) { return '<button class="cc-chip' + (f.status.indexOf(s) >= 0 ? ' on' : '') + '" data-f="status" data-v="' + s + '"><span class="dot" style="color:var(--s-' + s + ')"></span>' + STATUS[s].n + '</button>'; }).join('') + '</div></div>' +
-      '<div><span class="cc-lbl">Show</span><div class="cc-chips"><button class="cc-chip' + (f.keyDates ? ' on' : '') + '" data-f="keyDates">UK key dates</button><button class="cc-chip' + (f.payments ? ' on' : '') + '" data-f="payments">Payment dates</button>' + (n ? '<button class="cc-chip" data-f="clear">Clear filters</button>' : '') + '</div></div>';
+      '<div><span class="cc-lbl">Show</span><div class="cc-chips"><button class="cc-chip' + (f.keyDates ? ' on' : '') + '" data-f="keyDates">UK key dates</button>' + (own() ? '' : '<button class="cc-chip' + (f.payments ? ' on' : '') + '" data-f="payments">Payment dates</button>') + (n ? '<button class="cc-chip" data-f="clear">Clear filters</button>' : '') + '</div></div>';
     box.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var k = b.dataset.f, v = b.dataset.v;
@@ -619,6 +622,15 @@
     q.oninput = function () { clearTimeout(qt); qt = setTimeout(function () { f.q = q.value.trim(); renderFilterBadge(); renderMain('fade'); }, 120); };
     q.onkeydown = function (e) { if (e.key === 'Escape') { e.stopPropagation(); q.value = ''; f.q = ''; renderFilterBadge(); renderMain('fade'); q.blur(); } };
     if (focusSearch) setTimeout(function () { q.focus(); }, 30);
+  }
+  // On Funnal's own calendar: a link to each client's calendar. New clients appear by themselves.
+  function renderOthers() {
+    var el = $('.cc-others'); if (!el) return;
+    var list = isAdmin() && own() ? S.clients.filter(function (c) { return c.slug && c.slug !== OWN; }) : [];
+    el.classList.toggle('cc-hide', !list.length);
+    el.innerHTML = list.length ? '<span class="cc-lbl">Client calendars</span><div class="cc-olist">' + list.map(function (c) {
+      return '<a class="cc-other" href="' + esc(clientLink(c)) + '"><span class="lg">' + (c.logo_url ? '<img src="' + esc(c.logo_url) + '" alt="">' : esc((c.name || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span><span class="nm">' + esc(c.name) + '</span>' + ICON.r + '</a>';
+    }).join('') + '</div>' : '';
   }
   function renderProgress() {
     var el = $('.cc-prog'), c = S.client; if (!el || !c) return;
@@ -636,7 +648,7 @@
     var unreadIds = S.posts.filter(function (p) { return unread(p.id); });
     el.classList.toggle('full', done);
     el.innerHTML = '<div><b>' + label + '</b> · ' + fmtDay(a, { day: 'numeric', month: 'short' }) + ' to ' + fmtDay(b, { day: 'numeric', month: 'short' }) + '<br><span>' + (done ? 'All ' + per + ' posts planned ' + '<span class="cc-yay">✓</span>' : inBlock.length + ' of ' + per + ' posts planned') + '</span>' +
-      '<small class="cc-rule">Stories' + (isAdmin() ? ' and posts ' + esc(clientName()) + ' adds' : ' and posts you add yourself') + ' don’t count towards the ' + per + (extra ? ' (' + extra + ' extra this block)' : '') + '.</small>' +
+      '<small class="cc-rule">Stories' + (own() ? '' : isAdmin() ? ' and posts ' + esc(clientName()) + ' adds' : ' and posts you add yourself') + ' don’t count towards the ' + per + (extra ? ' (' + extra + ' extra this block)' : '') + '.</small>' +
       '</div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + per + '" aria-valuenow="' + inBlock.length + '"><i style="width:' + S.lastPct + '%"></i></div>' +
       '<div class="cc-legend">' + Object.keys(STATUS).filter(function (s) { return counts[s]; }).map(function (s) { return '<span><i style="background:var(--s-' + s + ')"></i>' + counts[s] + ' ' + STATUS[s].n.toLowerCase() + '</span>'; }).join('') + '</div>' +
@@ -912,10 +924,10 @@
     $('.cc-dh h2', d).textContent = p._new ? 'New post' : (p.title || TYPES[p.post_type]);
     var allPlats = Object.keys(PLATFORMS).filter(function (k) { return p._allPlats || (c.platforms || []).indexOf(k) >= 0 || p.platforms.indexOf(k) >= 0; });
     var approvedLine = p.approved_at && (p.status === 'approved' || p.status === 'scheduled' || p.status === 'posted') ? '<div class="cc-approved">' + ICON.check + 'Approved by ' + esc(p.approved_by || clientName()) + ' on ' + new Date(p.approved_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</div>' : '';
-    var approveBox = (!p._new && p.status === 'review') ? '<div class="cc-approve"><b>' + (client ? 'Happy with this post?' : 'Waiting for ' + esc(clientName()) + ' to approve') + '</b>' +
-      (client ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cc-btn ok" data-approve>' + ICON.check + 'Approve</button><button class="cc-btn ghost" data-changes>Ask for changes</button></div>' : '<span class="cc-note">They can approve it from their calendar, or you can mark it Approved yourself.</span>') + '</div>' : '';
+    var approveBox = (!p._new && p.status === 'review') ? '<div class="cc-approve"><b>' + (client ? 'Happy with this post?' : own() ? 'Ready for the other one of you to check' : 'Waiting for ' + esc(clientName()) + ' to approve') + '</b>' +
+      (client ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cc-btn ok" data-approve>' + ICON.check + 'Approve</button><button class="cc-btn ghost" data-changes>Ask for changes</button></div>' : '<span class="cc-note">' + (own() ? 'Mark it Approved below when you’re both happy with it.' : 'They can approve it from their calendar, or you can mark it Approved yourself.') + '</span>') + '</div>' : '';
     var counted = counts12(p), why = p.added_by === 'client' ? (client ? 'You added this post, so it' : esc(clientName()) + ' added this post, so it') : 'Stories';
-    var countNote = !counted ? '<p class="cc-note cc-countnote">' + why + (p.added_by === 'client' ? ' doesn’t' : ' don’t') + ' count towards the ' + (c.posts_per_block || 12) + ' posts in the package.</p>' : '';
+    var countNote = !counted ? '<p class="cc-note cc-countnote">' + why + (p.added_by === 'client' ? ' doesn’t' : ' don’t') + ' count towards the ' + (c.posts_per_block || 12) + ' posts' + (own() ? ' we’re aiming for' : ' in the package') + '.</p>' : '';
     var lt = !p.hashtags ? lastTags(p) : '', link = contentLink(p);
     body.innerHTML =
       approveBox + approvedLine +
@@ -926,7 +938,7 @@
       '<div class="cc-field"><span>Platforms</span><div class="cc-chips">' + allPlats.map(function (k) { return '<button type="button" class="cc-chip' + (p.platforms.indexOf(k) >= 0 ? ' on' : '') + '" data-plat="' + k + '">' + plat(k) + PLATFORMS[k].n + '</button>'; }).join('') +
       (Object.keys(PLATFORMS).length > allPlats.length ? '<button type="button" class="cc-chip" data-moreplats>+ More</button>' : '') + '</div></div>' +
       '<div class="cc-field"><span>Type</span><div class="cc-chips">' + Object.keys(TYPES).map(function (k) { return '<button type="button" class="cc-chip' + (p.post_type === k ? ' on' : '') + '" data-type="' + k + '">' + TYPES[k] + '</button>'; }).join('') + '</div>' + countNote + '</div>' +
-      '<div class="cc-field"><span>Who posts it?</span><div class="cc-chips">' + ['funnal', 'client'].map(function (x) { return '<button type="button" class="cc-chip' + ((p.poster || 'funnal') === x ? ' on' : '') + '" data-poster="' + x + '">' + esc(sideName(x)) + '</button>'; }).join('') + '</div></div>' +
+      (own() ? '' : '<div class="cc-field"><span>Who posts it?</span><div class="cc-chips">' + ['funnal', 'client'].map(function (x) { return '<button type="button" class="cc-chip' + ((p.poster || 'funnal') === x ? ' on' : '') + '" data-poster="' + x + '">' + esc(sideName(x)) + '</button>'; }).join('') + '</div></div>') +
       '<div class="cc-field"><span>Status</span><div class="cc-chips">' + Object.keys(STATUS).map(function (k) { return '<button type="button" class="cc-chip st-' + k + (p.status === k ? ' on' : '') + '" data-status="' + k + '" title="' + esc(STATUS[k].d) + '">' + (k === 'approved' ? '<span class="tick">' + ICON.check + '</span>' : '<span class="dot" style="color:var(--s-' + k + ')"></span>') + STATUS[k].n + '</button>'; }).join('') + '</div><p class="cc-note" style="margin:0">' + esc(STATUS[p.status].d) + '</p></div>' +
       '<div class="cc-sep"></div>' +
       '<div class="cc-field"><span class="cc-inline">Where’s the content?' + (link ? ' <a class="cc-link" href="' + esc(link) + '" target="_blank" rel="noopener">Open ' + ICON.ext + '</a>' : '') + '</span>' +
@@ -1061,10 +1073,10 @@
     modal('<div class="cc-inline"><h2>How it works</h2><button class="cc-icon" data-close aria-label="Close">' + ICON.x + '</button></div>' +
       '<p>We plan roughly a month ahead. Posts start as <b>Placeholders</b>, and we add the detail closer to the time.</p>' +
       '<div class="cc-chips">' + Object.keys(STATUS).map(function (s) { return stPill(s); }).join('') + '</div>' +
-      '<p><b>Adding a post:</b> tap a day, or use Add post. Choose the platforms, the type of post, and who’s posting it. Paste a link to where the photos or videos are kept.</p>' +
-      '<p><b>Your package:</b> it includes ' + ((S.client && S.client.posts_per_block) || 12) + ' posts every 4 weeks. Stories, and any posts ' + cn + ' add' + (isAdmin() ? 's' : '') + ', are extra and don’t count towards that number.</p>' +
+      '<p><b>Adding a post:</b> tap a day, or use Add post. Choose the platforms' + (own() ? ' and the type of post' : ', the type of post, and who’s posting it') + '. Paste a link to where the photos or videos are kept.</p>' +
+      (own() ? '<p><b>Client calendars:</b> the links under the month open each client’s calendar. New clients are added there automatically.</p>' : '<p><b>Your package:</b> it includes ' + ((S.client && S.client.posts_per_block) || 12) + ' posts every 4 weeks. Stories, and any posts ' + cn + ' add' + (isAdmin() ? 's' : '') + ', are extra and don’t count towards that number.</p>') +
       '<p><b>Reviewing:</b> when a post is Ready for review, open it, then tap Approve or ask for changes in the comments. Approved posts show a green tick.</p>' +
-      '<p><b>Payments</b> show on the calendar on the day they’re taken.</p>' +
+      (own() ? '' : '<p><b>Payments</b> show on the calendar on the day they’re taken.</p>') +
       '<p><b>Moving a post:</b> on a computer, drag it to another day. On a phone, open it and change the date. Swipe left or right to change month.</p>' +
       '<p><b>Notes:</b> add a note to any day for weddings, events, markets or days off, so we can plan posts around them. On a computer, hover over a day and tap the note icon. On a phone, tap the day and then Add a note. Tap a note to edit or delete it. UK key dates like Mother’s Day are shown for you.</p>' +
       '<p class="cc-note">Shortcuts on a computer: N for a new post, T for today, / to search, and the arrow keys to change month. Sounds can be turned off from the menu.</p>');
@@ -1140,6 +1152,7 @@
     if (t.classList.contains('cc-clogo')) { var n = document.createElement('b'); n.className = 'cc-cname'; n.textContent = t.alt; t.replaceWith(n); }
     else if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('cc-av')) { var av = t.parentNode; av.classList.remove('img'); av.textContent = myName().charAt(0).toUpperCase(); }
     else if (t.classList.contains('cc-login-logo')) { t.parentNode.innerHTML = '<span class="cc-login-mark">' + LOGO + '</span>'; }
+    else if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('lg')) { var nm = t.parentNode.nextElementSibling; t.parentNode.textContent = ((nm && nm.textContent) || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); }
     else t.style.display = 'none';
   }, true);
   root.addEventListener('click', function (e) { if (e.target.closest('[data-theme-tgl]')) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('toggle'); } });
