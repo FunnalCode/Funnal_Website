@@ -81,7 +81,7 @@ function dayu(){var p=dayp();var i=Math.min(5,Math.floor(p)),f=p-i;
 dst.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;var top=day.getBoundingClientRect().top+scrollY;var span=day.offsetHeight-innerHeight;scrollTo({top:top+span*(+b.dataset.d)/6+2,behavior:calm?'auto':'smooth'})});
 
 /* ---------- hero, nav, parallax ---------- */
-var mcta=$('#mcta'),darks=$$('.end,.inq,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
+var hfoot=$('.hfoot'),mcta=$('#mcta'),darks=$$('.end,.inq,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
 function frame(){var y=scrollY,vh=innerHeight;
  var dr=day.getBoundingClientRect();if(dr.top<vh&&dr.bottom>0)dayu();
  nav.classList.toggle('solid',y>vh*.82);
@@ -89,7 +89,8 @@ function frame(){var y=scrollY,vh=innerHeight;
  var dr0=day.getBoundingClientRect();if(dr0.top<=36&&dr0.bottom>36&&day.style.getPropertyValue('--dfg')==='#f3eee6')dk=true;
  nav.classList.toggle('dark',dk);
  var iq=$('#inquire').getBoundingClientRect();mcta.classList.toggle('on',y>vh*.9&&iq.top>vh*.85);
- if(!calm&&y<vh*1.2){wm.style.setProperty('--sink',(y*.42).toFixed(1)+'px');stage.style.transform='translateY('+(y*.18).toFixed(1)+'px)'}
+ if(y<vh*1.2){if(!calm)stage.style.transform='translateY('+(y*.25).toFixed(1)+'px)';var fo2=Math.max(0,1-y/(vh*.38));wm.style.opacity=fo2.toFixed(3);hfoot.style.opacity=Math.max(0,1-y/(vh*.3)).toFixed(3)}
+ var dl=$('#doily');if(dl&&!calm){var pr=dl.getBoundingClientRect();if(pr.bottom>0&&pr.top<vh)dl.style.setProperty('--rot',((pr.top-vh/2)*-.04).toFixed(2)+'deg')}
  if(!calm&&fb){var r=fb.getBoundingClientRect();if(r.bottom>0&&r.top<vh){var t=(r.top+r.height/2-vh/2)/vh;fbi.style.transform='translateY('+(t*-8).toFixed(2)+'%)'}}
  tick=false}
 var tick=false;addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});
@@ -103,9 +104,16 @@ $$('a',sheet).forEach(function(a){a.addEventListener('click',function(){menu(fal
 addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))menu(false)});
 
 /* reveal + count */
+/* numbers spin like an odometer when they come into view */
+var odos=$$('.facts [data-n]');
+odos.forEach(function(el){var t=el.textContent;el.setAttribute('aria-label',t);el.innerHTML=t.split('').map(function(ch){if(!/\d/.test(ch))return '<span aria-hidden="true">'+ch+'</span>';var r='';for(var k=0;k<30;k++)r+='<i>'+(k%10)+'</i>';return '<span class="od" aria-hidden="true" data-d="'+ch+'"><span class="odr">'+r+'</span></span>'}).join('')});
+function odoSize(){odos.forEach(function(el){$$('.od',el).forEach(function(o){var m=document.createElement('em');m.textContent=o.dataset.d;m.style.cssText='visibility:hidden;position:absolute;display:inline-block;font-style:normal;white-space:nowrap';el.appendChild(m);o.style.width=m.getBoundingClientRect().width+'px';el.removeChild(m)})})}
+function spin(){odos.forEach(function(el,c){$$('.od',el).forEach(function(o,k){var r=o.firstChild;r.style.transitionDelay=(c*.14+k*.1)+'s';r.style.transform='translateY(-'+(20+(+o.dataset.d))+'em)'})})}
+odoSize();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(odoSize);
+if('IntersectionObserver' in window){var fo=new IntersectionObserver(function(es){if(es[0].isIntersecting){spin();fo.disconnect()}},{threshold:.35});fo.observe($('.facts ul'))}else spin();
 function count(el){var n=+el.dataset.n;if(calm||!n){return}var t0=performance.now(),d=1400;(function st(t){var k=Math.min(1,(t-t0)/d);k=1-Math.pow(1-k,3);el.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(st)})(t0)}
 if('IntersectionObserver' in window){
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');var b=e.target.querySelector('[data-n]');if(b)count(b);io.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
  $$('.rv').forEach(function(el){io.observe(el)});
  var go=new IntersectionObserver(function(es){if(!wide.matches)return;es.forEach(function(e){if(e.isIntersecting)gset($$('li',gl).indexOf(e.target))})},{rootMargin:'-45% 0px -45% 0px'});
  $$('li',gl).forEach(function(li){go.observe(li)});
