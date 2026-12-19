@@ -2455,3 +2455,7 @@ html[data-hc-theme=dark] .bkClr{color:#F2C462}
 .bkTools{padding-bottom:4px}
 .bkTools2{padding-top:4px}.bkTools2 .chips{padding-top:2px}
 html[data-hc-theme=dark] .bkGBar{background:rgba(255,255,255,.12)}
+/* collection chips: one height for all, and "All collections" gets even padding (it has no badge) */
+.bkCats .chip{height:36px;padding:0 13px 0 6px;box-sizing:border-box}
+.bkCats .chip[data-v=""]{padding:0 15px}
+.bkClr{padding:0;margin-left:2px}
