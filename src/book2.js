@@ -110,3 +110,27 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='bkQ'&&e.key=
 {const _rBK=render;render=function(){const r=_rBK.apply(this,arguments);try{if(S.screen==='book'&&document.querySelector('.bookPage'))bkApply();}catch(e){}return r;};}
 
 {const _bp=ACT.bookP;ACT.bookP=function(d){const a=document.activeElement;if(a&&a.id==='bkQ')a.blur();return _bp.apply(this,arguments);};}
+
+/* ============================== THE SHOWCASE SHELF (19 Dec) ==============================
+   Three medals on a wooden shelf, each glowing in its rarity colour. Tap one for its story. Empty spaces invite a pick. */
+function showcaseHtml(show,me,pid,mine){
+  const picked=((S.players[pid]||{}).showcase||[]).length>0;const ids=show.slice(0,3);const slots=[...ids,...Array(Math.max(0,3-ids.length)).fill(null)];
+  const slot=id=>{if(!id)return mine?`<button class="scSlot empty" data-act="scEdit" aria-label="Choose an achievement for this space"><span class="scPlus">+</span><b>Add one</b><small class="rtag">&nbsp;</small></button>`:'<span class="scSlot blank"></span>';
+    const a=ACH_BY_ID[id];if(!a)return '<span class="scSlot blank"></span>';
+    return `<button class="scSlot r-${a.rar}" data-act="scInfo" data-id="${a.id}" data-p="${pid}" aria-label="${esc(a.name)}, ${a.rar}"><span class="scGlow"></span><canvas class="medalArt scMedal" width="168" height="168" data-ach="${a.id}" data-un="1" data-sec="0"></canvas><b>${esc(a.name)}</b><small class="rtag">${a.rar}</small></button>`;};
+  return `<div class="card scCard"><div class="row between scHead"><h3>Showcase</h3>${mine?`<button class="btn sm ghost" data-act="scEdit">${picked?'Change':'Choose'}</button>`:''}</div>
+    ${!ids.length&&!mine?'<p class="muted tiny">Nothing on the shelf yet.</p>':`<div class="scShelf">${slots.map(slot).join('')}</div><div class="scPlank" aria-hidden="true"></div>`}
+    ${mine&&!picked&&ids.length?'<p class="tiny muted scNote">Showing your rarest for now. Tap Choose to pick your own three.</p>':''}</div>`;}
+Object.assign(ACT,{
+  scInfo(d){const a=ACH_BY_ID[d.id];const pid=d.p||S.me;const me=G.players[pid];if(!a||!me)return;const mine=pid===S.me;
+    const when=(S.players[pid]?.ach||{})[a.id];const sc=(S.players[S.me]?.showcase)||[];const ofCat=ACHIEVEMENTS.filter(x=>x.cat===a.cat);const got=ofCat.filter(x=>me.unlocked[x.id]).length;
+    openModal(`<div class="scInfo r-${a.rar}"><div class="scInfoArt"><span class="scGlow big"></span><canvas class="medalArt big" width="240" height="240" data-ach="${a.id}" data-un="1" data-sec="0"></canvas></div>
+      <span class="rtag">${a.rar}${a.tier?' · '+a.tier:''}</span><h2>${esc(a.name)}</h2><p>${esc(a.secret?(a.reveal||a.desc):a.desc)}</p>
+      <div class="scFacts"><div><small>Earned</small><b>${when?new Date(when).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Yes'}</b></div>
+       <div><small>Reward</small><b>${RARITY_GLOW[a.rar]||0} doubloons</b></div><div><small>${esc(a.cat)}</small><b>${got} of ${ofCat.length}</b></div></div></div>
+      <div class="row">${mine?`<button class="btn" data-act="toggleShow" data-id="${a.id}">${sc.includes(a.id)?'Take off the shelf':'Put on the shelf'}</button>`:''}<button class="btn ghost" data-act="scAll" data-p="${pid}">All achievements</button><button class="btn ghost" data-act="closeModal">Close</button></div>`);
+    try{paintAch($('#modal'));}catch(e){}},
+  scEdit(){closeModal();S.view.bookP=S.me;S.view.bkSt='got';S.view.bkCat='';S.view.bkQ='';location.hash='#book';
+    setTimeout(()=>toast('<b>Pick your showcase.</b> Tap any earned achievement, then <b>Add to showcase</b>. Up to three.','',4200),400);},
+  scAll(d){closeModal();S.view.bookP=d.p||S.me;location.hash='#book';},
+});

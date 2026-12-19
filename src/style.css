@@ -2459,3 +2459,40 @@ html[data-hc-theme=dark] .bkGBar{background:rgba(255,255,255,.12)}
 .bkCats .chip{height:36px;padding:0 13px 0 6px;box-sizing:border-box}
 .bkCats .chip[data-v=""]{padding:0 15px}
 .bkClr{padding:0;margin-left:2px}
+/* ---- showcase shelf (19 Dec) ---- */
+.scCard{padding-bottom:18px}
+.scHead h3{margin:0}
+.scShelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;align-items:end;position:relative;z-index:1}
+.scSlot{--rc:var(--r-common);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:4px 2px 0;cursor:pointer;color:var(--ink);min-width:0;text-align:center}
+.scSlot b{font:700 13px/1.2 var(--display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:31px}
+.scSlot .rtag{font-size:9px}
+.scMedal{width:76px;height:76px;position:relative;filter:drop-shadow(0 5px 0 rgba(90,60,30,.18));transition:transform .2s}
+.scSlot:active .scMedal{transform:scale(.94)}
+.scGlow{position:absolute;top:0;left:50%;width:96px;height:96px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,transparent) 0%,transparent 68%);pointer-events:none}
+.scSlot.empty{justify-content:center;min-height:128px}
+.scPlus{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 28px var(--display);color:var(--muted);box-shadow:inset 0 0 0 3px var(--line);background:var(--card2)}
+.scSlot.empty small{color:var(--muted);font:600 12px var(--display)}
+.scSlot.blank{min-height:128px}
+.scPlank{height:14px;margin:-4px -6px 0;border-radius:6px;background:linear-gradient(#B98A56,#9A6E3F);box-shadow:0 5px 0 #6E4A27,inset 0 2px 0 rgba(255,255,255,.25)}
+.scNote{margin:12px 0 0}
+.scInfo{--rc:var(--r-common);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 4px}
+.scInfoArt{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.scInfoArt .medalArt{width:132px;height:132px;position:relative}
+.scGlow.big{width:170px;height:170px;top:-10px}
+.scInfo h2{margin:2px 0 0}
+.scInfo p{margin:0;color:var(--muted)}
+.scFacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:8px}
+.scFacts div{background:var(--card2);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 2px var(--line)}
+.scFacts small{font:600 11px var(--display);color:var(--muted)}
+.scFacts b{font:700 14px var(--display);color:var(--ink)}
+html[data-hc-theme=dark] .scPlank{background:linear-gradient(#7A5634,#5E3F22);box-shadow:0 5px 0 #3B2614,inset 0 2px 0 rgba(255,255,255,.12)}
+
+.scShelf{align-items:start}
+.scMedal{width:84px;height:84px}
+.scGlow{width:104px;height:104px}
+.scSlot.empty{justify-content:flex-start;min-height:0}
+.scSlot.empty b{color:var(--muted)}
+.scPlus{width:72px;height:72px;margin:6px 0}
+.scPlank{margin:8px -6px 0}
+.scSlot canvas.medalArt.scMedal{width:84px!important;height:84px!important;margin:0}
+.scSlot .scPlus{width:72px;height:72px;margin:6px 0}
