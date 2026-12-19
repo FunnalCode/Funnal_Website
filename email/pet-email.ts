@@ -122,13 +122,13 @@ async function gameData() {
 }
 
 // ---------- today on deck: your diary and your follow-ups due today ----------
-const GAP: Record<string, number> = { video_needed: 7, messaged: 5, followed_up: 5, talking: 3, quote_sent: 4 };
+const GAP: Record<string, number> = { video_needed: 7, messaged: 7, followed_up: 7, talking: 3, quote_sent: 4 };
 const STAGE: Record<string, string> = { video_needed: "Video needed", video_made: "Video made", messaged: "Video made", followed_up: "Followed up", talking: "Talking", meeting: "Meeting", quote_sent: "Quote sent", not_now: "Not now", client: "Client" };
 const KIND: Record<string, string> = { meeting: "Meeting", call: "Call", google: "Calendar", task: "Task", reminder: "Reminder" };
 function dueOf(r: any): string | null {
   if (["archived", "client", "no_response"].includes(r.stage)) return null; if (r.stage === "not_now") return r.return_on || null;
   if (r.stage === "meeting" && !r.meeting_held && r.meeting_at) return String(r.meeting_at).slice(0, 10);
-  if (r.next_due) return r.next_due; const g = GAP[r.stage];
+  if (r.next_due) return r.next_due; if (r.stage === "followed_up" && (r.follow_ups || 0) >= 2) return null; const g = GAP[r.stage];
   // a video that has waited a week (from the last contact, or from when they were added) is due
   const base = r.last_contact || (r.stage === "video_needed" && r.created_at ? String(r.created_at).slice(0, 10) : null);
   return g && base ? dayAdd(base, g) : null;
@@ -138,7 +138,7 @@ function drow(left: string, title: string, sub: string, chip = CARD2, chipInk = 
 }
 async function todayBlock(D: string, me: string) {
   const [pros, evs, pays, quotes, qev] = await Promise.all([
-    J("hl_prospects?select=id,business,contact,stage,last_contact,next_due,next_action,return_on,meeting_at,meeting_held,owner,created_at&limit=5000"),
+    J("hl_prospects?select=id,business,contact,stage,last_contact,next_due,follow_ups,next_action,return_on,meeting_at,meeting_held,owner,created_at&limit=5000"),
     J(`hl_events?select=*&deleted=eq.false&starts_at=gte.${dayAdd(D, -1)}T00:00:00Z&starts_at=lt.${dayAdd(D, 2)}T00:00:00Z&order=starts_at`),
     J(`hl_payments?select=*&paid_at=is.null&due=eq.${D}`),
     J("hl_quotes?select=id,prospect_id,status,valid_until,viewed_at,title&status=in.(sent,viewed)"),

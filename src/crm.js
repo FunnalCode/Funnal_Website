@@ -9,7 +9,7 @@
 const CRM={view:'today',q:'',owner:'all',stage:'messaged',open:null,closed:false,review:false,tab:null,adding:false,from:'harbour',drag:null,saveT:{},anim:true,search:false,
   rail:(()=>{try{return localStorage.getItem('hl_crm_rail')==='1';}catch(e){return false;}})()};
 const CRM_STAGE_COL={video_needed:'#C91E36',video_made:'#B98A8A',messaged:'#486790',archived:'#A3ACB5',followed_up:'#7FA2D2',talking:'#DDA94D',meeting:'#B8862E',quote_sent:'#566C80',client:'#3F5160',not_now:'#9A9A9A',no_response:'#B4B4B4'};
-const CRM_STAGE_HINT={video_needed:'Record a Loom for these',video_made:'Ready to send',messaged:'Made and sent, waiting to hear back',archived:'No longer relevant',followed_up:'Nudged at least once',talking:'In conversation',meeting:'Call booked or held',quote_sent:'Waiting on a decision',client:'Signed',not_now:'Comes back on a date',no_response:'Parked'};
+const CRM_STAGE_HINT={video_needed:'Record a Loom for these',video_made:'Ready to send',messaged:'Sent. First nudge a week later',archived:'No longer relevant',followed_up:'Second nudge a week after the first',talking:'In conversation',meeting:'Call booked or held',quote_sent:'Waiting on a decision',client:'Signed',not_now:'Comes back on a date',no_response:'Parked'};
 const CRM_REDUCED=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cEsc=s=>esc(s==null?'':String(s));
 const cIni=s=>String(s||'?').replace(/^the\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -41,7 +41,7 @@ function cPills(root,animate=true){
   /* 23 Nov: read every size first, then write, so the browser lays the page out once rather than once per pill group */
   const gs=[...root.querySelectorAll('[data-pill]')];
   gs.forEach(g=>{if(!g.querySelector(':scope>.cPill')){const p=document.createElement('i');p.className='cPill';p.setAttribute('aria-hidden','true');g.prepend(p);}});
-  const ms=gs.map(g=>{const on=g.querySelector(':scope>.on');if(!on||!g.offsetWidth)return null;
+  const ms=gs.map(g=>{const on=g.querySelector(':scope>.on');if(!on||!on.offsetWidth||!g.offsetWidth)return null;
     const gr=g.getBoundingClientRect(),r=on.getBoundingClientRect();const cl=g.clientLeft,ct=g.clientTop;
     return {to:[r.top-gr.top-ct,gr.width-cl*2-(r.left-gr.left-cl+r.width),gr.height-ct*2-(r.top-gr.top-ct+r.height),r.left-gr.left-cl],rad:parseFloat(getComputedStyle(on).borderTopLeftRadius)||12};});
   gs.forEach((g,gi)=>{const p=g.querySelector(':scope>.cPill');const m=ms[gi];if(!m){p.style.opacity='0';return;}p.style.opacity='1';
@@ -78,8 +78,8 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
   const open=rows.filter(r=>r.stage in P_IDX&&r.stage!=='client').length;const cl=rows.filter(r=>r.stage==='client').length;
   const evT=typeof evLive==='function'?evLive().filter(e=>evDay(e)===G.today).length:0;
   const tdN=typeof todoOpen==='function'?todoOpen(S.me).length:0;const tdOver=typeof todoOpen==='function'&&todoOpen(S.me).some(x=>x.due&&x.due<=G.today);
-  const views=[['today','Today','today',due,'due'],['todo','To-do','todo',tdN,tdOver?'due':''],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['analytics','Analytics','chart',0]];
-  const crumbs={todo:'To-do',today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
+  const views=[['today','Today','today',due,'due'],['todo','To-do','todo',tdN,tdOver?'due':''],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['quotes','Quotes','doc',typeof qhCount==='function'?qhCount():0],['analytics','Analytics','chart',0]];
+  const crumbs={todo:'To-do',today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',quotes:'Quotes',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
   const mrr=Math.round(PIPE.rows.filter(r=>r.stage==='client').reduce((a,r)=>a+pMonthly(r),0));const goal=pGoal();const gp=Math.min(100,Math.round(mrr/goal*100));
   root.classList.toggle('rail',CRM.rail);
   const P={side:`
@@ -99,7 +99,7 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
       <button class="cIconBtn cSetTop" data-c="settings" aria-label="Settings">${cSvg('cog')}</button><button class="cIconBtn cThemeTop" data-c="theme" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${cSvg(dark?'sun':'moon')}</button>
       <button class="crmPrimary crmAddBtn" data-c="add">${cSvg('plus')}<span>New prospect</span></button>
      </div>
-    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):CRM.view==='todo'?crmTodo(rows):crmToday(rows,items)}</main>`}`};
+    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):CRM.view==='quotes'?crmQuotesPage():CRM.view==='todo'?crmTodo(rows):crmToday(rows,items)}</main>`}`};
   P.topK=P.top.replace(/value="[^"]*" aria-label="Search prospects"/,'');const prevP=el.__p;let swapped=false;
   const col=el.querySelector(':scope>.cMainCol');
   if(!prevP||!col){el.innerHTML=P.side+`<div class="cMainCol">${P.top}${P.err}${P.main}</div><button class="crmFab" data-c="add" aria-label="New prospect">${cSvg('plus')}</button>`;swapped=true;}
@@ -138,7 +138,7 @@ function crmToday(rows,items){const open=rows.filter(r=>r.stage in P_IDX&&r.stag
   const maxSt=Math.max(1,...PIPE_STAGES.map(s=>rows.filter(r=>r.stage===s.id).length));
   const list=groups[CRM.tab];
   return `<div class="cPage">
-   <div ${cIn(0,'cHello')}><div><h1>${hello}, <em>${cEsc(cName(S.me))}</em></h1><p>${cEsc(dateTxt)}${nDue?` · <button class="cTxtLink" data-c="tab" data-t="${groups.over.length?'over':'today'}">${nDue} follow-up${nDue===1?'':'s'} waiting</button>`:' · all caught up'}${meets?` · <span>${meets} meeting${meets===1?'':'s'} this week</span>`:''}</p></div></div>
+   <div ${cIn(0,'cHello')}><div><h1>${hello}, <em>${cEsc(cName(S.me))}</em></h1><p>${cEsc(dateTxt)}${nDue?` · <button class="cTxtLink" data-c="tab" data-t="${groups.over.length?'over':'today'}">${nDue} follow-up${nDue===1?'':'s'} waiting</button>`:' · all caught up'}${meets?` · <span>${meets} meeting${meets===1?'':'s'} this week</span>`:''}<span class="cHelloQ"> · <button class="cTxtLink" data-c="view" data-v="quotes">${qhCount()} quote${qhCount()===1?'':'s'}</button></span></p></div></div>
    <div class="cStats">
     <div ${cIn(1,'cStat tint')}><span class="cStatL">${cSvg('clock')}Due now</span><b>${cNum(nDue)}</b><span class="cStatF">${groups.over.length?`<em class="bad">${groups.over.length} overdue</em>`:'<em class="good">Nothing overdue</em>'}${groups.today.length?` · ${groups.today.length} today`:''}</span></div>
     <button ${cIn(2,'cStat')} data-c="view" data-v="board"><span class="cStatL">${cSvg('layers')}Open prospects</span><b>${cNum(open.length)}</b><span class="cStatF">${quoted?`${pMoney(quoted)} quoted, waiting`:`${meets} meeting${meets===1?'':'s'} this week`}</span></button>
@@ -176,10 +176,11 @@ function crmWhoM(){const o=CRM.calOwner||'all';return `<div class="cWhoM" data-p
 /* ---------- Board ---------- */
 function crmCard(r,i){const due=pDue(r);const v=pVal(r);const nx=PIPE_STAGES[P_IDX[r.stage]+1];const host=r.insta?'@'+r.insta:r.website?pHost(r.website):'';
   const dueTxt=due?(due.cls==='stale'?'Gone quiet':due.cls==='over'?`${-cDays(due.d)}d overdue`:due.cls==='today'?'Today':cRel(due.d)):'';
+  const fuN=r.stage==='messaged'?1:r.stage==='followed_up'?(r.follow_ups||1)+1:0;const fuL=fuN&&due&&due.cls!=='stale'?`${pNth(fuN)} follow-up · `:'';
   return `<article class="cCard ${r.review?'rev':''}" draggable="true" data-c="open" data-id="${r.id}" tabindex="0" style="--sc:${CRM_STAGE_COL[r.stage]};--i:${Math.min(i||0,10)}">
    <div class="cCardSub"><span class="crmDot"></span><span>${cEsc([r.contact,host].filter(Boolean).join(' · ')||(PIPE_BY[r.stage]||{}).name||'')}</span></div>
    <b class="cCardT">${cEsc(r.business||'Unnamed')}</b>
-   <div class="cMeta">${dueTxt?`<span class="cDue ${due.cls}">${cSvg('clock')}${cEsc(dueTxt)}</span>`:''}${v?`<span class="cVal">${pMoney(v)}${P_PERIOD_SHORT[r.deal_period]||''}</span>`:''}${r.priority?`<span class="cTag pri">Priority</span>`:''}${r.rag&&r.rag!=='maybe'?`<span class="cTag ${r.rag}">${cEsc((PIPE_RAG[r.rag]||{}).n||'')}</span>`:''}${r.review?'<span class="cTag chk">Check</span>':''}
+   <div class="cMeta">${dueTxt?`<span class="cDue ${due.cls}">${cSvg('clock')}${cEsc(fuL+dueTxt)}</span>`:pFuDone(r)?`<span class="cTag">${r.follow_ups} follow-ups sent</span>`:''}${v?`<span class="cVal">${pMoney(v)}${P_PERIOD_SHORT[r.deal_period]||''}</span>`:''}${r.priority?`<span class="cTag pri">Priority</span>`:''}${r.rag&&r.rag!=='maybe'?`<span class="cTag ${r.rag}">${cEsc((PIPE_RAG[r.rag]||{}).n||'')}</span>`:''}${r.review?'<span class="cTag chk">Check</span>':''}
     <span class="cIcons">${r.video_url?cSvg('play'):''}${r.quote_url?cSvg('doc'):''}</span></div>
    ${nx?`<button class="cNext" data-c="next" data-id="${r.id}" title="Move to ${cEsc(nx.name)}" aria-label="Move to ${cEsc(nx.name)}">${cSvg('arrow')}</button>`:''}</article>`;}
 function crmBoard(rows){const byS=s=>rows.filter(r=>r.stage===s).sort(pRank(s));

@@ -35,7 +35,7 @@ async function pipePatch(id,patch,kind,detail){const r=PIPE.rows.find(x=>x.id===
   if(PIPE.src==='supa'){const {error}=await S.sb.from('hl_prospects').update({...patch,updated_by:S.me}).eq('id',id);if(error){Object.assign(r,prev);pipeRefresh();toast(`<b>Couldn't save.</b> ${esc(error.message||'')}`,'joke');return false;}}
   if(kind)pipeLog(id,kind,detail);return prev;}
 async function pipeInsert(o){const id=(crypto.randomUUID&&crypto.randomUUID())||uid();const st=o.stage||'video_needed';const sort=Math.max(0,...PIPE.rows.filter(r=>r.stage===st).map(r=>r.sort||0))+1;
-  const r=Object.assign({id,business:'',owner:S.me,stage:st,products:[],tags:[],links:[],priority:false,follow_ups:0,meeting_held:false,sort,source:'Added in the game',created_at:new Date().toISOString(),updated_by:S.me},o);
+  const r=Object.assign({id,business:'',owner:S.me,stage:st,products:[],tags:[],links:[],priority:false,follow_ups:0,meeting_held:false,sort,source:'Added in the game',created_at:new Date().toISOString(),updated_by:S.me},st==='messaged'||st==='followed_up'?{last_contact:G.today,next_due:addDays(G.today,P_GAP[st]),follow_ups:st==='followed_up'?1:0}:{},o);
   PIPE.rows.push(r);pipeSaveLocal();pipeRefresh();
   if(PIPE.src==='supa'){const {error}=await S.sb.from('hl_prospects').insert(r);if(error){PIPE.rows=PIPE.rows.filter(x=>x.id!==id);pipeRefresh();toast(`<b>Couldn't add it.</b> ${esc(error.message||'')}`,'joke');return null;}}
   pipeLog(id,'created',{stage:st});return r;}
@@ -50,10 +50,13 @@ const pIni=s=>{const w=String(s||'?').replace(/[^\p{L}\p{N} &]/gu,' ').split(/\s
 const pMoney=n=>n==null||n===''?'':'£'+fmtN(Math.round(+n));
 const pVal=r=>r.deal_value!=null?+r.deal_value:r.quote_value!=null?+r.quote_value:null;
 // when a prospect is next due: the date you set, else a sensible gap after the last contact (so the imported sheet has dates too)
-const P_GAP={video_needed:7,messaged:5,followed_up:5,talking:3,quote_sent:4};
+const P_GAP={video_needed:7,messaged:7,followed_up:7,talking:3,quote_sent:4};
+// 19 Dec: automatic follow-ups. Video made sets the 1st for a week later, ticking that off sets the 2nd a week after it, then they stop.
+// Moving on to Talking (or Meeting, or Quote sent) cancels whichever is still waiting. email/pet-email.ts follows the same rules.
+const P_FU_MAX=2;const pFuDone=r=>r.stage==='followed_up'&&(r.follow_ups||0)>=P_FU_MAX;
 // a video that's been waiting a week (from the last contact, or from when they were added) is due
 const pBase=r=>r.last_contact||(r.stage==='video_needed'&&r.created_at?String(r.created_at).slice(0,10):null);
-function pDueDate(r){if(r.stage==='archived')return null;if(r.stage==='not_now')return r.return_on||null;if(r.stage==='client'||r.stage==='no_response')return null;if(r.stage==='meeting'&&!r.meeting_held&&r.meeting_at)return r.meeting_at;if(r.next_due)return r.next_due;const g=P_GAP[r.stage];const b=pBase(r);return g&&b?addDays(b,g):null;}
+function pDueDate(r){if(r.stage==='archived')return null;if(r.stage==='not_now')return r.return_on||null;if(r.stage==='client'||r.stage==='no_response')return null;if(r.stage==='meeting'&&!r.meeting_held&&r.meeting_at)return r.meeting_at;if(r.next_due)return r.next_due;if(pFuDone(r))return null;const g=P_GAP[r.stage];const b=pBase(r);return g&&b?addDays(b,g):null;}
 function pDue(r){const d=pDueDate(r);if(!d)return null;const t=G.today;return{d,cls:d<addDays(t,-30)?'stale':d<t?'over':d===t?'today':'later'};}
 function pDueN(rows){return (rows||PIPE.rows).filter(r=>{const d=pDue(r);return d&&(d.cls==='over'||d.cls==='today');}).length;}
 const pShortD=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){return d;}};
@@ -109,14 +112,17 @@ function pReviewHtml(){const rows=PIPE.rows.filter(r=>r.review);return `<div cla
 
 /* ---------- moving cards ---------- */
 async function pMove(id,to,opts){const r=PIPE.rows.find(x=>x.id===id);if(!r||r.stage===to)return;const from=r.stage;const t=G.today;const patch={stage:to};
-  if(to==='messaged'||to==='followed_up'){patch.last_contact=t;if(!r.next_due||r.next_due<=t)patch.next_due=addDays(t,5);}
-  if(to==='followed_up')patch.follow_ups=(r.follow_ups||0)+1;if(to==='client'&&!r.won_at)patch.won_at=t;if(to==='messaged'&&from==='video_needed')patch.priority=false;
+  let fuTxt='';
+  if(to==='messaged'){Object.assign(patch,{last_contact:t,follow_ups:0,next_due:addDays(t,P_GAP.messaged)});fuTxt=` 1st follow-up set for ${pShortD(patch.next_due)}.`;}
+  else if(to==='followed_up'){const n=(r.follow_ups||0)+1;const more=n<P_FU_MAX;Object.assign(patch,{last_contact:t,follow_ups:n,next_due:more?addDays(t,P_GAP.followed_up):null});fuTxt=more?` ${pNth(n+1)} follow-up set for ${pShortD(patch.next_due)}.`:' No more follow-ups set.';}
+  else if((from==='messaged'||from==='followed_up')&&['talking','meeting','quote_sent'].includes(to)){const g=P_GAP[to];patch.next_due=g?addDays(t,g):null;if(g)patch.last_contact=t;fuTxt=' Automatic follow-ups stopped.';}
+  if(to==='client'&&!r.won_at)patch.won_at=t;if(to==='messaged'&&from==='video_needed')patch.priority=false;
   if(to==='not_now'){patch.return_on=(opts&&opts.ret)||r.return_on||addDays(t,30);}
   const sort=Math.max(0,...PIPE.rows.filter(x=>x.stage===to).map(x=>x.sort||0))+1;patch.sort=sort;
   const prev=await pipePatch(id,patch,'stage',{from,to});if(prev===false)return;PIPE.undo={id,prev,to};try{SND.pop&&SND.pop();}catch(e){}
   if(to==='client'){try{fireworks(2600);SND.level&&SND.level();}catch(e){}}
   const gk=P_GAME[to];const offer=gk&&!(r.tags||[]).includes('game:'+gk)&&!(opts&&opts.quiet);
-  toast(`<b>${esc(r.business)}</b> moved to ${esc(PIPE_BY[to].name)}.${typeof pQuip==='function'&&pQuip(to)?` <i class="pQuip">${esc(pQuip(to))}</i>`:''}${offer?` <button class="tLink gold" data-act="pGame" data-k="${gk}" data-id="${r.id}">Count it: +${fmtN(KINDS[gk].xp)} XP</button>`:''} <button class="tLink" data-act="pUndo">Undo</button>`,'',offer?8000:5000);}
+  toast(`<b>${esc(r.business)}</b> moved to ${esc(PIPE_BY[to].name)}.${fuTxt}${typeof pQuip==='function'&&pQuip(to)?` <i class="pQuip">${esc(pQuip(to))}</i>`:''}${offer?` <button class="tLink gold" data-act="pGame" data-k="${gk}" data-id="${r.id}">Count it: +${fmtN(KINDS[gk].xp)} XP</button>`:''} <button class="tLink" data-act="pUndo">Undo</button>`,'',offer?8000:fuTxt?6500:5000);}
 ACT.pNext=(d,el)=>{const r=PIPE.rows.find(x=>x.id===d.id);if(!r)return;const i=PIPE_STAGES.findIndex(s=>s.id===r.stage);const nx=PIPE_STAGES[i+1];if(!nx)return;const card=el&&el.closest('.pCard');
   if(card&&!matchMedia('(prefers-reduced-motion: reduce)').matches){card.classList.add('sailOff');setTimeout(()=>pMove(r.id,nx.id),260);}else pMove(r.id,nx.id);};
 ACT.pUndo=async()=>{const u=PIPE.undo;if(!u)return;PIPE.undo=null;await pipePatch(u.id,u.prev,'stage',{from:u.to,to:u.prev.stage,undo:true});};
@@ -221,4 +227,4 @@ function pApplySearch(){const q=(S.view.pq||'').trim().toLowerCase();const box=$
 {const _mP=SCREENS.more;SCREENS.more=function(){pipeStart();const h=_mP.apply(this,arguments);const act=PIPE.rows.filter(r=>PIPE_STAGES.some(s=>s.id===r.stage)&&r.stage!=='client').length;const chk=PIPE.rows.filter(r=>r.review).length;const due=PIPE.ready?pDueN():0;
   const ban=`<a class="card pBanner" href="#pipeline"><span class="pBanIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4v14H3zm7 0h4v9h-4zm7 0h4v5h-4z"/></svg></span><span class="grow"><b>Pipeline</b><small>${PIPE.ready?`${act} active prospects${due?` · ${due} due`:''}${chk?` · ${chk} to check`:''}`:'Your prospects, clients and follow-ups'}</small></span><span class="chev">›</span></a>`;
   return h.replace('<div class="pad">','<div class="pad">'+ban);};}
-HELP.push(['Pipeline','More, then Pipeline, is your client pipeline: every prospect from first video to signed client, shared between you both and saved straight away. Tap + New and paste a website or Instagram link to add someone. Swipe a card right (or tap ›) to move it to the next stage, or tap it to edit everything: contact, products, links to the Loom video and quote, money, dates and notes. Each card keeps a history of who changed what. Not now asks when to bring them back.']);
+HELP.push(['Pipeline','More, then Pipeline, is your client pipeline: every prospect from first video to signed client, shared between you both and saved straight away. Tap + New and paste a website or Instagram link to add someone. Swipe a card right (or tap ›) to move it to the next stage, or tap it to edit everything: contact, products, links to the Loom video and quote, money, dates and notes. Moving a card to Video made sets a follow-up for a week later, and ticking that off sets a second one a week after it. They stop if you move the card to Talking. Each card keeps a history of who changed what. Not now asks when to bring them back.']);

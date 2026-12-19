@@ -45,11 +45,11 @@ ACT.pDone=async(d,el)=>{const r=PIPE.rows.find(x=>x.id===d.id);if(!r)return;cons
     if(r.stage==='not_now')return pMove(r.id,'messaged');
     if(r.stage==='messaged')return pMove(r.id,'followed_up');
     let patch,kind,det,msg;
-    if(r.stage==='followed_up'){const n=(r.follow_ups||1)+1;patch={follow_ups:n,last_contact:t,next_due:addDays(t,5)};kind='followup';det={n};msg=`${pNth(n)} follow-up logged. Next nudge ${pShortD(addDays(t,5))}.`;}
+    if(r.stage==='followed_up'){const n=(r.follow_ups||1)+1;const more=n<P_FU_MAX;patch={follow_ups:n,last_contact:t,next_due:more?addDays(t,P_GAP.followed_up):null};kind='followup';det={n};msg=more?`${pNth(n)} follow-up logged. Next one ${pShortD(patch.next_due)}.`:`${pNth(n)} follow-up logged. No more are set. <button class="tLink" data-act="pQuiet" data-id="${r.id}">Move to No response</button>`;}
     else if(r.stage==='meeting'&&r.meeting_at&&!r.meeting_held){patch={meeting_held:true,last_contact:t,next_due:addDays(t,2)};kind='held';msg=`Meeting marked as held. A follow-up is due ${pShortD(addDays(t,2))}.`;}
     else{const g=P_GAP[r.stage]||5;patch={last_contact:t,next_due:addDays(t,g)};kind='touch';msg=`Done. Next one ${pShortD(addDays(t,g))}.`;}
     const prev=await pipePatch(r.id,patch,kind,det);if(prev===false)return;PIPE.undoP={id:r.id,prev};try{SND.pop&&SND.pop();}catch(e){}
-    toast(`<b>${esc(r.business)}</b>: ${msg} <button class="tLink" data-act="pUndoP">Undo</button>`,'',5000);});};
+    toast(`<b>${esc(r.business)}</b>: ${msg} <button class="tLink" data-act="pUndoP">Undo</button>`,'',r.stage==='followed_up'?8000:5000);});};
 ACT.pSnooze=async d=>{const r=PIPE.rows.find(x=>x.id===d.id);if(!r)return;const to=addDays(G.today,+d.n||3);const patch=r.stage==='not_now'?{return_on:to}:{next_due:to};
   const prev=await pipePatch(r.id,patch,'snooze',{to});if(prev===false)return;PIPE.undoP={id:r.id,prev};toast(`<b>${esc(r.business)}</b> pushed back to ${pShortD(to)}. <button class="tLink" data-act="pUndoP">Undo</button>`,'',4500);};
 ACT.pQuiet=d=>pMove(d.id,'no_response');

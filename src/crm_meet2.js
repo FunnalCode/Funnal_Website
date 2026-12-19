@@ -17,7 +17,7 @@ const mtLong=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'sh
   return out;};}
 
 // "Held" on a meeting that hasn't happened yet opens Reschedule instead (covers every Held button, in the game too)
-{const _pd=ACT.pDone;ACT.pDone=async(d,el)=>{const r=PIPE.rows.find(x=>x.id===d.id);if(r&&r.stage==='meeting'&&r.meeting_at&&!r.meeting_held&&r.meeting_at>G.today)return mtResched(r.id);return _pd.apply(this,arguments);};}
+{const _pd=ACT.pDone;ACT.pDone=async(d,el)=>{const r=PIPE.rows.find(x=>x.id===d.id);if(r&&r.stage==='meeting'&&r.meeting_at&&!r.meeting_held&&r.meeting_at>G.today)return mtResched(r.id);return _pd(d,el);};}
 ACT.pResched=d=>mtResched(d.id);
 CRM_ACT.resched=b=>mtResched(b.dataset.id);
 if(typeof CSND_MAP!=='undefined'){CSND_MAP.resched='open';}
