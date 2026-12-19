@@ -81,15 +81,15 @@ function dayu(){var p=dayp();var i=Math.min(5,Math.floor(p)),f=p-i;
 dst.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;var top=day.getBoundingClientRect().top+scrollY;var span=day.offsetHeight-innerHeight;scrollTo({top:top+span*(+b.dataset.d)/6+2,behavior:calm?'auto':'smooth'})});
 
 /* ---------- hero, nav, parallax ---------- */
-var hfoot=$('.hfoot'),mcta=$('#mcta'),darks=$$('.end,.inq,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
+var hfoot=$('.hfoot'),mcta=$('#mcta'),darks=$$('.end,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
 function frame(){var y=scrollY,vh=innerHeight;
  var dr=day.getBoundingClientRect();if(dr.top<vh&&dr.bottom>0)dayu();
- nav.classList.toggle('solid',y>vh*.82);
+ var wt=wm.getBoundingClientRect().top;nav.classList.toggle('solid',y>vh*.82||(y>10&&wt<(innerWidth<900?84:96)));
  var dk=false;darks.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<=36&&r.bottom>36)dk=true});
  var dr0=day.getBoundingClientRect();if(dr0.top<=36&&dr0.bottom>36&&day.style.getPropertyValue('--dfg')==='#f3eee6')dk=true;
  nav.classList.toggle('dark',dk);
  var iq=$('#inquire').getBoundingClientRect();mcta.classList.toggle('on',y>vh*.9&&iq.top>vh*.85);
- if(y<vh*1.2){if(!calm)stage.style.transform='translateY('+(y*.25).toFixed(1)+'px)';var fo2=Math.max(0,1-y/(vh*.38));wm.style.opacity=fo2.toFixed(3);hfoot.style.opacity=Math.max(0,1-y/(vh*.3)).toFixed(3)}
+ 
  var dl=$('#doily');if(dl&&!calm){var pr=dl.getBoundingClientRect();if(pr.bottom>0&&pr.top<vh)dl.style.setProperty('--rot',((pr.top-vh/2)*-.04).toFixed(2)+'deg')}
  if(!calm&&fb){var r=fb.getBoundingClientRect();if(r.bottom>0&&r.top<vh){var t=(r.top+r.height/2-vh/2)/vh;fbi.style.transform='translateY('+(t*-8).toFixed(2)+'%)'}}
  tick=false}
@@ -119,12 +119,43 @@ if('IntersectionObserver' in window){
  $$('li',gl).forEach(function(li){go.observe(li)});
 }else $$('.rv').forEach(function(el){el.classList.add('in')});
 
-/* inquiry */
-$('#chips').innerHTML=MON.map(function(m,i){return '<label><input type="radio" name="mon" value="'+i+'"'+(i===2?' checked':'')+'><span>'+m+'</span></label>'}).join('');
-$('#iq').addEventListener('submit',function(e){e.preventDefault();var em=$('#em').value.trim(),nm=$('#nm').value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#err').textContent='Please add an email so we can reply.';$('#em').focus();return}
- var m=+(($('input[name=mon]:checked')||{}).value||2);var fl=list(inBloom(m).slice(0,3).map(function(b){return b[0].toLowerCase()}));
- $('#iqw').innerHTML='<div class="thanks" tabindex="-1"><h3>Thank you'+(nm?', '+esc(nm.split(' ')[0]):'')+'</h3><p>We will look at '+MON[m]+' and reply in one to two business days. In '+MON[m]+' we would be growing '+fl+' for you.</p><p class="note">Preview site. Nothing has been sent or stored.</p></div>';
- $('.thanks').focus({preventScroll:true})});
-$('#em').addEventListener('input',function(){$('#err').textContent=''});
+/* inquiry quiz, as in the first concept */
+var img=function(n){return '<img src="img/'+n+'.webp" alt="" loading="lazy">'};
+var Q={s:0,a:'',b:'',year:'',month:'',guests:90,where:'',feel:[],fl:'',extra:[],email:'',phone:'',msg:'',done:false};
+var WH=[['In the field','walk','Up to 150 guests'],['Among the flowers','pergola','Best in July'],['In the courtyard','long-table','Closest to the tent'],['In the forest','forest-kiss','Up to 80 guests']],
+FE=[['Soft and romantic','drapery'],['Bright garden colour','colour'],['Golden and candlelit','tent-evening'],['Clean and modern','building']],
+FL=[['Buckets to arrange ourselves','lilies'],['A bouquet and the tables','centrepiece'],['Flowers everywhere','tent-arch'],['Help us decide','cosmos']];
+var N=7,qs=$('#qs'),qz=$('#qz'),inv=$('#inv');
+var inc=function(a,v){return a.indexOf(v)>=0};
+var pics=function(a,sel,k){return '<div class="pics">'+a.map(function(x){var t=x[0],i=x[1],s=x[2];var off=k==='where'&&i==='forest-kiss'&&Q.guests>80;return '<button type="button" class="pic" data-k="'+k+'" data-v="'+t+'" aria-pressed="'+inc(sel,t)+'"'+(off?' disabled':'')+'><span class="ph">'+img(i)+'</span>'+t+(s?'<small>'+s+'</small>':'')+'</button>'}).join('')+'</div>'};
+var chips=function(a,sel,k){return '<div class="chips">'+a.map(function(t){return '<button type="button" class="chip" data-k="'+k+'" data-v="'+t+'" aria-pressed="'+inc(sel,t)+'">'+t+'</button>'}).join('')+'</div>'};
+var bloomHint=function(m){return inc(MON,m)?'In '+m+' you could have '+list(inBloom(MON.indexOf(m)).slice(0,4).map(function(b){return b[0].toLowerCase()}))+'.':'&nbsp;'};
+function gh(){return Q.guests<=80?'Small enough for the forest, if you would like a ceremony among the trees.':Q.guests>=150?'A full house. We have 150 chairs, and a big field.':'Plenty of room in the field, the courtyard or among the flowers.'}
+var STEP=[
+function(){return ['Who is getting married?','We will write your invitation as you go.','<div class="fl"><label>Your first name<input id="q-a" data-f="a" autocomplete="given-name" maxlength="24" value="'+esc(Q.a)+'"></label><label>Your partner\'s first name<input id="q-b" data-f="b" maxlength="24" autocomplete="off" value="'+esc(Q.b)+'"></label></div>']},
+function(){return ['When do you picture it?','A rough idea is fine.',chips(['2027','2028','Still deciding'],[Q.year],'year')+chips(MON.concat(['Any month']),[Q.month],'month')+'<p id="hint">'+bloomHint(Q.month)+'</p>']},
+function(){return ['How many people will be there?','Your best guess is enough for now.','<div class="gst"><span id="gn">'+Q.guests+'</span><small>guests</small></div><input class="rng" id="q-g" type="range" min="10" max="150" step="5" value="'+Q.guests+'" aria-label="Guests"><p id="hint">'+gh()+'</p>']},
+function(){return ['Where would you say it?',Q.guests>80?'With more than 80 guests the forest gets a little snug, so we have set it aside.':'You can walk all four before you decide.',pics(WH,[Q.where],'where')+'<p style="margin-top:20px"><button type="button" class="txt" data-k="where" data-v="Wherever we suggest">We would love your advice</button></p>']},
+function(){return ['How should it feel?','Choose up to two.',pics(FE,Q.feel,'feel')]},
+function(){return ['And the flowers?','All grown and designed on the farm.',pics(FL,[Q.fl],'fl')]},
+function(){return ['Where should we write back?','We reply in one to two business days.','<div class="fl"><label>Email<input id="q-e" data-f="email" type="email" autocomplete="email" value="'+esc(Q.email)+'"></label><label>Phone, if you like<input id="q-p" data-f="phone" type="tel" autocomplete="tel" value="'+esc(Q.phone)+'"></label><label class="full">The part you keep daydreaming about<textarea id="q-m" data-f="msg" rows="2">'+esc(Q.msg)+'</textarea></label></div><p style="margin:26px 0 12px">We could also help with</p>'+chips(['Day-of coordination','Decor rentals','Engagement photos here'],Q.extra,'extra')]}];
+function lines(){var w=Q.year||Q.month?(inc(MON,Q.month)?Q.month+(/^\d/.test(Q.year)?' '+Q.year:''):/^\d/.test(Q.year)?'Sometime in '+Q.year:'One day soon'):'';
+ return [w,Q.where&&(Q.where.indexOf('Wherever')===0?'somewhere on the farm':Q.where.toLowerCase()),Q.s>2||Q.done?'with '+Q.guests+' guests':'',Q.feel.length&&Q.feel.join(', ').toLowerCase(),Q.fl&&(Q.fl.indexOf('Help')===0?'with flowers to be decided':Q.fl.toLowerCase())]}
+var prev=[];function card2(){var L=lines();inv.innerHTML='<div class="lace" aria-hidden="true"></div><p class="ivl">A wedding at Aurora Valley for</p><p class="nm'+(Q.a||Q.b?'':' ghost')+'">'+(Q.a||Q.b?esc([Q.a.trim(),Q.b.trim()].filter(Boolean).join(' &\u00a0')):'You two')+'</p>'+L.map(function(t,i){return t?'<p class="ivl'+(prev[i]!==t?' new':'')+'">'+esc(t)+'</p>':''}).join('')+'<img class="sl" src="img/seal.webp" alt="">';prev=L;inv.classList.toggle('done',Q.done)}
+function toQuiz(){var t=$('#inquire').getBoundingClientRect().top;if(t<-10||t>innerHeight*.5)scrollTo({top:scrollY+t-(innerWidth<900?62:70),behavior:calm?'auto':'smooth'})}
+function quiz(focus){qz.classList.toggle('fin',Q.done);if(Q.done){fin();return}var st=STEP[Q.s](),dots='';for(var i=0;i<N;i++)dots+='<i class="'+(i<=Q.s?'on':'')+'"></i>';
+ qs.innerHTML='<div class="prog" role="img" aria-label="Step '+(Q.s+1)+' of '+N+'">'+dots+'</div><h2 tabindex="-1">'+st[0]+'</h2><p class="sub">'+st[1]+'</p>'+st[2]+'<p class="err" id="qe" role="alert"></p><div class="qn"><button type="button" class="btn" id="qnx"><span>'+(Q.s===N-1?'Seal and send':'Continue')+'</span></button>'+(Q.s?'<button type="button" class="txt" id="qbk">Back</button>':'')+'</div>';
+ if(focus){$('h2',qs).focus({preventScroll:true});toQuiz()}card2()}
+function ok(){var e={0:!Q.a.trim()&&'Add your first name so we know who to write to.',1:!Q.year&&!Q.month&&'Pick a year or a month. Still deciding is fine too.',3:!Q.where&&'Pick a place, or ask for our advice.',4:!Q.feel.length&&'Choose at least one.',5:!Q.fl&&'Pick one, or ask us to help you decide.',6:!/^\S+@\S+\.\S{2,}$/.test(Q.email.trim())&&'Check your email address. It should look like name@email.com.'}[Q.s];if(e){$('#qe').textContent=e;return false}return true}
+function next(){if(!ok())return;if(Q.s<N-1){Q.s++;quiz(1)}else{Q.done=true;quiz();toQuiz()}}
+function fin(){var hit=inc(MON,Q.month)?'In '+Q.month+' we would look at '+list(inBloom(MON.indexOf(Q.month)).slice(0,3).map(function(b){return b[0].toLowerCase()}))+'.':'Once you have a month, we can tell you what will be in bloom.';
+ qs.innerHTML='<h2 tabindex="-1">It sounds beautiful, '+esc(Q.a.trim())+'</h2><p class="sub">Here is what happens next.</p><ul class="nxt"><li>We check your date and write back in one to two business days.</li><li>We set up a call to talk it all through.</li><li>You come and walk the farm.</li></ul><p>Weddings start at $11,000, with everything on your list set up by our team. '+hit+'</p><div class="qn"><a class="btn" href="#grounds"><span>See the grounds</span></a><button type="button" class="txt" id="qed">Change an answer</button></div><p class="note">Preview site. This inquiry has not been sent.</p>';card2();$('h2',qs).focus({preventScroll:true})}
+qs.addEventListener('input',function(e){var t=e.target;if($('#qe'))$('#qe').textContent='';if(t.dataset.f){Q[t.dataset.f]=t.value;if(Q.s===0)card2()}if(t.id==='q-g'){Q.guests=+t.value;$('#gn').textContent=Q.guests;$('#hint').textContent=gh();if(Q.guests>80&&Q.where==='In the forest')Q.where='';card2()}});
+qs.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('input:not([type=range])')){e.preventDefault();next()}});
+qs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='qnx')return next();if(b.id==='qbk'){Q.s--;return quiz(1)}if(b.id==='qed'){Q.done=false;Q.s=0;return quiz(1)}
+ var k=b.dataset.k,v=b.dataset.v;if(!k)return;if(Array.isArray(Q[k])){var i=Q[k].indexOf(v);i>=0?Q[k].splice(i,1):Q[k].push(v);if(k==='feel'&&Q.feel.length>2)Q.feel.shift()}else Q[k]=v;
+ $$('[data-k="'+k+'"]',qs).forEach(function(x){x.setAttribute('aria-pressed',Array.isArray(Q[k])?inc(Q[k],x.dataset.v):Q[k]===x.dataset.v)});$('#qe').textContent='';
+ if(k==='month')$('#hint').innerHTML=bloomHint(v);card2();
+ if(k==='where'||k==='fl')setTimeout(function(){if(STEP[Q.s]&&!Q.done&&Q[k]===v&&(Q.s===3||Q.s===5))next()},620)});
+quiz(0);
 })();
