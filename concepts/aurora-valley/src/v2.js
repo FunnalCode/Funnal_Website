@@ -25,6 +25,16 @@ gl.addEventListener('mouseover',function(e){var b=e.target.closest('[data-g]');i
 gl.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b&&wide.matches)gset(+b.dataset.g)});
 gl.addEventListener('focusin',function(e){var b=e.target.closest('[data-g]');if(b&&wide.matches)gset(+b.dataset.g)});
 
+
+/* faq */
+var FAQ=[['How many guests can we have?','We have chairs and tables for up to 150. The forest is best for ceremonies of up to 80.'],
+['What happens if it rains?','The sailcloth tent is yours either way, and there are 40 clear umbrellas that look lovely in photographs.'],
+['Does our family need to set anything up?','No. Our team sets up and puts away everything we provide. If you are bringing a lot of extra decor, we plan it ahead and there may be a labour charge.'],
+['What is not included?','Catering, and clearing plates during dinner, stay with your caterer. We are not full planners, though we do offer day-of coordination.'],
+['Can we take engagement photos on the farm?','Yes please. Our couples are welcome to use the grounds for their engagement shoot.'],
+['Is there parking?','There is room for up to 50 vehicles.']];
+$('#fq').innerHTML=FAQ.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join('');
+
 /* ---------- bloom ---------- */
 var MON=['May','June','July','August','September'];
 var BL=[['Daffodils',0,.8,'#e6d58a'],['Tulips',.2,1.3,'#e2aca4'],['Alliums',.8,1.9,'#b3a2c9'],['Peonies',1.4,2.6,'#e8b9c4'],['Poppies',1.5,3.2,'#e08d72'],['Hydrangeas',2,4,'#b9c79f'],['Snapdragons',2.2,4.6,'#efc6a8'],['Cosmos',2.6,4.7,'#d993b5'],['Zinnias',2.7,4.6,'#d9826a'],['Dahlias',3,4.8,'#bf5a48']];
@@ -71,13 +81,14 @@ function dayu(){var p=dayp();var i=Math.min(5,Math.floor(p)),f=p-i;
 dst.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;var top=day.getBoundingClientRect().top+scrollY;var span=day.offsetHeight-innerHeight;scrollTo({top:top+span*(+b.dataset.d)/6+2,behavior:calm?'auto':'smooth'})});
 
 /* ---------- hero, nav, parallax ---------- */
-var darks=$$('.end,.inq,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
+var mcta=$('#mcta'),darks=$$('.end,.inq,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
 function frame(){var y=scrollY,vh=innerHeight;
  var dr=day.getBoundingClientRect();if(dr.top<vh&&dr.bottom>0)dayu();
  nav.classList.toggle('solid',y>vh*.82);
  var dk=false;darks.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<=36&&r.bottom>36)dk=true});
  var dr0=day.getBoundingClientRect();if(dr0.top<=36&&dr0.bottom>36&&day.style.getPropertyValue('--dfg')==='#f3eee6')dk=true;
  nav.classList.toggle('dark',dk);
+ var iq=$('#inquire').getBoundingClientRect();mcta.classList.toggle('on',y>vh*.9&&iq.top>vh*.85);
  if(!calm&&y<vh*1.2){wm.style.setProperty('--sink',(y*.42).toFixed(1)+'px');stage.style.transform='translateY('+(y*.18).toFixed(1)+'px)'}
  if(!calm&&fb){var r=fb.getBoundingClientRect();if(r.bottom>0&&r.top<vh){var t=(r.top+r.height/2-vh/2)/vh;fbi.style.transform='translateY('+(t*-8).toFixed(2)+'%)'}}
  tick=false}
@@ -86,9 +97,9 @@ addEventListener('resize',frame);frame();dayu();
 
 /* menu */
 var sheet=$('#sheet'),mn=$('#mn');
-function menu(o){sheet.classList.toggle('on',o);mn.setAttribute('aria-expanded',o?'true':'false');document.body.style.overflow=o?'hidden':'';if(o)$('#mnx').focus();else mn.focus({preventScroll:true})}
-mn.onclick=function(){menu(true)};$('#mnx').onclick=function(){menu(false)};
-$$('a',sheet).forEach(function(a){a.addEventListener('click',function(){sheet.classList.remove('on');mn.setAttribute('aria-expanded','false');document.body.style.overflow=''})});
+function menu(o,quiet){sheet.classList.toggle('on',o);nav.classList.toggle('open',o);mn.setAttribute('aria-expanded',o?'true':'false');mn.setAttribute('aria-label',o?'Close the menu':'Open the menu');document.body.style.overflow=o?'hidden':'';if(!quiet)mn.focus({preventScroll:true})}
+mn.onclick=function(){menu(!sheet.classList.contains('on'))};
+$$('a',sheet).forEach(function(a){a.addEventListener('click',function(){menu(false,true)})});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))menu(false)});
 
 /* reveal + count */
