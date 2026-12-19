@@ -6,6 +6,8 @@
 // Looks like the game: cream cards, Fredoka headings, Nunito text, gold buttons, Sam orange and James blue.
 // The Resend key, sender and addresses live in hl_private (server-only: resend_key, mail_from, mail_sam, mail_james,
 // mail_owner; mail_to is the old shared list), never in this file.
+// Locked: every call must send the x-cron-key header matching cron_secret in hl_private. The pg_cron job reads it from
+// there and sends it; without it the function does nothing and returns 401 (the website's public key is not enough).
 // ?dry shows what would send; ?test sends a test email now.
 // ?html=herald|sunday|pet&me=sam|james returns that email as a page (nothing sent); ?preview=... sends both captains'
 // versions to the owner only; &date=YYYY-MM-DD.
@@ -286,7 +288,17 @@ async function sample(kind: string, D: string, me: string) {
   return heraldMail(D, kind === "sunday" || isSunday(D), me);
 }
 
+// only our own timer (or someone with the secret from hl_private) may run this; a missing secret locks it rather than opening it
+let CRON_KEY = "";
+async function allowed(req: Request) {
+  const got = req.headers.get("x-cron-key") || ""; if (got.length < 32) return false;
+  if (!CRON_KEY) { const r = await rest("hl_private?k=eq.cron_secret&select=v"); const j = r.ok ? await r.json() : []; CRON_KEY = (j[0] && j[0].v) || ""; }
+  if (CRON_KEY.length < 32 || got.length !== CRON_KEY.length) return false;
+  let d = 0; for (let i = 0; i < got.length; i++) d |= got.charCodeAt(i) ^ CRON_KEY.charCodeAt(i); return d === 0;
+}
+
 Deno.serve(async (req) => {
+  if (!(await allowed(req))) return new Response("Not allowed", { status: 401 });
   const u = new URL(req.url); const dry = u.searchParams.has("dry"); const now = ukNow(); const res: Record<string, unknown> = {};
   const D = u.searchParams.get("date") || now.D; const me = P.includes(u.searchParams.get("me") || "") ? u.searchParams.get("me")! : "sam";
   if (u.searchParams.has("html")) { const m = await sample(u.searchParams.get("html") || "herald", D, me); return new Response(m.html, { headers: { "Content-Type": "text/html; charset=utf-8" } }); }
