@@ -2389,3 +2389,6 @@ html[data-hc-theme=dark] .ffBar{background:#3A2422;border-color:#7A3A32}html[dat
 #crm .cQRow a{color:inherit}
 /* the phone's tab bar is full, so Quotes opens from the line under the greeting there */
 @media (max-width:899px){#crm .cNav>button[data-v=quotes]{display:none}#crm .cHelloQ{display:inline}}
+
+/* narrow phones: the title stacks on 2 lines instead of disappearing under the sound and theme buttons */
+@media (max-width:420px){.brand b{white-space:normal;font-size:14px;line-height:1.02;max-width:76px;overflow-wrap:normal}}

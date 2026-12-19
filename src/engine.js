@@ -10,8 +10,12 @@ const TZ='Europe/London';
 const DTF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 // UK time without Intl in the hot path: BST runs from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October
 const BST={};function lastSunUTC(y,m){const d=new Date(Date.UTC(y,m+1,0,1));d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.getTime();}
-function L(ts=Date.now()){const y=new Date(ts).getUTCFullYear();const r=BST[y]||(BST[y]=[lastSunUTC(y,2),lastSunUTC(y,9)]);const ld=new Date(ts+(ts>=r[0]&&ts<r[1]?3600000:0));
-  const mo=ld.getUTCMonth()+1,da=ld.getUTCDate();return{date:ld.getUTCFullYear()+'-'+(mo<10?'0':'')+mo+'-'+(da<10?'0':'')+da,min:ld.getUTCHours()*60+ld.getUTCMinutes()};}
+// The crew's day runs from 3am to 3am, London time: DMs logged after midnight still count towards the day before.
+// Before 3am, L() gives yesterday's date and minutes past 24:00 (01:30 is min 1530), so "after the day ends" checks stay true.
+const DAY_ROLL_MIN=180;
+function L(ts=Date.now()){const y=new Date(ts).getUTCFullYear();const r=BST[y]||(BST[y]=[lastSunUTC(y,2),lastSunUTC(y,9)]);let ld=new Date(ts+(ts>=r[0]&&ts<r[1]?3600000:0));
+  let min=ld.getUTCHours()*60+ld.getUTCMinutes();if(min<DAY_ROLL_MIN){ld=new Date(ld.getTime()-86400000);min+=1440;}
+  const mo=ld.getUTCMonth()+1,da=ld.getUTCDate();return{date:ld.getUTCFullYear()+'-'+(mo<10?'0':'')+mo+'-'+(da<10?'0':'')+da,min};}
 const wd=date=>new Date(date+'T12:00:00Z').getUTCDay();
 function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 const weekStart=date=>addDays(date,-((wd(date)+6)%7));
