@@ -84,6 +84,7 @@ dst.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!
 var hfoot=$('.hfoot'),mcta=$('#mcta'),darks=$$('.end,footer'),nav=$('#nav'),hero=$('#top'),wm=$('#wm'),stage=$('#stage'),fb=$('#fb'),fbi=$('#fb img');
 function frame(){var y=scrollY,vh=innerHeight;
  var dr=day.getBoundingClientRect();if(dr.top<vh&&dr.bottom>0)dayu();
+ if(!calm&&y<vh*1.3){stage.style.transform='translateY('+(y*.3).toFixed(1)+'px)';wm.style.setProperty('--sink',(-y*.32).toFixed(1)+'px')}
  var wt=wm.getBoundingClientRect().top;nav.classList.toggle('solid',y>vh*.82||(y>10&&wt<(innerWidth<900?84:96)));
  var dk=false;darks.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<=36&&r.bottom>36)dk=true});
  var dr0=day.getBoundingClientRect();if(dr0.top<=36&&dr0.bottom>36&&day.style.getPropertyValue('--dfg')==='#f3eee6')dk=true;
