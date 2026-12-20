@@ -5935,6 +5935,16 @@ ACT.tvLend=async d=>{const n=+d.n;const me=G.players[S.me];const cap=200-loanWee
     TVS.next=Date.now()+20000;}catch(e){writeFail(e);}};
 const TV_ITEMS=[{id:'flag_rusty',name:'The Rusty Anchor',cat:'flag',col:'#7A3E22',sym:'anchor',sc:'#F2C462'},{id:'fig_medallion',name:"Bill's Lucky Medallion",cat:'figure',st:'medallion'}];
 TV_ITEMS.forEach(i=>{i.tavern=true;i.lvl=1;if(!ALL_ITEMS[i.id]){ITEMS.push(i);ALL_ITEMS[i.id]=i;}});
+// Bill's Lucky Medallion: a gold coin on a short chain at the bow, Bill's anchor stamped on it, with a slow glint
+{const _dfMed=drawFigure;drawFigure=function(c,x,y,fid){const f=it(fid);if(!f||f.st!=='medallion')return _dfMed.apply(this,arguments);
+  const t=performance.now(),sw=Math.sin(t/900)*.35,cx=x+3+sw,cy=y-3.1;
+  for(let i=0;i<5;i++)disc(c,x+3+sw*(i/5),y-8.6+i*.58,.3,i%2?'#C99634':'#9A6E25');disc(c,cx,cy-2.75,.42,'#9A6E25');disc(c,cx,cy-2.75,.2,'#F2C462');
+  disc(c,cx,cy+.25,2.75,'#7A5414');disc(c,cx,cy,2.65,'#D9A43E');disc(c,cx,cy,2.15,'#F2C462');
+  c.save();c.strokeStyle='#B5822A';c.lineWidth=.22;c.beginPath();c.arc(cx,cy,2.4,0,Math.PI*2);c.stroke();c.restore();
+  drawSymbolBase(c,'anchor',cx,cy+.35,.62,'#A8772A');
+  const g=(Math.sin(t/650)+1)/2;disc(c,cx-1.05,cy-1.05,.32+.28*g,`rgba(255,255,255,${.35+.5*g})`);
+  if(g>.92){line(c,cx-1.05,cy-2.05,cx-1.05,cy-.05,'rgba(255,255,255,.8)',.18);line(c,cx-2.05,cy-1.05,cx-.05,cy-1.05,'rgba(255,255,255,.8)',.18);}
+};}
 {const _shopTV=SCREENS.shop;if(_shopTV)SCREENS.shop=function(){const me=G&&G.players[S.me];const keep=ITEMS.slice();ITEMS.length=0;keep.forEach(i=>{if(!i.tavern||(me&&me.owned[i.id]))ITEMS.push(i);});try{return _shopTV.apply(this,arguments);}finally{ITEMS.length=0;keep.forEach(i=>ITEMS.push(i));}};}
 function paybacks(){const me=G.players[S.me];const n=Math.floor(loans(S.me).length/5);const out=[];for(let k=1;k<=n;k++){const key='tv_pay_'+k;if(!me.claimed.has(key))out.push({k,key,item:k===1?'flag_rusty':k===2?'fig_medallion':null,g:k>=3?150:0});}return out;}
 ACT.tvPayback=async d=>{const pb=paybacks().find(x=>x.key===d.key);if(!pb)return;try{await writeDay(S.me,G.today,{bonus:{[pb.key]:{xp:0,g:pb.g,ts:Date.now(),item:pb.item||''}}});SFX.ach();
