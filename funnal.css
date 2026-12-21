@@ -2117,10 +2117,11 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 @media (prefers-reduced-motion: no-preference){.fn-svc-card[href*="crm-systems"] .fn-svc-ic svg{animation-name: iiCrm}}
 
 /* ===== CRM Systems page: the two levels, the AI card and small print ===== */
-.fn-cs-badge{align-self: flex-start;padding: 5px 12px;border-radius: 99px;background: var(--ink);color: var(--bg);font-size: 12px;font-weight: 600;letter-spacing: 0.02em;line-height: 1.3}
-@media (min-width: 720px){.fn-cs-badge{position: absolute;top: clamp(16px, 2.4vw, 26px);right: clamp(16px, 2.4vw, 26px)}}
-.fn-cs-for{margin-top: auto;font-style: italic;color: var(--mu)}
-.fn-cs-pay{margin-top: 12px}
-.fn-cs-ai{display: flex;flex-direction: column;gap: 14px;border-radius: 28px;background: var(--card);padding: clamp(20px, 3vw, 36px)}
-.fn-cs-chips{display: flex;flex-wrap: wrap;gap: 8px}
-.fn-cs-small{margin: 14px 0px 0px;font-size: 13px;line-height: 1.5;color: var(--mu)}
+.fn-crm-badge{align-self: flex-start;padding: 5px 12px;border-radius: 99px;background: var(--ink);color: var(--bg);font-size: 12px;font-weight: 600;letter-spacing: 0.02em;line-height: 1.3}
+@media (min-width: 720px){.fn-crm-badge{position: absolute;top: clamp(16px, 2.4vw, 26px);right: clamp(16px, 2.4vw, 26px)}}
+.fn-crm-for{margin-top: auto;font-style: italic;color: var(--mu)}
+.fn-crm-pay{margin-top: 12px}
+.fn-crm-ai{display: flex;flex-direction: column;gap: 14px;border-radius: 28px;background: var(--card);padding: clamp(20px, 3vw, 36px)}
+.fn-crm-chips{display: flex;flex-wrap: wrap;gap: 8px}
+.fn-crm-small{margin: 14px 0px 0px;font-size: 13px;line-height: 1.5;color: var(--mu)}
+.fn-crm-chips .fn-chip{background: var(--bg)}
