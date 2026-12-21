@@ -2163,3 +2163,15 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bp-chips .fn-chipb{background: var(--bg)}
 .fn-bp-chips .fn-chipb.fn-on{background: linear-gradient(135deg,var(--pink),var(--peach))}
 
+
+/* Service pages: Recent work strip (cards cloned from the homepage's Featured work) */
+.fn-rw{animation:fxIn .7s cubic-bezier(.2,.8,.2,1) both}
+.fn-rw .fn-lede{margin:0 0 clamp(16px,2.4vw,28px)}
+.fn-rw-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.fn-rw-grid>.fn-work{height:100%}
+@media (min-width:640px){.fn-rw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fn-rw-grid.fn-rw-3>.fn-work:last-child{grid-column:span 2}}
+@media (min-width:1000px){.fn-rw-grid.fn-rw-3{grid-template-columns:repeat(3,minmax(0,1fr))}.fn-rw-grid.fn-rw-3>.fn-work:last-child{grid-column:auto}}
+.fn-rw-all{display:inline-flex;align-items:center;gap:6px;margin-top:clamp(16px,2vw,24px);font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+.fn-rw-all span{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.fn-rw-all:hover span{transform:translateX(4px)}
+.fn-rw-all:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}

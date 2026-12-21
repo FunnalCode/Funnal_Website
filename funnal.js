@@ -726,6 +726,7 @@
     this.bpMount();
     this.bpTplMount();
     this.csTplMount();
+    this.rwMount();
   }
   // Blog index (CMS): chips come from the Topics collection (data-tag = slug) and each card lists its own topic tags. Webflow cannot build an item address, so every title carries its slug and gets /post/slug here; clicking the active chip clears the filter
   blMount() {
@@ -2294,7 +2295,44 @@
   esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;'); }
   img(p) { return /^@@/.test(p) ? IMG + p.slice(2) : p; }
   workMount() {
-    const cards = Array.prototype.slice.call(document.querySelectorAll('#work .fn-work'));
+    this.wkBind(Array.prototype.slice.call(document.querySelectorAll('#work .fn-work')), document.getElementById('work'));
+  }
+  // Service pages: a "Recent work" strip of real case studies, read from the homepage's Featured work cards (so it
+  // stays in step with the CMS) and opening the same pop-up. Which projects show on which page is set here.
+  rwMount() {
+    const MAP = {
+      '/website': { s: ['occurelle', 'bionic-chef'], tag: { 'bionic-chef': 'Brand & Website' }, l: 'Websites we have designed and built, from the first brief to launch.' },
+      '/branding': { s: ['s-walsh-illustrations', 'bionic-chef'], tag: { 'bionic-chef': 'Brand, Website & Social Media' }, l: 'Brands we have built, and how they are used every day.' },
+      '/social-media-management': { s: ['fable-bear', 'woodlands', 'equans'], l: 'Content and campaigns we have run, and what they achieved.' }
+    };
+    MAP['/services-new'] = MAP['/social-media-management'];
+    const d = document, conf = MAP[this.curPath()];
+    if (!conf || d.querySelector('.fn-rw') || !window.fetch || !window.DOMParser) return;
+    const anchor = d.querySelector('section#investment') || d.querySelector('section[aria-labelledby="terms-h"]');
+    if (!anchor) return;
+    fetch('/', { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const src = conf.s.map((slug) => doc.querySelector('#work .fn-work[data-slug="' + slug + '"]')).filter(Boolean);
+      if (!src.length || d.querySelector('.fn-rw')) return;
+      const sec = d.createElement('section');
+      sec.className = 'fn-wrap fn-sec fn-rw'; sec.id = 'recent-work'; sec.setAttribute('aria-labelledby', 'rw-h');
+      sec.innerHTML = '<h2 class="fn-sh" id="rw-h">Recent work <span>\u00B7 Real projects for real businesses.</span></h2><p class="fn-lede"></p><div class="fn-rw-grid"></div><a class="fn-rw-all" href="/#work">See all our work <span aria-hidden="true">\u2192</span></a>';
+      sec.querySelector('.fn-lede').textContent = conf.l;
+      const grid = sec.querySelector('.fn-rw-grid');
+      if (src.length === 3) grid.classList.add('fn-rw-3');
+      const cards = src.map((c) => {
+        const n = d.importNode(c, true);
+        n.removeAttribute('id'); Array.prototype.forEach.call(n.querySelectorAll('[id]'), (x) => x.removeAttribute('id'));
+        const t = conf.tag && conf.tag[n.getAttribute('data-slug')], tg = n.querySelector('.fn-work-tag');
+        if (t && tg) tg.textContent = t;
+        grid.appendChild(n);
+        return n;
+      });
+      anchor.parentNode.insertBefore(sec, anchor);
+      this.wkBind(cards, sec);
+    }).catch(() => {});
+  }
+  wkBind(cards, sec) {
     const norm = (el) => ((el && el.textContent) || '').replace(/[\s​‍]+/g, ' ').trim();
     CASES.length = 0;
     cards.forEach((c) => {
@@ -2317,7 +2355,6 @@
       });
     });
     // fetch the case study pages in the background once the work section is close, so the pop-up opens full
-    const sec = document.getElementById('work');
     const all = () => { CASES.forEach((cs, i) => setTimeout(() => this.csLoad(i), i * 250)); };
     if (sec && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => { if (es.some((en) => en.isIntersecting)) { io.disconnect(); all(); } }, { rootMargin: '600px 0px' });
