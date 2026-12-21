@@ -1730,14 +1730,19 @@
       'float segd(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}',
       'float dot2(vec2 v){return dot(v,v);}',
       'float sdHeart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-sqrt(2.)/4.;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}',
-      // 0 AI: a little neural net that lights up in waves from the pointer
-      'vec2 npos(vec2 c,float cell){vec2 n=hash2(c);return (c+.5+(n-.5)*.62+.14*sin(uT*.9+n*6.2832))*cell;}',
-      'vec4 pAI(vec2 p){float cell=38.;vec2 id=floor(p/cell);float lines=0.,nodes=0.;',
-      ' for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=id+vec2(float(i),float(j));vec2 a=npos(c,cell);',
-      '  float wv=.5+.5*sin(uT*2.4-length(a-uP)*.028);nodes+=smoothstep(3.6,.8,length(p-a))*(.4+.6*wv);',
-      '  for(int k=0;k<3;k++){vec2 o=k==0?vec2(1.,0.):(k==1?vec2(0.,1.):vec2(1.,1.));vec2 b=npos(c+o,cell);',
-      '   float w2=.5+.5*sin(uT*2.4-length((a+b)*.5-uP)*.028);lines+=smoothstep(1.2,.2,segd(p,a,b))*(.2+.8*w2*w2*w2);}}',
-      ' return vec4(mix(uC1,uC2,clamp(nodes,0.,1.)),clamp(lines*.5+nodes*.95,0.,1.)*.8);}',
+      // 0 CRM: leads flow along the pipeline (new, quoted, won) and light up near the pointer
+      'float rbox(vec2 q,vec2 b,float r){vec2 d=abs(q)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}',
+      'vec4 pCRM(vec2 p){float rowH=32.;float row=floor(p.y/rowH);float h=hash(row+11.3);',
+      ' float per=128.+hash(row+4.7)*70.;float x=p.x-uT*(13.+h*20.)-h*400.;float xi=floor(x/per);',
+      ' float w=46.+hash(xi*7.1+row*3.3)*40.;vec2 q=vec2(x-xi*per-per*.5,(fract(p.y/rowH)-.5)*rowH);',
+      ' float d=rbox(q,vec2(w*.5,9.),9.);float on=step(.26,hash(xi*13.7+row*5.3));',
+      ' float near=1.-smoothstep(24.,180.,length(p-uP));',
+      ' float fill=smoothstep(1.,-1.,d)*(.13+.5*near);float edge=smoothstep(1.3,.2,abs(d))*(.45+.4*near);',
+      ' float av=smoothstep(5.2,4.2,length(q-vec2(9.-w*.5,0.)))*.55;',
+      ' float bar=smoothstep(1.6,.6,abs(q.y))*step(20.-w*.5,q.x)*step(q.x,w*.5-10.)*.35;',
+      ' float sx=p.x/uRes.x;vec3 col=mix(uC1,uC2,smoothstep(.31,.36,sx));col=mix(col,uC3,smoothstep(.64,.69,sx));',
+      ' float dv=min(abs(p.x-uRes.x*.335),abs(p.x-uRes.x*.665));float ln=smoothstep(1.,.2,dv)*step(.5,fract(p.y/9.))*.3;',
+      ' return vec4(col,clamp((fill+edge+av+bar)*on+ln,0.,1.)*.8);}',
       // 1 Branding: drifting colour blobs, one of them follows the pointer
       'vec4 pBrand(vec2 p){float S=max(uRes.x,uRes.y);',
       ' vec2 c1=uRes*vec2(.25+.16*sin(uT*.8),.35+.2*cos(uT*.6)),c2=uRes*vec2(.78+.12*cos(uT*.7),.3+.2*sin(uT*.9)),c3=uRes*vec2(.5+.2*sin(uT*.5+2.),.82+.1*cos(uT*.8));',
@@ -1782,7 +1787,7 @@
       '  st+=(cr+exp(-dot2(d)/(s*s)*.25)*.5)*tw;}',
       ' return vec4(mix(uC1,uC2,clamp(band+st*.3,0.,1.)),clamp(band*.42+st,0.,1.)*.9);}',
       'void main(){vec2 p=gl_FragCoord.xy/uDpr;p.y=uRes.y-p.y;vec4 c;',
-      ' if(uK<.5)c=pAI(p);else if(uK<1.5)c=pBrand(p);else if(uK<2.5)c=pMail(p);else if(uK<3.5)c=pAds(p);',
+      ' if(uK<.5)c=pCRM(p);else if(uK<1.5)c=pBrand(p);else if(uK<2.5)c=pMail(p);else if(uK<3.5)c=pAds(p);',
       ' else if(uK<4.5)c=pPrint(p);else if(uK<5.5)c=pSocial(p);else if(uK<6.5)c=pWeb(p);else c=pPack(p);',
       ' float dist=length(p-uP);float rad=uR*length(uRes)*1.05;float m=1.-smoothstep(rad-90.,rad,dist);',
       ' float ts=uK<.5?.72:(uK<1.5?.3:(uK<2.5?.6:(uK<3.5?.72:(uK<4.5?.78:(uK<5.5?.6:(uK<6.5?.74:.35))))));',
@@ -1791,7 +1796,7 @@
     ].join('\n');
     const CVV = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const cardKinds = (c, k) => {
-      const m = { 0: [c.ink, c.blue, c.blue, c.blue], 1: [c.gold, c.red, c.pink, c.blue], 2: [c.blue, c.gold, c.gold, c.gold], 3: [c.red, c.gold, c.red, c.red],
+      const m = { 0: [c.blue, c.gold, c.ink, c.ink], 1: [c.gold, c.red, c.pink, c.blue], 2: [c.blue, c.gold, c.gold, c.gold], 3: [c.red, c.gold, c.red, c.red],
         4: [c.blue, c.red, c.gold, c.gold], 5: [c.red, c.gold, c.pink, c.pink], 6: [c.blue, c.ink, c.ink, c.ink], 7: [c.gold, c.red, c.pink, c.pink] };
       return m[k] || m[0];
     };
