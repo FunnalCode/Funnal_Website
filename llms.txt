@@ -1,19 +1,20 @@
 # Funnal
 
-> Funnal is a lead generation and social media agency based in Holmfirth, West Yorkshire, UK. We help small and local businesses win more customers with websites, branding, social media, paid ads, email and SMS, AI automation and print. We work with businesses across Huddersfield, Kirklees, Leeds, Sheffield and Greater Manchester.
+> Funnal is a marketing agency based in Holmfirth, West Yorkshire, UK. We help small and local businesses win more customers with websites, CRM systems, branding and social media. We work with businesses across Huddersfield, Kirklees, Leeds, Sheffield and Greater Manchester.
 
 ## Services
-- [Social Media Management](https://www.funnal.co.uk/services-new): content planned monthly across Instagram, Facebook, LinkedIn, TikTok and Pinterest.
-- [Websites](https://www.funnal.co.uk/website): professional design, build and ongoing support for small business websites.
+- [Websites](https://www.funnal.co.uk/website): custom websites designed, built and launched, with a monthly care plan.
+- [CRM Systems](https://www.funnal.co.uk/crm-systems): every enquiry, quote and booking in one place, built around how the business works. Two levels: Starter CRM and Bespoke Advanced CRM.
 - [Branding](https://www.funnal.co.uk/branding): logo, colours, guidelines and stationery in a complete brand identity.
-- [Paid Advertisement](https://www.funnal.co.uk/paid-advertisement): Google and Meta ads with a simple base fee plus a share of ad spend.
-- [Email & SMS](https://www.funnal.co.uk/email-sms): list cleanup, campaigns and automated flows.
-- [AI Automation](https://www.funnal.co.uk/ai-automation): AI receptionists, lead sorting, quoting and other repeat jobs automated.
-- [Printing](https://www.funnal.co.uk/printing): print designed and managed so it arrives on brand.
+- [Social Media Management](https://www.funnal.co.uk/services-new): content planned in four-week blocks across Instagram, Facebook, LinkedIn, TikTok and Pinterest, approved by the client in an online content calendar.
+
+## Add-ons
+Chosen on the Packages page: Paid Ads, Email Marketing, SEO Growth, Landing Pages and Extra Automations.
 
 ## Company
 - [About Funnal](https://www.funnal.co.uk/about): who we are and the team.
-- [Packages](https://www.funnal.co.uk/packages): clear packages so you know what you get and what it costs.
+- [Packages](https://www.funnal.co.uk/packages): every package is bespoke. Build yours and get a personal video review and a private quote.
+- [CRM demo](https://www.funnal.co.uk/crm-systems-demo): a working sample system with made-up customers.
 - [Blog](https://www.funnal.co.uk/blog): practical marketing advice for local businesses.
 - [Contact](https://www.funnal.co.uk/contact): get in touch.
 
@@ -26,14 +27,10 @@
 - [Marketing agency, freelancer or in-house](https://www.funnal.co.uk/post/marketing-agency-vs-freelancer-vs-in-house)
 
 ## Prices (GBP)
-- Social media management: 399, 649 or 999 per month (2, 3 or 5 platforms).
-- Websites: from 1,950, plus 99 per month for hosting, updates and security.
+- Websites, CRM systems and packages: bespoke to the project. Get in touch for a bespoke quotation.
+- Website care plan: 99 per month for updates, security and support. Hosting is on top and paid to Webflow directly.
+- Social media management: 399, 649 or 999 per month (2, 3 or 5 platforms), with a three-month minimum.
 - Branding: 1,100 for a complete brand identity.
-- AI automation: 499 set-up, then 399 per month.
-- Paid advertising: 199 per month base plus 20% of ad spend.
-- Email and SMS: from 749 set-up and 349 per month.
-- Print design: from 199 per project.
-- Packages: 895, 1,395 or 2,495 per month.
 
 ## Policies
 - [Privacy Policy](https://www.funnal.co.uk/privacy-policy)
