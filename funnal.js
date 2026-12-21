@@ -608,7 +608,7 @@
   svcTap() {
     const d = document, cards = d.querySelectorAll('.fn-svc-grid .fn-svc-card');
     if (!cards.length || !('IntersectionObserver' in window) || !window.matchMedia) return;
-    if (matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if ((matchMedia('(hover: hover)').matches && !/[?&]fntouch/.test(location.search)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => {
         const c = e.target;
