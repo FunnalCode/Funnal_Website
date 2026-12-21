@@ -2304,3 +2304,27 @@ a.fn-bw-t:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .fn-bw-gl img{object-position:50% 60%}
 .fn-bw-gp .fn-bw-cap{top:12px;bottom:auto}
 .fn-bw-fb img{object-position:50% 45%}
+/* Branding story: the "before" logos clash on purpose */
+.fn-sx-br .fn-br-m.fn-a{background:#F2C230;color:#1d1d1d;font-family:Impact,"Arial Black",sans-serif;letter-spacing:.16em;text-shadow:.12em .12em 0 #E0453A;border-radius:0}
+.fn-sx-br .fn-br-m.fn-b{background:#A6E05A;color:#6B2FB3;font-family:"Comic Sans MS","Chalkboard SE","Brush Script MT",cursive;font-size:max(13px,5.6cqw)}
+.fn-sx-br .fn-br-m.fn-c{background:#E0453A;color:#fff;box-shadow:.8cqw .8cqw 0 #1d1d1d;font-size:max(10px,2.9cqw)}
+.fn-sx-br .fn-br-m.fn-d{background:#F7F1E6;color:#3E7CB1;border:.5cqw dashed #7A5C3E;font-family:"Times New Roman",serif}
+/* ...and the "after" is a real brand: S Walsh Illustrations */
+.fn-sx-sw{--sw-m:#87414C;--sw-b:#E9C6C8;--sw-i:#FBF1EE;--sw-k:#2B2B2D}
+.fn-swl{display:block;width:100%;height:100%;background:currentColor;-webkit-mask:var(--swm) center/contain no-repeat;mask:var(--swm) center/contain no-repeat}
+.fn-swl.fn-swl-w{-webkit-mask-image:var(--sww);mask-image:var(--sww)}
+.fn-sx-sw .fn-br-disc .fn-br-in{background:var(--sw-i);border-color:var(--sw-m);color:var(--sw-m)}
+.fn-sx-sw .fn-br-disc .fn-br-in .fn-swl{width:74%;height:74%}
+.fn-sx-sw .fn-br-pal i:nth-child(1){background:var(--sw-m)}
+.fn-sx-sw .fn-br-pal i:nth-child(2){background:var(--sw-b)}
+.fn-sx-sw .fn-br-pal i:nth-child(3){background:var(--sw-i)}
+.fn-sx-sw .fn-br-pal i:nth-child(4){background:var(--sw-k)}
+.fn-sx-sw .fn-br-t:not(.fn-g):not(.fn-w):not(.fn-f){background:var(--sw-i);color:var(--sw-m)}
+.fn-sx-sw .fn-br-t.fn-g{background:var(--sw-m);color:var(--sw-i)}
+.fn-sx-sw .fn-br-t.fn-w b:first-child{background:var(--sw-m);opacity:1}
+.fn-sx-sw .fn-br-t.fn-w u{background:var(--sw-b)}
+.fn-sx-sw .fn-br-t.fn-f{background:var(--sw-b);color:var(--sw-m)}
+.fn-sx-sw .fn-br-t .fn-art-lg,.fn-sx-sw .fn-br-t .fn-art-lg-1{width:9cqw;height:7.4cqw}
+.fn-sx-sw .fn-sx-pink{background:var(--sw-m);color:var(--sw-i)}
+.fn-sx-sw .fn-br-hl i:nth-child(odd){background:var(--sw-m);color:var(--sw-i)}
+.fn-sx-sw .fn-br-hl i:nth-child(even){background:var(--sw-b);color:var(--sw-m)}

@@ -698,6 +698,22 @@
     if (h1) Array.prototype.forEach.call(h1.querySelectorAll('span[aria-hidden="true"]'), (sp) => { if (EM.test(sp.textContent)) { sp.className = 'fn-h-ic'; sp.innerHTML = S('chat', I.chat); } });
     Array.prototype.forEach.call(d.querySelectorAll('.fn-wave'), (sp) => { if (EM.test(sp.textContent)) { sp.classList.add('fn-wv-ic'); sp.innerHTML = S('hand', I.hand); } });
   }
+  // Branding story animation: the messy made-up logos give way to a real Funnal brand (S Walsh Illustrations)
+  brStory() {
+    const d = document, st = d.querySelector('.fn-sx-br');
+    if (!st || this.curPath() !== '/branding' || st.classList.contains('fn-sx-sw')) return;
+    const B = BASE + 'assets/brand/';
+    st.classList.add('fn-sx-sw');
+    st.style.setProperty('--swm', 'url("' + B + 'sw-mono.webp")');
+    st.style.setProperty('--sww', 'url("' + B + 'sw-word.webp")');
+    const mk = (c) => { const s = d.createElement('span'); s.className = 'fn-swl ' + c; s.setAttribute('aria-hidden', 'true'); return s; };
+    const disc = st.querySelector('.fn-br-disc .fn-br-in svg');
+    if (disc) disc.replaceWith(mk('fn-swl-w'));
+    Array.prototype.forEach.call(st.querySelectorAll('.fn-br-t .fn-art-lg svg, .fn-br-t .fn-art-lg-1 svg'), (sv) => sv.replaceWith(mk('fn-swl-m')));
+    Array.prototype.forEach.call(st.querySelectorAll('.fn-sx-chip'), (c) => { if (/@yourbusiness/.test(c.textContent)) c.textContent = '@swalshillustrations'; });
+    const stage = st.closest('[role="img"]');
+    if (stage) stage.setAttribute('aria-label', 'Animation: four clashing made-up logos are swept away by the S Walsh Illustrations brand, which then appears on cards, social, signs and screens, ending as a consistent Instagram profile.');
+  }
   boot() {
     this.injectSprite();
     this.iconFix();
@@ -726,6 +742,7 @@
     this.navBrush();
     this.svcTap();
     this.bwMount();
+    this.brStory();
     this.qzIcons();
     { const t = document.querySelector('.fn-svc-tag'); if (t && t.firstChild && t.firstChild.nodeType === 3 && /Custom portfolio websites/.test(t.firstChild.nodeValue)) t.firstChild.nodeValue = 'Custom websites that '; }
     this.fxMount();
