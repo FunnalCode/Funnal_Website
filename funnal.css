@@ -2162,3 +2162,8 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bp-num{align-self: flex-start;width: 34px;height: 34px;border-radius: 99px;display: grid;place-items: center;background: var(--bg);font-size: 14px;font-weight: 600;color: var(--ink)}
 .fn-bp-chips .fn-chipb{background: var(--bg)}
 .fn-bp-chips .fn-chipb.fn-on{background: linear-gradient(135deg,var(--pink),var(--peach))}
+
+/* Website case studies: the main image is shown whole (contain) over a blurred copy of itself, in the pop-up and on the page */
+.fn-fit{position:relative;isolation:isolate}
+.fn-fit::before{content:"";position:absolute;inset:-48px;z-index:-1;background:var(--fit-bg) center/cover no-repeat;filter:blur(30px) saturate(1.05);opacity:.9;pointer-events:none}
+.fn-fit img{object-fit:contain!important}
