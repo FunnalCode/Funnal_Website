@@ -581,6 +581,29 @@
       io.observe(ft);
     } else load();
   }
+  navBrush() {
+    const d = document, lk = d.querySelector('.fn-hdr .fn-logo');
+    if (!lk || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let b = null, loading = false;
+    const play = () => { if (b && b.play) b.play(); };
+    const ensure = () => {
+      if (b) return play();
+      if (loading) return; loading = true;
+      const go = () => {
+        const sv = lk.querySelector('svg'); if (!sv) return;
+        const h = Math.round(sv.getBoundingClientRect().height) || 32;
+        b = d.createElement('funnal-badge');
+        [['text', ''], ['nolink', ''], ['noauto', ''], ['size', h + 'px']].forEach((x) => b.setAttribute(x[0], x[1]));
+        sv.replaceWith(b); lk.classList.add('fn-lg-brush');
+        requestAnimationFrame(() => requestAnimationFrame(play));
+      };
+      if (window.customElements && customElements.get('funnal-badge')) go();
+      else { const sc = d.createElement('script'); sc.src = BASE + 'assets/funnal-badge.min.js'; sc.async = true; sc.onload = go; d.head.appendChild(sc); }
+    };
+    lk.addEventListener('mouseenter', ensure);
+    lk.addEventListener('focus', ensure);
+  }
   boot() {
     this.injectSprite();
     this.iconFix();
@@ -606,6 +629,8 @@
     this.hpMount();
     this.pkbMount();
     this.footMark();
+    this.navBrush();
+    { const t = document.querySelector('.fn-svc-tag'); if (t && t.firstChild && t.firstChild.nodeType === 3 && /Custom portfolio websites/.test(t.firstChild.nodeValue)) t.firstChild.nodeValue = 'Custom websites that '; }
     this.fxMount();
   }
 

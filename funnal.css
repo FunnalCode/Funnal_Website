@@ -2220,3 +2220,8 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 @media (prefers-reduced-motion:reduce){.fn-tq{animation:none}.fn-tq-card,.fn-tq-card:hover{transform:none}.fn-tq-card:hover .fn-tq-res{animation:none}}
 .fn-ft-mark{display:inline-flex;color:inherit}
 .fn-ft-mark .fnb{min-height:44px}
+.fn-logo.fn-lg-brush:hover svg{transform:none}
+.fn-logo funnal-badge{display:inline-flex}
+.fn-th-btn:focus:not(:focus-visible){outline:none}
+.fn-th-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fn-pay-s.inline-span-0{opacity:1;padding:12px}

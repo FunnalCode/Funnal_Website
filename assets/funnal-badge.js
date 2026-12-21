@@ -16,6 +16,8 @@
  *   nofollow                   adds rel="nofollow" to the link
  *   self                       opens the link in the same tab (for funnal.co.uk itself)
  *   label="..."                custom aria-label for the link
+ *   nolink                     renders the mark without its own link (to sit inside an existing link)
+ *   noauto                     no play on scroll; plays only on hover (or via element.play())
  * Colours: the mark and text use the footer's own text colour. Override the accents with CSS:
  *   funnal-badge{--funnal-head:#DDA94D;--funnal-mid:#E06034}
  * Visitors with "reduce motion" on see the finished mark, with no animation.
@@ -48,11 +50,12 @@
         '<path class="fnb-b fnb-b' + i + '" pathLength="1" d="' + BRUSH + '"' + (i > 1 ? ' filter="url(#' + id + 'f)"' : "") + '></path></mask>';
     };
     var fill = function (i) { return '<path class="fnb-' + i + '" fill-rule="evenodd"' + (i > 1 ? ' mask="url(#' + id + i + ')"' : "") + ' d="' + LOGO + '"></path>'; };
-    var a = document.createElement("a");
+    var nolink = host.hasAttribute("nolink");
+    var a = document.createElement(nolink ? "span" : "a");
     a.className = "fnb";
-    a.href = href;
-    if (!host.hasAttribute("self")) { a.target = "_blank"; a.rel = "noopener" + (host.hasAttribute("nofollow") ? " nofollow" : ""); }
-    a.setAttribute("aria-label", host.getAttribute("label") || ((text ? text + " " : "Website by ") + "Funnal"));
+    if (nolink) a.setAttribute("aria-hidden", "true"); else a.href = href;
+    if (!nolink && !host.hasAttribute("self")) { a.target = "_blank"; a.rel = "noopener" + (host.hasAttribute("nofollow") ? " nofollow" : ""); }
+    if (!nolink) a.setAttribute("aria-label", host.getAttribute("label") || ((text ? text + " " : "Website by ") + "Funnal"));
     if (host.getAttribute("size")) a.style.setProperty("--funnal-size", host.getAttribute("size"));
     a.innerHTML =
       (text ? '<span class="fnb-t">' + esc(text) + "</span>" : "") +
@@ -76,6 +79,7 @@
       timer = setTimeout(function () { playing = false; }, TOTAL * 1000);
     }
     host.play = play;
+    if (host.hasAttribute("noauto")) { a.addEventListener("mouseenter", play); return; }
     a.setAttribute("data-armed", "");
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) {
