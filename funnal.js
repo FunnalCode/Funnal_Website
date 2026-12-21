@@ -681,8 +681,9 @@
     ADD.forEach((a) => { const c = card(a[0], a[1], () => { S.add[a[0]] = !S.add[a[0]]; setOn(c, S.add[a[0]]); sync(); }); g2.appendChild(c); });
     // step 3: extra fields in the contact form
     const sec = form.closest('section') || form.parentNode;
+    ['ct-name', 'ct-email', 'ct-msg'].forEach((id) => { const x = d.getElementById(id); if (x) x.removeAttribute('placeholder'); });
     sec.insertBefore(h('h2', 'fn-sh', '3 \u00B7 Tell us about your business'), sec.firstChild);
-    const field = (label, id, ph) => { const f = h('div', 'fn-ct-f'); const l = h('label', '', label); l.setAttribute('for', id); const i = h('input', 'fn-ct-in'); i.type = 'text'; i.id = id; if (ph) i.placeholder = ph; i.addEventListener('input', () => sync()); f.appendChild(l); f.appendChild(i); ui[id] = i; return f; };
+    const field = (label, id, ph) => { const f = h('div', 'fn-ct-f'); const l = h('label', '', label); l.setAttribute('for', id); const i = h('input', 'fn-ct-in w-input'); i.type = 'text'; i.id = id; if (ph) i.placeholder = ph; i.addEventListener('input', () => sync()); f.appendChild(l); f.appendChild(i); ui[id] = i; return f; };
     const row = h('div', 'fn-ct-row'); row.appendChild(field('Business name', 'bp-biz')); row.appendChild(field('Your website or Instagram', 'bp-site', 'So we can review it before we reply'));
     const r0 = form.querySelector('.fn-ct-row'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(row, r0.nextSibling); else form.insertBefore(row, form.firstChild);
     const sf = h('div', 'fn-ct-f'); const sl = h('span', 'fn-ct-lab', 'When would you like to start?'); sl.id = 'bp-start-l'; sf.appendChild(sl);
