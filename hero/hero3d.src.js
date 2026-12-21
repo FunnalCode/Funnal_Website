@@ -111,8 +111,8 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
     W = host.clientWidth || 1; H = host.clientHeight || 1;
     renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); VW = VH * cam.aspect;
     var wide = cam.aspect > 1.15;
-    S = Math.min(wide ? VH * 0.62 : VH * 0.36, VW * 0.78);
-    rest.set(0, wide ? VH * 0.04 : VH * 0.2, 0);
+    S = Math.min(wide ? VH * 0.36 : VH * 0.4, VW * 0.8);
+    rest.set(0, wide ? -VH * 0.31 : -VH * 0.26, 0);
   }
   var ptr = { x: 0, y: 0, tx: 0, ty: 0 }, sp = 0, t0 = performance.now(), last = t0, visible = true, raf = 0, intro = reduce ? 1 : 0, prev = new THREE.Vector3(), speed = 0;
   window.addEventListener('pointermove', function (e) { ptr.tx = (e.clientX / window.innerWidth) * 2 - 1; ptr.ty = (e.clientY / window.innerHeight) * 2 - 1; }, { passive: true });
