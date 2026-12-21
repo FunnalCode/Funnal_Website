@@ -2338,7 +2338,7 @@
     const CDN = 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/';
     const MAP = {
       '/website': { img: 'https://cdn.jsdelivr.net/gh/FunnalCode/Funnal_Website@2eccb57407963fbc76b7cd76057bee01e223018c/assets/work/occurelle/occ-viz.jpg', alt: 'The Occurelle wordmark over a photograph of a bride and groom walking', cap: 'Occurelle \u00B7 Website', slug: 'occurelle' },
-      '/branding': { img: CDN + '6ae5dd38c8210b6b1fb9b444_sw-hero.jpeg', alt: 'S Walsh Illustrations logo in merlot on a pale pink pattern of roses and monograms', cap: 'S Walsh Illustrations \u00B7 Branding', slug: 's-walsh-illustrations' },
+      '/branding': { img: CDN + '6ae5dd38c8210b6b1fb9b444_sw-hero.jpeg', alt: 'S Walsh Illustrations logo in merlot on a pale pink pattern of roses and monograms', cap: 'S Walsh Illustrations \u00B7 Branding', slug: 's-walsh-illustrations', light: true },
       '/social-media-management': { img: 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/68bb1ea784ba0da09c022de2_F%26B.png', alt: 'Fable & Bear animal jumpers on a rail, from their social media', cap: 'Fable & Bear \u00B7 Social media', slug: 'fable-bear' }
     };
     MAP['/services-new'] = MAP['/social-media-management'];
@@ -2350,6 +2350,7 @@
     cap.className = 'fn-vz-cap'; cap.href = '/work/' + conf.slug; cap.textContent = conf.cap;
     viz.insertBefore(cap, viz.firstChild); viz.insertBefore(im, viz.firstChild);
     viz.classList.add('fn-viz-photo');
+    if (conf.light) viz.classList.add('fn-viz-light');
     viz.setAttribute('aria-label', conf.cap + ': ' + (viz.getAttribute('aria-label') || ''));
   }
   wkBind(cards, sec) {

@@ -2191,3 +2191,5 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-viz-photo .fn-vz-list{flex-direction:row;flex-wrap:wrap;gap:1.8cqw;max-width:90cqw}
 .fn-viz-photo .fn-vz-chip{min-height:8.6cqw;padding:1.2cqw 3.4cqw;font-size:max(11px,3.1cqw);gap:2.2cqw}
 .fn-viz-photo .fn-vz-chip::before{width:1.9cqw;height:1.9cqw}
+.fn-viz-photo::before{background:linear-gradient(to top,rgba(10,10,10,.42),rgba(10,10,10,0) 45%)}
+.fn-viz-light::before{display:none}
