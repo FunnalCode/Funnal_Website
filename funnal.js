@@ -604,6 +604,20 @@
     lk.addEventListener('mouseenter', ensure);
     lk.addEventListener('focus', ensure);
   }
+  // phones have no hover, so each service card plays its hover animation as it passes the middle of the screen
+  svcTap() {
+    const d = document, cards = d.querySelectorAll('.fn-svc-grid .fn-svc-card');
+    if (!cards.length || !('IntersectionObserver' in window) || !window.matchMedia) return;
+    if (matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        const c = e.target;
+        if (e.isIntersecting) { c.classList.remove('fn-iv'); void c.offsetWidth; c.classList.add('fn-iv'); }
+        else c.classList.remove('fn-iv');
+      });
+    }, { rootMargin: '-38% 0px -38% 0px', threshold: 0 });
+    cards.forEach((c) => io.observe(c));
+  }
   boot() {
     this.injectSprite();
     this.iconFix();
@@ -630,6 +644,7 @@
     this.pkbMount();
     this.footMark();
     this.navBrush();
+    this.svcTap();
     { const t = document.querySelector('.fn-svc-tag'); if (t && t.firstChild && t.firstChild.nodeType === 3 && /Custom portfolio websites/.test(t.firstChild.nodeValue)) t.firstChild.nodeValue = 'Custom websites that '; }
     this.fxMount();
   }
