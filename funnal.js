@@ -875,12 +875,6 @@
     if (yr) yr.textContent = txt(yr).replace(/^(\d),(\d{3})$/, '$1$2');
     // results heading falls back to "Results"
     const rh = art.querySelector('.fn-cs-rh'); if (rh && !txt(rh)) rh.textContent = 'Results';
-    // website screenshots: the main image is shown whole, over a soft blurred copy of itself, so nothing is cropped
-    const hero = art.querySelector('.fn-cs-hero'), him = hero && hero.querySelector('img');
-    if (hero && him && /website/i.test(txt(art.querySelector('.fn-cs-svc')))) {
-      hero.classList.add('fn-fit');
-      hero.style.setProperty('--fit-bg', 'url("' + (him.currentSrc || him.getAttribute('src') || '').replace(/"/g, '%22') + '")');
-    }
     // result tiles: "+585%" becomes + / a counting 585 / %. Empty tiles are removed.
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
       if (en.isIntersecting) { en.target.classList.add('fn-t'); io.unobserve(en.target); }
@@ -2382,9 +2376,7 @@
     const arrowR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>';
     const segs = CASES.map((c, k) => '<button type="button" class="' + P('m-sg ' + (k < i ? 'done' : (k === i ? 'on' : ''))) + '" data-f="s' + k + '" data-go="' + k + '" aria-label="' + e(c.name + (k === i ? ' (current)' : '')) + '" aria-current="' + (k === i ? 'true' : 'false') + '"><i></i></button>').join('');
     let h = '';
-    // website screenshots are shown whole, over a soft blurred copy of themselves, so nothing is cropped
-    const fit = /website/i.test(cs.tag || '');
-    h += '<div class="fn-m-hero' + (fit ? ' fn-fit' : '') + '"' + (fit ? ' style="--fit-bg: url(\'' + e(this.img(cs.img)) + '\')"' : '') + '><img src="' + e(this.img(cs.img)) + '" alt="' + e(cs.alt || (cs.name + ' project')) + '">';
+    h += '<div class="fn-m-hero"><img src="' + e(this.img(cs.img)) + '" alt="' + e(cs.alt || (cs.name + ' project')) + '">';
     h += '<div class="fn-m-seg" role="group" aria-label="Projects">' + segs + '</div>';
     h += '<button type="button" class="' + P('btn m-pn prev ' + (i === 0 ? 'off' : '')) + '" data-f="prev" data-go="' + (i - 1) + '" aria-label="Previous project" aria-disabled="' + (i === 0) + '">' + arrowL + '</button>';
     h += '<button type="button" class="' + P('btn m-pn next ' + (i === N - 1 ? 'off' : '')) + '" data-f="next" data-go="' + (i + 1) + '" aria-label="Next project" aria-disabled="' + (i === N - 1) + '">' + arrowR + '</button>';
