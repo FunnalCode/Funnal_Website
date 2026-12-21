@@ -2235,7 +2235,7 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bw-t img.fn-on{opacity:1}
 .fn-bw-t:hover img.fn-on{transform:scale(1.04)}
 .fn-bw-sw{grid-column:span 2;grid-row:span 2}
-.fn-bw-gl{grid-column:span 2}
+.fn-bw-gl,.fn-bw-gp{grid-column:span 2}
 .fn-bw-cap{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.88);color:#283338;font-size:12.5px;font-weight:600;line-height:1.25;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transform:rotate(-2deg);box-shadow:0 6px 14px -8px rgba(40,51,56,.4)}
 a.fn-bw-t:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fn-bw-t,.fn-bw-t:hover{transform:none}.fn-bw-t img{transition:none}}
@@ -2302,3 +2302,5 @@ a.fn-bw-t:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .fn-bw-hc img{background:#C98A96}
 .fn-bw-gl .fn-bw-cap,.fn-bw-hc .fn-bw-cap{top:12px;bottom:auto}
 .fn-bw-gl img{object-position:50% 60%}
+.fn-bw-gp .fn-bw-cap{top:12px;bottom:auto}
+.fn-bw-fb img{object-position:50% 45%}

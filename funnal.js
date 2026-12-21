@@ -629,7 +629,10 @@
       { k: 'sw', cap: 'S Walsh Illustrations \u00B7 Brand in use', imgs: [['sw-practice.webp', 'S Walsh Illustrations branding at a wedding: a live illustration sign, gift vouchers, cards and leaflets']], href: '/work/s-walsh-illustrations' },
       { k: 'gl', cap: 'Goldenline \u00B7 Logo', imgs: [['goldenline.webp', 'Goldenline Deal Sourcing logo in gold foil on green card']] },
       { k: 'bc', cap: 'The Bionic Chef \u00B7 Logo', imgs: [['bionic-logo.webp', 'The Bionic Chef gold foil knife mark on black card']], href: '/work/bionic-chef' },
-      { k: 'hc', cap: 'Harley & Co \u00B7 Logo', imgs: [['harley-logo.webp', 'Harley & Co logo, a white dog above the name, on dusky pink']] }
+      { k: 'hc', cap: 'Harley & Co \u00B7 Logo', imgs: [['harley-logo.webp', 'Harley & Co logo, a white dog above the name, on dusky pink']] },
+      { k: 'gp', cap: 'The Goat Pen \u00B7 Logo', imgs: [['goatpen.webp', 'The Goat Pen logo letterpressed on textured white paper']] },
+      { k: 'lm', cap: 'Lanson Moore \u00B7 Monogram', imgs: [['lanson-logo.webp', 'Lanson Moore script L monogram in a circle, dark green on cream']] },
+      { k: 'fb', cap: 'Fable & Bear \u00B7 Instagram', imgs: [['fable-insta.webp', 'Fable & Bear Instagram profile on a phone, leaning against a sunlit wall']], href: '/work/fable-bear' }
     ];
     const sec = d.createElement('section');
     sec.className = 'fn-wrap fn-sec fn-bw'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
