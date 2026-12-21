@@ -618,6 +618,48 @@
     }, { rootMargin: '-38% 0px -38% 0px', threshold: 0 });
     cards.forEach((c) => io.observe(c));
   }
+  // Branding page: a wall of real brand work (logos, menus, merch, signage)
+  bwMount() {
+    const d = document;
+    if (this.curPath() !== '/branding' || d.querySelector('.fn-bw')) return;
+    const anchor = d.querySelector('section[aria-labelledby="approach-h"]') || d.getElementById('approach') || d.querySelector('section#investment');
+    if (!anchor) return;
+    const B = BASE + 'assets/brand/';
+    const T = [
+      { k: 'sw', cap: 'S Walsh Illustrations \u00B7 Logo', imgs: [['sw-merlot.webp', 'S Walsh Illustrations logo in ivory on merlot'], ['sw-blush.webp', 'S Walsh Illustrations logo in ivory on blush pink'], ['sw-ink.webp', 'S Walsh Illustrations logo in ivory on ink']], href: '/work/s-walsh-illustrations' },
+      { k: 'bc', cap: 'The Bionic Chef \u00B7 Menus', imgs: [['bionic-menus.webp', 'Themed pop-up menus designed for The Bionic Chef']], href: '/work/bionic-chef' },
+      { k: 'fb', cap: 'Fable & Bear \u00B7 Logo', imgs: [['fable-bear.webp', 'Fable & Bear logo in white on black']] },
+      { k: 'nd', cap: 'The Neutral Dog Co. \u00B7 Logo', imgs: [['neutral-dog.webp', 'The Neutral Dog Company round paw-print logo']] },
+      { k: 'hc', cap: 'Harley & Co \u00B7 Product design', imgs: [['harley.webp', 'Harley & Co dog harnesses in a cherry blossom print']] },
+      { k: 'wl', cap: 'Woodlands \u00B7 Signage', imgs: [['woodlands-flag.webp', 'Woodlands Cheshire flag flying against a blue sky']] }
+    ];
+    const sec = d.createElement('section');
+    sec.className = 'fn-wrap fn-sec fn-bw'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
+    sec.innerHTML = '<h2 class="fn-sh" id="bw-h">Brands we\u2019ve made <span>\u00B7 Logos, menus, merch and more.</span></h2><div class="fn-bw-grid"></div>';
+    const grid = sec.querySelector('.fn-bw-grid');
+    T.forEach((t) => {
+      const tile = d.createElement(t.href ? 'a' : 'figure');
+      tile.className = 'fn-bw-t fn-bw-' + t.k;
+      if (t.href) { tile.href = t.href; tile.setAttribute('aria-label', t.cap.replace('\u00B7', '-') + ', see the project'); }
+      t.imgs.forEach((im, i) => {
+        const e = d.createElement('img'); e.src = B + im[0]; e.alt = i ? '' : im[1]; e.loading = 'lazy'; e.decoding = 'async';
+        if (i) e.setAttribute('aria-hidden', 'true');
+        if (i === 0) e.classList.add('fn-on');
+        tile.appendChild(e);
+      });
+      const c = d.createElement('span'); c.className = 'fn-bw-cap'; c.textContent = t.cap; tile.appendChild(c);
+      grid.appendChild(tile);
+    });
+    anchor.parentNode.insertBefore(sec, anchor);
+    // S Walsh tile flicks through its colourways
+    const sw = sec.querySelector('.fn-bw-sw'), imgs = sw ? sw.querySelectorAll('img') : [];
+    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (imgs.length > 1 && !reduced && 'IntersectionObserver' in window) {
+      let i = 0, tm = 0;
+      const step = () => { imgs[i].classList.remove('fn-on'); i = (i + 1) % imgs.length; imgs[i].classList.add('fn-on'); };
+      new IntersectionObserver((es) => { es.forEach((e) => { clearInterval(tm); if (e.isIntersecting) tm = setInterval(step, 1800); }); }, { threshold: 0.3 }).observe(sw);
+    }
+  }
   boot() {
     this.injectSprite();
     this.iconFix();
@@ -645,6 +687,7 @@
     this.footMark();
     this.navBrush();
     this.svcTap();
+    this.bwMount();
     { const t = document.querySelector('.fn-svc-tag'); if (t && t.firstChild && t.firstChild.nodeType === 3 && /Custom portfolio websites/.test(t.firstChild.nodeValue)) t.firstChild.nodeValue = 'Custom websites that '; }
     this.fxMount();
   }
@@ -2372,7 +2415,7 @@
     if (d.getElementById('kind-words')) return;
     const Q = {
       fb: { q: 'I\u2019ve had such an influx of wholesale orders \u2013 seven shops in one weekend.', who: 'Helen', role: 'Founder, Fable & Bear', res: '+585% reach', slug: 'fable-bear', name: 'Fable & Bear' },
-      bc: { q: 'Funnal was the driving force behind our success during the pandemic.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'Bionic Chef' },
+      bc: { q: 'Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'Bionic Chef' },
       eq: { q: 'The Funnal team\u2019s exceptional dedication, creativity, and adaptability played a pivotal role in driving LIFEstyle by EQUANS success.', who: 'Moya Jones', role: 'Sales & Marketing Director, LIFEstyle by EQUANS', res: '100% reserved and sold', slug: 'equans', name: 'Lifestyle' }
     };
     const p = this.curPath() || '/';
