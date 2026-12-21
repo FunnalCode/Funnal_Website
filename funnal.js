@@ -1162,6 +1162,8 @@
     // ---------- the form ----------
     if (form) {
       form.noValidate = true;
+      // Webflow's default "Example text" placeholder is not a hint worth showing
+      ['ct-name', 'ct-email', 'ct-msg'].forEach((id) => { const i = el(id); if (i && /^example text$/i.test((i.getAttribute('placeholder') || '').trim())) i.removeAttribute('placeholder'); });
       const wrap = form.parentNode;
       const kid = (n) => Array.prototype.filter.call(wrap.children, (c) => String(c.className).indexOf(n) > -1)[0];
       const done = kid('w-form-done'), fail = kid('w-form-fail');
