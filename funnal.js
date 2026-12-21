@@ -2219,7 +2219,19 @@
   // ===== Home page: headline spotlight + the work pop-up (built here so Webflow only has to hold the cards) =====
   homeMount() {
     this.heroMount();
+    this.wkRotate();
     this.workMount();
+  }
+  // Featured work: two older case studies share the last slot and take turns, one per visit (the other is removed
+  // before the pop-up reads the cards, so the grid, the chip colours and the pop-up all see five)
+  wkRotate() {
+    const pool = ['woodlands', 'bionic-chef'];
+    const els = pool.map((s) => { const c = document.querySelector('#work .fn-work[data-slug="' + s + '"]'); return c ? (c.closest('.w-dyn-item') || c) : null; });
+    if (els.some((x) => !x)) return;
+    let n;
+    try { n = (parseInt(localStorage.getItem('fn-wk-rot') || '-1', 10) + 1) % pool.length; localStorage.setItem('fn-wk-rot', String(n)); }
+    catch (e) { n = Math.floor(Math.random() * pool.length); }
+    els.forEach((el, i) => { if (i !== n && el.parentNode) el.parentNode.removeChild(el); });
   }
   heroMount() {
     const d = document;
