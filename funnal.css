@@ -2108,9 +2108,9 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-hp-crm-log b{margin-left: auto;font-weight: 600;color: var(--ink)}
 .fn-hp-crm-log > div:nth-child(1), .fn-hp-crm[data-s="1"] .fn-hp-crm-log > div:nth-child(2), .fn-hp-crm[data-s="2"] .fn-hp-crm-log > div:nth-child(-n+3), .fn-hp-crm[data-s="3"] .fn-hp-crm-log > div{opacity: 1;transform: none}
 .fn-hp-crm[data-s="3"] .fn-hp-crm-log > div:nth-child(4){color: var(--ink);font-weight: 600}
-.fn-svc-tag{position: relative;z-index: 1;align-self: flex-start;display: inline-flex;align-items: center;gap: 7px;margin-top: 10px;padding: 5px 11px 5px 10px;border-radius: 99px;background: var(--bg);box-shadow: 0 0 0 1px var(--line);font-size: 12px;font-weight: 600;line-height: 1.3;color: var(--ink)}
-.fn-svc-tag i{position: relative;display: block;width: 7px;height: 7px;border-radius: 99px;background: var(--ac-red)}
-@media (prefers-reduced-motion: no-preference){.fn-svc-tag i::after{content: "";position: absolute;inset: 0px;border-radius: inherit;background: inherit;animation: 1.9s ease-out 0s infinite normal none running hpPing}}
+.fn-svc-live{position: relative;z-index: 1;align-self: flex-start;display: inline-flex;align-items: center;gap: 7px;margin-top: 10px;padding: 5px 11px 5px 10px;border-radius: 99px;background: var(--bg);box-shadow: 0 0 0 1px var(--line);font-size: 12px;font-weight: 600;line-height: 1.3;color: var(--ink)}
+.fn-svc-live i{position: relative;display: block;width: 7px;height: 7px;border-radius: 99px;background: var(--ac-red)}
+@media (prefers-reduced-motion: no-preference){.fn-svc-live i::after{content: "";position: absolute;inset: 0px;border-radius: inherit;background: inherit;animation: 1.9s ease-out 0s infinite normal none running hpPing}}
 @keyframes hpPing { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce){.fn-hp-crm, .fn-hp-crm *{transition: none !important}}
 @keyframes iiCrm { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-1.5px) scale(1.08); } }

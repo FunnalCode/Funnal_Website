@@ -588,8 +588,8 @@
   hpMount() {
     const d = document;
     const card = d.querySelector('.fn-svc-grid a.fn-svc-card[href*="crm-systems"]');
-    if (card && !card.querySelector('.fn-svc-tag')) {
-      const t = d.createElement('span'); t.className = 'fn-svc-tag';
+    if (card && !card.querySelector('.fn-svc-live')) {
+      const t = d.createElement('span'); t.className = 'fn-svc-live';
       t.appendChild(d.createElement('i')); t.appendChild(d.createTextNode('Live demo'));
       card.appendChild(t);
     }
