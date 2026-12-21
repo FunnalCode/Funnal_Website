@@ -2313,7 +2313,7 @@
       bc: { q: 'Funnal was the driving force behind our success during the pandemic. Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'The Bionic Chef' },
       eq: { q: 'The Funnal team\u2019s exceptional dedication, creativity, and adaptability played a pivotal role in driving LIFEstyle by EQUANS success.', who: 'Moya Jones', role: 'Sales & Marketing Director, LIFEstyle by EQUANS', res: '100% reserved and sold', slug: 'equans', name: 'Lifestyle' }
     };
-    const p = this.curPath();
+    const p = this.curPath() || '/';
     const MAP = { '/': ['fb', 'bc', 'eq'], '/social-media-management': ['fb', 'eq'], '/services-new': ['fb', 'eq'], '/branding': ['bc'] };
     const keys = MAP[p];
     if (!keys) return;
