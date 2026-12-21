@@ -560,6 +560,27 @@
       }
     } catch (e) {}
   }
+  footMark() {
+    const d = document, ft = d.querySelector('footer, [role="contentinfo"]'); if (!ft) return;
+    const lk = ft.querySelector('a[href="/"]'); if (!lk || lk.getAttribute('data-fnb')) return;
+    lk.setAttribute('data-fnb', '1');
+    const go = () => {
+      if (!lk.isConnected) return;
+      const art = lk.querySelector('svg, img') || lk, h = Math.round(art.getBoundingClientRect().height) || 40;
+      const b = d.createElement('funnal-badge');
+      [['text', ''], ['href', '/'], ['self', ''], ['label', 'Funnal home'], ['size', h + 'px']].forEach((x) => b.setAttribute(x[0], x[1]));
+      b.className = 'fn-ft-mark';
+      lk.replaceWith(b);
+    };
+    const load = () => {
+      if (window.customElements && customElements.get('funnal-badge')) return go();
+      const sc = d.createElement('script'); sc.src = BASE + 'assets/funnal-badge.min.js'; sc.async = true; sc.onload = go; d.head.appendChild(sc);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '500px 0px' });
+      io.observe(ft);
+    } else load();
+  }
   boot() {
     this.injectSprite();
     this.iconFix();
@@ -584,6 +605,7 @@
     if (this.homeMount) this.homeMount();
     this.hpMount();
     this.pkbMount();
+    this.footMark();
     this.fxMount();
   }
 
