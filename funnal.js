@@ -581,6 +581,7 @@
     if (this.svcMount) this.svcMount();
     if (this.homeMount) this.homeMount();
     this.hpMount();
+    this.pkbMount();
     this.fxMount();
   }
 
@@ -624,6 +625,89 @@
     else { vis = true; sync(); }
     d.addEventListener('visibilitychange', sync);
     this.hpCrm = { step: () => { run = true; clearTimeout(tm); tick(); clearTimeout(tm); run = false; }, el: el };
+  }
+  // ===== Packages: "Build your package". Draws the pickers, keeps the plan summary and hands it to the contact form =====
+  pkbMount() {
+    const d = document, host = d.querySelector('[data-bp]'), form = d.querySelector('.fn-ct-form'), cat = d.getElementById('ct-cat');
+    if (!host || !form || !cat || host.firstChild) return;
+    const h = (tag, cls, txt) => { const e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const press = (e, fn) => { e.setAttribute('tabindex', '0'); e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(ev); } }); };
+    const MAIN = [
+      { k: 'web', n: 'Website', t: 'A custom site that looks the part and brings in enquiries.' },
+      { k: 'crm', n: 'CRM System', t: 'One place for every enquiry, quote and booking, with follow-ups that send themselves.', link: ['/crm-systems-demo', 'Try the demo'], ol: 'Choose a level',
+        o: [['Starter CRM', 'The essentials, ready quickly: every website enquiry lands as a lead, a simple pipeline, notes and reminders, and an instant reply to every enquiry.'], ['Bespoke Advanced CRM', 'Built around exactly how you work: quotes from your own price list, bookings and calendars, team logins, a live dashboard, your existing data moved across, and anything else your business needs.']] },
+      { k: 'brand', n: 'Branding', t: 'Look like the business you\u2019re becoming. A logo refresh, colours, fonts and templates.' },
+      { k: 'social', n: 'Social Media', t: 'Show up every week without lifting a finger.', ol: 'Choose a plan', o: [['Starter', '\u00A3399 a month'], ['Growth', '\u00A3649 a month'], ['Premium', '\u00A3999 a month']] }];
+    const ADD = [['Paid Ads', 'Put your best offer in front of the right people. Meta or Google campaigns set up and managed, with ad spend paid to the platform.'],
+      ['Email Marketing', 'Your past customers are your easiest sales. Campaigns and offers that bring them back, landing in their inbox while you get on with the work.'],
+      ['SEO Growth', 'Every website we build launches with the SEO basics in place. This is the next level: monthly work on your content, keywords and local search, so you climb past the competitors above you.'],
+      ['Landing Pages', 'A page built to sell one thing. Ideal for new offers and ad campaigns.'],
+      ['Extra Automations', 'Hand over another job you do by hand. More workflows for sales, service or admin.']];
+    const START = ['As soon as possible', 'In the next three months', 'Just exploring'];
+    const S = { main: {}, opt: {}, add: {}, start: '' }, ui = {};
+    const tick = () => { const t = h('span', 'fn-bp-tick'); t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>'; return t; };
+    const card = (name, text, on) => {
+      const c = h('div', 'fn-bp-card'); c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
+      const top = h('div', 'fn-bp-top'); top.appendChild(tick()); top.appendChild(h('b', 'fn-bp-n', name)); c.appendChild(top);
+      c.appendChild(h('p', 'fn-bp-t', text));
+      press(c, (ev) => { if (ev.target.closest && ev.target.closest('.fn-bp-opts,a')) return; this.play('tab'); on(c); });
+      return c;
+    };
+    const setOn = (c, v) => { c.classList.toggle('fn-on', v); c.setAttribute('aria-pressed', v ? 'true' : 'false'); };
+    // step 1
+    host.appendChild(h('h2', 'fn-sh', '1 \u00B7 What do you need?'));
+    const g1 = h('div', 'fn-bp-grid'); host.appendChild(g1);
+    MAIN.forEach((m) => {
+      const c = card(m.n, m.t, () => { S.main[m.k] = !S.main[m.k]; setOn(c, S.main[m.k]); sync(); });
+      if (m.link) { const a = h('a', 'fn-bp-link', m.link[1]); a.href = m.link[0]; c.appendChild(a); }
+      if (m.o) {
+        const w = h('div', 'fn-bp-opts'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', m.ol); w.appendChild(h('span', 'fn-bp-ol', m.ol));
+        const row = h('div', 'fn-bp-or' + (m.k === 'crm' ? ' fn-bp-wide' : '')); w.appendChild(row);
+        m.o.forEach((o) => {
+          const b = h('div', 'fn-bp-opt'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.appendChild(h('b', '', o[0])); b.appendChild(h('span', '', o[1]));
+          press(b, (ev) => { ev.stopPropagation(); this.play('tab'); S.opt[m.k] = S.opt[m.k] === o[0] ? '' : o[0];
+            Array.prototype.forEach.call(row.children, (x) => { const v = x === b && !!S.opt[m.k]; x.classList.toggle('fn-on', v); x.setAttribute('aria-checked', v ? 'true' : 'false'); }); sync(); });
+          row.appendChild(b);
+        });
+        c.appendChild(w);
+      }
+      g1.appendChild(c);
+    });
+    const nudge = h('p', 'fn-note fn-bp-nudge', 'Most clients build the website and the CRM together. They\u2019re designed around each other, so enquiries flow straight in.'); nudge.hidden = true; host.appendChild(nudge);
+    // step 2
+    host.appendChild(h('h2', 'fn-sh fn-bp-h2', '2 \u00B7 Anything to add?'));
+    const g2 = h('div', 'fn-bp-grid fn-bp-adds'); host.appendChild(g2);
+    ADD.forEach((a) => { const c = card(a[0], a[1], () => { S.add[a[0]] = !S.add[a[0]]; setOn(c, S.add[a[0]]); sync(); }); g2.appendChild(c); });
+    // step 3: extra fields in the contact form
+    const sec = form.closest('section') || form.parentNode;
+    sec.insertBefore(h('h2', 'fn-sh', '3 \u00B7 Tell us about your business'), sec.firstChild);
+    const field = (label, id, ph) => { const f = h('div', 'fn-ct-f'); const l = h('label', '', label); l.setAttribute('for', id); const i = h('input', 'fn-ct-in'); i.type = 'text'; i.id = id; if (ph) i.placeholder = ph; i.addEventListener('input', () => sync()); f.appendChild(l); f.appendChild(i); ui[id] = i; return f; };
+    const row = h('div', 'fn-ct-row'); row.appendChild(field('Business name', 'bp-biz')); row.appendChild(field('Your website or Instagram', 'bp-site', 'So we can review it before we reply'));
+    const r0 = form.querySelector('.fn-ct-row'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(row, r0.nextSibling); else form.insertBefore(row, form.firstChild);
+    const sf = h('div', 'fn-ct-f'); const sl = h('span', 'fn-ct-lab', 'When would you like to start?'); sl.id = 'bp-start-l'; sf.appendChild(sl);
+    const sc = h('div', 'fn-bp-chips'); sc.setAttribute('role', 'radiogroup'); sc.setAttribute('aria-labelledby', 'bp-start-l'); sf.appendChild(sc);
+    START.forEach((t) => { const b = h('div', 'fn-chipb', t); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      press(b, () => { this.play('tab'); S.start = S.start === t ? '' : t; Array.prototype.forEach.call(sc.children, (x) => { const v = x === b && !!S.start; x.classList.toggle('fn-on', v); x.setAttribute('aria-checked', v ? 'true' : 'false'); }); sync(); }); sc.appendChild(b); });
+    row.parentNode.insertBefore(sf, row.nextSibling);
+    // step 4: the summary sits just above the send button
+    const send = form.querySelector('.fn-ct-send');
+    const sum = h('div', 'fn-bp-sum'); sum.setAttribute('aria-live', 'polite'); const st = h('b', '', 'Your plan'), sp = h('p', '', ''); sum.appendChild(st); sum.appendChild(sp);
+    if (send && send.parentNode) { send.parentNode.insertBefore(sum, send); send.parentNode.insertBefore(h('p', 'fn-bp-small', 'No obligation, and no sales calls unless you ask for one.'), send.nextSibling); }
+    const sync = () => {
+      const main = MAIN.filter((m) => S.main[m.k]).map((m) => m.n + (m.o && S.opt[m.k] ? ' (' + S.opt[m.k] + ')' : ''));
+      const add = ADD.filter((a) => S.add[a[0]]).map((a) => a[0]);
+      nudge.hidden = !(S.main.web && !S.main.crm);
+      const any = main.length + add.length > 0;
+      sp.textContent = any ? (main.length ? main.join(', ') : 'No main pieces') + (add.length ? '. Add-ons: ' + add.join(', ') : '') + '.' : 'Nothing picked yet. Tap what you need above.';
+      sum.classList.toggle('fn-on', any);
+      const biz = ui['bp-biz'].value.trim(), site = ui['bp-site'].value.trim();
+      cat.value = any ? 'Package builder. Plan: ' + (main.join(', ') || 'none') + '. Add-ons: ' + (add.join(', ') || 'none') + '.' + (biz ? ' Business: ' + biz + '.' : '') + (site ? ' Website or Instagram: ' + site + '.' : '') + (S.start ? ' Start: ' + S.start + '.' : '') : '';
+      if (any && cat.nextElementSibling) cat.nextElementSibling.textContent = '';
+    };
+    sync();
+    // "Send another message" clears the form, so put the plan back afterwards
+    d.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-ct-again]')) setTimeout(() => { ui['bp-biz'].value = ''; ui['bp-site'].value = ''; sync(); }, 0); });
+    this.pkb = { state: S, sync: sync };
   }
   // ===== service pages: page-specific pictures and calculators =====
   svcMount() {
@@ -1069,6 +1153,7 @@
     const root = document.querySelector('.fn-qz'), form = document.getElementById('ct-form') || document.querySelector('.fn-ct-form');
     if (!root && !form) return;
     const $qa = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+    const bp = document.querySelector('[data-bp]'); // Packages builder: the plan stands in for the category, and the message is optional
     const el = (id) => document.getElementById(id);
     const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     let tell = () => {};
@@ -1102,14 +1187,14 @@
       agree.addEventListener('click', () => { this.play(agreed ? 'close' : 'tab'); setAgree(!agreed); });
       const btn = form.querySelector('[data-ct-send]'), spin = form.querySelector('.fn-ct-spin'), btnTxt = btn.querySelector('span');
       let sending = false, first = '';
-      const setSending = (v) => { sending = v; btn.setAttribute('aria-disabled', v ? 'true' : 'false'); spin.classList.toggle('fn-on', v); btnTxt.textContent = v ? 'Sending' : 'Send message'; };
+      const setSending = (v) => { sending = v; btn.setAttribute('aria-disabled', v ? 'true' : 'false'); spin.classList.toggle('fn-on', v); btnTxt.textContent = v ? 'Sending' : (bp ? 'Send for my quote' : 'Send message'); };
       const validate = () => {
         const name = el('ct-name').value.trim(), email = el('ct-email').value.trim(), msg = el('ct-msg').value.trim(), E = {};
         if (!name) E.name = 'Please tell us your name.';
         if (!email) E.email = 'Please add your email address.';
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) E.email = 'That email address doesn’t look quite right.';
-        if (!el('ct-cat').value) E.cat = 'Please choose a category.';
-        if (!msg) E.msg = 'Please add a short message.';
+        if (!el('ct-cat').value) E.cat = bp ? 'Pick at least one thing above, so we know what to quote for.' : 'Please choose a category.';
+        if (!msg && !bp) E.msg = 'Please add a short message.';
         if (!agreed) E.agree = 'Please agree to the Privacy Policy to continue.';
         ['name', 'email', 'cat', 'msg', 'agree'].forEach((k) => setErr(k, E[k]));
         return { ok: !Object.keys(E).length, first: E.name ? 'ct-name' : E.email ? 'ct-email' : E.msg ? 'ct-msg' : null, name };
@@ -1122,6 +1207,7 @@
         if (!v.ok) {
           e.preventDefault(); e.stopImmediatePropagation(); this.play('close');
           if (v.first) setTimeout(() => { try { el(v.first).focus(); } catch (x) {} }, 40);
+          else if (bp && !el('ct-cat').value) { try { bp.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); } catch (x) {} }
           return;
         }
         first = v.name.split(/\s+/)[0];
