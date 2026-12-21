@@ -2310,7 +2310,7 @@
     if (d.getElementById('kind-words')) return;
     const Q = {
       fb: { q: 'I\u2019ve been so happy with the posts \u2013 there have been way more comments and DMs than normal! The ad campaign around the animal jumpers has been amazing, and I\u2019ve had such an influx of wholesale orders \u2013 seven shops in one weekend.', who: 'Helen', role: 'Founder, Fable & Bear', res: '+585% reach', slug: 'fable-bear', name: 'Fable & Bear' },
-      bc: { q: 'Funnal was the driving force behind our success during the pandemic. Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'The Bionic Chef' },
+      bc: { q: 'Funnal was the driving force behind our success during the pandemic. Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'Bionic Chef' },
       eq: { q: 'The Funnal team\u2019s exceptional dedication, creativity, and adaptability played a pivotal role in driving LIFEstyle by EQUANS success.', who: 'Moya Jones', role: 'Sales & Marketing Director, LIFEstyle by EQUANS', res: '100% reserved and sold', slug: 'equans', name: 'Lifestyle' }
     };
     const p = this.curPath() || '/';
