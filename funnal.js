@@ -601,7 +601,7 @@
     el.innerHTML = '<div class="fn-hp-crm-top"><span class="fn-hp-crm-av"></span><span class="fn-hp-crm-who"><b></b><small></small></span><span class="fn-hp-crm-st"></span></div>'
       + '<div class="fn-hp-crm-track"><i></i><i></i><i></i></div>'
       + '<div class="fn-hp-crm-labels"><span>New</span><span>Quoted</span><span>Won</span></div>'
-      + '<ul class="fn-hp-crm-log"><li>Enquiry received</li><li>Instant reply sent</li><li>Quote sent <b></b></li><li>Marked as won</li></ul>';
+      + '<div class="fn-hp-crm-log"><div>Enquiry received</div><div>Instant reply sent</div><div>Quote sent <b></b></div><div>Marked as won</div></div>';
     band.appendChild(el); band.classList.add('fn-hp-has-crm');
     const av = el.querySelector('.fn-hp-crm-av'), nm = el.querySelector('.fn-hp-crm-who b'), sub = el.querySelector('.fn-hp-crm-who small');
     const st = el.querySelector('.fn-hp-crm-st'), amt = el.querySelector('.fn-hp-crm-log b');
