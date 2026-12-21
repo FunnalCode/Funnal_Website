@@ -2300,3 +2300,6 @@ a.fn-bw-t:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @keyframes qiType{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-1.6px)}}
 .fn-wv-ic .fn-qi{width:.85em;height:.85em;stroke-width:2.1}
 @media (prefers-reduced-motion:reduce){.fn-qi .d{animation:none;stroke-dashoffset:0}.fn-qi .f,.fn-qi .w{animation:none;opacity:1}.fn-qi .m,.fn-qi .tw,.fn-qi .dr,.fn-qi .zf,.fn-qi .tk,.fn-h-ic .dt{animation:none !important}}
+.fn-bw-fb img{object-fit:contain;background:#000;padding:8% 14% 22%}
+.fn-bw-nd img{padding:6% 14% 22%}
+.fn-bw-wl img{object-position:50% 28%}
