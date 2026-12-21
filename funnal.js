@@ -621,7 +621,7 @@
   // Branding page: a quiet row of logos we've made (single-colour SVGs that follow the theme), then the work lifted off the page as mockups
   bwMount() {
     const d = document;
-    if (this.curPath() !== '/branding' || d.querySelector('.fn-bw')) return;
+    if (this.curPath() !== '/branding' || d.querySelector('.fn-bm')) return;
     const anchor = d.querySelector('section[aria-labelledby="approach-h"]') || d.getElementById('approach') || d.querySelector('section#investment');
     if (!anchor) return;
     const B = BASE + 'assets/brand/';
@@ -639,23 +639,23 @@
       { k: 'bb', src: 'bethan-board.webp', alt: 'Bethan Rose brand board with palette, logo variations, business cards and patterns', cap: 'Bethan Rose \u00B7 Brand board' }
     ];
     const sec = d.createElement('section');
-    sec.className = 'fn-wrap fn-sec fn-bw'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
-    sec.innerHTML = '<h2 class="fn-sh" id="bw-h">Brands we\u2019ve made <span>\u00B7 And how they look in the real world.</span></h2><ul class="fn-bw-logos" role="list"></ul><div class="fn-bw-mocks"></div>';
-    const ul = sec.querySelector('.fn-bw-logos');
+    sec.className = 'fn-wrap fn-sec fn-bm'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
+    sec.innerHTML = '<h2 class="fn-sh" id="bw-h">Brands we\u2019ve made <span>\u00B7 And how they look in the real world.</span></h2><ul class="fn-bm-logos" role="list"></ul><div class="fn-bm-mocks"></div>';
+    const ul = sec.querySelector('.fn-bm-logos');
     LOGOS.forEach((l, i) => {
       const li = d.createElement('li'); li.style.setProperty('--i', i);
-      const m = d.createElement('span'); m.className = 'fn-bw-lg'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', l[1] + ' logo');
+      const m = d.createElement('span'); m.className = 'fn-bm-lg'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', l[1] + ' logo');
       m.style.setProperty('--m', 'url("' + B + 'logos/' + l[0] + '.svg")');
-      if (l[2] < 1.3) m.classList.add('fn-bw-sq');
+      if (l[2] < 1.3) m.classList.add('fn-bm-sq');
       li.appendChild(m); ul.appendChild(li);
     });
-    const grid = sec.querySelector('.fn-bw-mocks');
+    const grid = sec.querySelector('.fn-bm-mocks');
     MOCKS.forEach((t, i) => {
       const el = d.createElement(t.href ? 'a' : 'figure');
-      el.className = 'fn-bw-mk fn-bw-' + t.k; el.style.setProperty('--i', i);
+      el.className = 'fn-bm-mk fn-bm-' + t.k; el.style.setProperty('--i', i);
       if (t.href) { el.href = t.href; el.setAttribute('aria-label', t.cap + ', see the project'); }
       const im = d.createElement('img'); im.src = B + t.src; im.alt = t.alt; im.loading = 'lazy'; im.decoding = 'async';
-      const c = d.createElement('span'); c.className = 'fn-bw-cap'; c.textContent = t.cap;
+      const c = d.createElement('span'); c.className = 'fn-bm-cap'; c.textContent = t.cap;
       el.appendChild(im); el.appendChild(c); grid.appendChild(el);
     });
     anchor.parentNode.insertBefore(sec, anchor);
