@@ -636,16 +636,16 @@
     const h = (tag, cls, txt) => { const e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const press = (e, fn) => { e.setAttribute('tabindex', '0'); e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(ev); } }); };
     const MAIN = [
-      { k: 'web', n: 'Website', t: 'A custom site that looks the part and brings in enquiries.' },
-      { k: 'crm', n: 'CRM System', t: 'One place for every enquiry, quote and booking, with follow-ups that send themselves.', link: ['/crm-systems-demo', 'Try the demo'], ol: 'Choose a level',
-        o: [['Starter CRM', 'The essentials, ready quickly: every website enquiry lands as a lead, a simple pipeline, notes and reminders, and an instant reply to every enquiry.'], ['Bespoke Advanced CRM', 'Built around exactly how you work: quotes from your own price list, bookings and calendars, team logins, a live dashboard, your existing data moved across, and anything else your business needs.']] },
-      { k: 'brand', n: 'Branding', t: 'Look like the business you\u2019re becoming. A logo refresh, colours, fonts and templates.' },
+      { k: 'web', n: 'Website', t: 'A site that looks the part and makes the phone ring.' },
+      { k: 'crm', n: 'CRM System', t: 'Every enquiry, quote and booking in one tidy place.', link: ['/crm-systems-demo', 'Try the demo'], ol: 'Choose a level',
+        o: [['Starter CRM', 'The essentials, fast: leads, a pipeline, reminders and instant replies.'], ['Bespoke Advanced CRM', 'Built around how you work: quotes, bookings, team logins, a live dashboard and more.']] },
+      { k: 'brand', n: 'Branding', t: 'Look like the business you\u2019re becoming.' },
       { k: 'social', n: 'Social Media', t: 'Show up every week without lifting a finger.', ol: 'Choose a plan', o: [['Starter', '\u00A3399 a month'], ['Growth', '\u00A3649 a month'], ['Premium', '\u00A3999 a month']] }];
-    const ADD = [['Paid Ads', 'Put your best offer in front of the right people. Meta or Google campaigns set up and managed, with ad spend paid to the platform.'],
-      ['Email Marketing', 'Your past customers are your easiest sales. Campaigns and offers that bring them back, landing in their inbox while you get on with the work.'],
-      ['SEO Growth', 'Every website we build launches with the SEO basics in place. This is the next level: monthly work on your content, keywords and local search, so you climb past the competitors above you.'],
-      ['Landing Pages', 'A page built to sell one thing. Ideal for new offers and ad campaigns.'],
-      ['Extra Automations', 'Hand over another job you do by hand. More workflows for sales, service or admin.']];
+    const ADD = [['Paid Ads', 'Your best offer, in front of the right people. Meta or Google.'],
+      ['Email Marketing', 'Past customers are your easiest sales. Let\u2019s say hello again.'],
+      ['SEO Growth', 'Every site gets the basics. This climbs you past the competition, month by month.'],
+      ['Landing Pages', 'One page, one job: sell the thing.'],
+      ['Extra Automations', 'Hand another boring job to the robots.']];
     const START = ['As soon as possible', 'In the next three months', 'Just exploring'];
     const S = { main: {}, opt: {}, add: {}, start: '' }, ui = {};
     const tick = () => { const t = h('span', 'fn-bp-tick'); t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>'; return t; };
@@ -676,7 +676,7 @@
       }
       g1.appendChild(c);
     });
-    const nudge = h('p', 'fn-note fn-bp-nudge', 'Most clients build the website and the CRM together. They\u2019re designed around each other, so enquiries flow straight in.'); nudge.hidden = true; host.appendChild(nudge);
+    const nudge = h('p', 'fn-note fn-bp-nudge', 'Good combo! Built together, enquiries flow straight from the site into the CRM.'); nudge.hidden = true; host.appendChild(nudge);
     // step 2
     host.appendChild(h('h2', 'fn-sh fn-bp-h2', '2 \u00B7 Anything to add?'));
     const g2 = h('div', 'fn-bp-grid fn-bp-adds'); host.appendChild(g2);
@@ -2309,8 +2309,8 @@
     const d = document;
     if (d.getElementById('kind-words')) return;
     const Q = {
-      fb: { q: 'I\u2019ve been so happy with the posts \u2013 there have been way more comments and DMs than normal! The ad campaign around the animal jumpers has been amazing, and I\u2019ve had such an influx of wholesale orders \u2013 seven shops in one weekend.', who: 'Helen', role: 'Founder, Fable & Bear', res: '+585% reach', slug: 'fable-bear', name: 'Fable & Bear' },
-      bc: { q: 'Funnal was the driving force behind our success during the pandemic. Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'Bionic Chef' },
+      fb: { q: 'I\u2019ve had such an influx of wholesale orders \u2013 seven shops in one weekend.', who: 'Helen', role: 'Founder, Fable & Bear', res: '+585% reach', slug: 'fable-bear', name: 'Fable & Bear' },
+      bc: { q: 'Funnal was the driving force behind our success during the pandemic.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'Bionic Chef' },
       eq: { q: 'The Funnal team\u2019s exceptional dedication, creativity, and adaptability played a pivotal role in driving LIFEstyle by EQUANS success.', who: 'Moya Jones', role: 'Sales & Marketing Director, LIFEstyle by EQUANS', res: '100% reserved and sold', slug: 'equans', name: 'Lifestyle' }
     };
     const p = this.curPath() || '/';
