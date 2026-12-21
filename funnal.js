@@ -626,16 +626,14 @@
     if (!anchor) return;
     const B = BASE + 'assets/brand/';
     const T = [
-      { k: 'sw', cap: 'S Walsh Illustrations \u00B7 Logo', imgs: [['sw-merlot.webp', 'S Walsh Illustrations logo in ivory on merlot'], ['sw-blush.webp', 'S Walsh Illustrations logo in ivory on blush pink'], ['sw-ink.webp', 'S Walsh Illustrations logo in ivory on ink']], href: '/work/s-walsh-illustrations' },
-      { k: 'bc', cap: 'The Bionic Chef \u00B7 Menus', imgs: [['bionic-menus.webp', 'Themed pop-up menus designed for The Bionic Chef']], href: '/work/bionic-chef' },
-      { k: 'fb', cap: 'Fable & Bear \u00B7 Logo', imgs: [['fable-bear.webp', 'Fable & Bear logo in white on black']] },
-      { k: 'nd', cap: 'The Neutral Dog Co. \u00B7 Logo', imgs: [['neutral-dog.webp', 'The Neutral Dog Company round paw-print logo']] },
-      { k: 'hc', cap: 'Harley & Co \u00B7 Product design', imgs: [['harley.webp', 'Harley & Co dog harnesses in a cherry blossom print']] },
-      { k: 'wl', cap: 'Woodlands \u00B7 Signage', imgs: [['woodlands-flag.webp', 'Woodlands Cheshire flag flying against a blue sky']] }
+      { k: 'sw', cap: 'S Walsh Illustrations \u00B7 Brand in use', imgs: [['sw-practice.webp', 'S Walsh Illustrations branding at a wedding: a live illustration sign, gift vouchers, cards and leaflets']], href: '/work/s-walsh-illustrations' },
+      { k: 'gl', cap: 'Goldenline \u00B7 Logo', imgs: [['goldenline.webp', 'Goldenline Deal Sourcing logo in gold foil on green card']] },
+      { k: 'bc', cap: 'The Bionic Chef \u00B7 Logo', imgs: [['bionic-logo.webp', 'The Bionic Chef gold foil knife mark on black card']], href: '/work/bionic-chef' },
+      { k: 'hc', cap: 'Harley & Co \u00B7 Logo', imgs: [['harley-logo.webp', 'Harley & Co logo, a white dog above the name, on dusky pink']] }
     ];
     const sec = d.createElement('section');
     sec.className = 'fn-wrap fn-sec fn-bw'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
-    sec.innerHTML = '<h2 class="fn-sh" id="bw-h">Brands we\u2019ve made <span>\u00B7 Logos, menus, merch and more.</span></h2><div class="fn-bw-grid"></div>';
+    sec.innerHTML = '<h2 class="fn-sh" id="bw-h">Brands we\u2019ve made <span>\u00B7 And how they look in the real world.</span></h2><div class="fn-bw-grid"></div>';
     const grid = sec.querySelector('.fn-bw-grid');
     T.forEach((t) => {
       const tile = d.createElement(t.href ? 'a' : 'figure');
