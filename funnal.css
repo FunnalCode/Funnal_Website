@@ -2300,3 +2300,5 @@ a.fn-bw-t:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fn-qi .d{animation:none;stroke-dashoffset:0}.fn-qi .f,.fn-qi .w{animation:none;opacity:1}.fn-qi .m,.fn-qi .tw,.fn-qi .dr,.fn-qi .zf,.fn-qi .tk,.fn-h-ic .dt{animation:none !important}}
 .fn-bw-sw img{object-position:50% 40%}
 .fn-bw-hc img{background:#C98A96}
+.fn-bw-gl .fn-bw-cap,.fn-bw-hc .fn-bw-cap{top:12px;bottom:auto}
+.fn-bw-gl img{object-position:50% 60%}
