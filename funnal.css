@@ -2175,3 +2175,16 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-rw-all span{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .fn-rw-all:hover span{transform:translateX(4px)}
 .fn-rw-all:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+/* Service pages: hero card with a real project photo */
+.fn-svc-viz.fn-viz-photo{justify-content:flex-end;align-items:flex-start;background:#1e1e1e}
+.fn-viz-photo .fn-vz-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transform:scale(1.02);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.fn-viz-photo:hover .fn-vz-photo{transform:scale(1.06)}
+.fn-viz-photo::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(10,10,10,.55),rgba(10,10,10,0) 58%)}
+.fn-viz-photo .fn-vz-disc{display:none}
+.fn-viz-photo .fn-vz-list{position:relative;z-index:3;width:auto;max-width:80cqw}
+.fn-viz-photo .fn-vz-chip{width:auto;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fn-vz-cap{position:absolute;z-index:3;top:5%;left:5%;display:inline-flex;align-items:center;font-size:max(11px,3.1cqw);font-weight:600;letter-spacing:-.01em;padding:1.4cqw 3.4cqw;border-radius:999px;color:var(--ink);text-decoration:none;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.fn-vz-cap:hover{transform:translateY(-2px)}
+.fn-vz-cap:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.fn-viz-photo .fn-vz-photo{transition:none}.fn-viz-photo:hover .fn-vz-photo{transform:scale(1.02)}}

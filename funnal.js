@@ -727,6 +727,7 @@
     this.bpTplMount();
     this.csTplMount();
     this.rwMount();
+    this.vizMount();
   }
   // Blog index (CMS): chips come from the Topics collection (data-tag = slug) and each card lists its own topic tags. Webflow cannot build an item address, so every title carries its slug and gets /post/slug here; clicking the active chip clears the filter
   blMount() {
@@ -2331,6 +2332,25 @@
       anchor.parentNode.insertBefore(sec, anchor);
       this.wkBind(cards, sec);
     }).catch(() => {});
+  }
+  // Service pages: the hero card shows a real client project (photo behind the three chips, with a link to the case study)
+  vizMount() {
+    const CDN = 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/';
+    const MAP = {
+      '/website': { img: 'https://cdn.jsdelivr.net/gh/FunnalCode/Funnal_Website@VIZPIN/assets/work/occurelle/occ-viz.jpg', alt: 'The Occurelle wordmark over a photograph of a bride and groom walking', cap: 'Occurelle \u00B7 Website', slug: 'occurelle' },
+      '/branding': { img: CDN + '6ae5dd38c8210b6b1fb9b444_sw-hero.jpeg', alt: 'S Walsh Illustrations logo in merlot on a pale pink pattern of roses and monograms', cap: 'S Walsh Illustrations \u00B7 Branding', slug: 's-walsh-illustrations' },
+      '/social-media-management': { img: 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/68bb1ea784ba0da09c022de2_F%26B.png', alt: 'Fable & Bear animal jumpers on a rail, from their social media', cap: 'Fable & Bear \u00B7 Social media', slug: 'fable-bear' }
+    };
+    MAP['/services-new'] = MAP['/social-media-management'];
+    const conf = MAP[this.curPath()], viz = document.querySelector('.fn-svc-viz');
+    if (!conf || !viz || viz.classList.contains('fn-viz-photo')) return;
+    const im = document.createElement('img');
+    im.className = 'fn-vz-photo'; im.src = conf.img; im.alt = conf.alt; im.decoding = 'async';
+    const cap = document.createElement('a');
+    cap.className = 'fn-vz-cap'; cap.href = '/work/' + conf.slug; cap.textContent = conf.cap;
+    viz.insertBefore(cap, viz.firstChild); viz.insertBefore(im, viz.firstChild);
+    viz.classList.add('fn-viz-photo');
+    viz.setAttribute('aria-label', conf.cap + ': ' + (viz.getAttribute('aria-label') || ''));
   }
   wkBind(cards, sec) {
     const norm = (el) => ((el && el.textContent) || '').replace(/[\s​‍]+/g, ' ').trim();
