@@ -629,7 +629,8 @@
   // ===== Packages: "Build your package". Draws the pickers, keeps the plan summary and hands it to the contact form =====
   pkbMount() {
     const d = document, host = d.querySelector('[data-bp]'), form = d.querySelector('.fn-ct-form'), cat = d.getElementById('ct-cat');
-    if (!host || !form || !cat || host.firstChild) return;
+    if (!host || !form || !cat || host.querySelector('.fn-bp-grid')) return;
+    host.textContent = '';
     const h = (tag, cls, txt) => { const e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const press = (e, fn) => { e.setAttribute('tabindex', '0'); e.addEventListener('click', fn); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(ev); } }); };
     const MAIN = [
