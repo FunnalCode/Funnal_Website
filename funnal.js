@@ -632,7 +632,9 @@
       { k: 'hc', cap: 'Harley & Co \u00B7 Logo', imgs: [['harley-logo.webp', 'Harley & Co logo, a white dog above the name, on dusky pink']] },
       { k: 'gp', cap: 'The Goat Pen \u00B7 Logo', imgs: [['goatpen.webp', 'The Goat Pen logo letterpressed on textured white paper']] },
       { k: 'lm', cap: 'Lanson Moore \u00B7 Monogram', imgs: [['lanson-logo.webp', 'Lanson Moore script L monogram in a circle, dark green on cream']] },
-      { k: 'fb', cap: 'Fable & Bear \u00B7 Instagram', imgs: [['fable-insta.webp', 'Fable & Bear Instagram profile on a phone, leaning against a sunlit wall']], href: '/work/fable-bear' }
+      { k: 'fb', cap: 'Fable & Bear \u00B7 Instagram', imgs: [['fable-insta.webp', 'Fable & Bear Instagram profile on a phone, leaning against a sunlit wall']], href: '/work/fable-bear' },
+      { k: 'lp', cap: 'The Last Plunder \u00B7 Logo', imgs: [['last-plunder.webp', 'The Last Plunder logo: vintage lettering above a skull and crossed cutlasses']] },
+      { k: 'rr', cap: 'Ripsure \u00B7 Logo', imgs: [['ripsure.webp', 'Ripsure logo: an angular R inside a thin circle']] }
     ];
     const sec = d.createElement('section');
     sec.className = 'fn-wrap fn-sec fn-bw'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
