@@ -2159,3 +2159,4 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bp-sum p{margin: 0px;font-size: 16px;line-height: 1.5;color: var(--ink)}
 .fn-bp-small{margin: 0px;font-size: 13px;line-height: 1.5;color: var(--mu)}
 @media (prefers-reduced-motion: reduce){.fn-bp-card, .fn-bp-tick{transition: none}}
+.fn-bp-num{align-self: flex-start;width: 34px;height: 34px;border-radius: 99px;display: grid;place-items: center;background: var(--bg);font-size: 14px;font-weight: 600;color: var(--ink)}
