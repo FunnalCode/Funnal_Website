@@ -664,6 +664,43 @@
       io.observe(ul); Array.prototype.forEach.call(grid.children, (c) => io.observe(c));
     } else { ul.classList.add('fn-in'); Array.prototype.forEach.call(grid.children, (c) => c.classList.add('fn-in')); }
   }
+  // No emojis anywhere: quiz answers, the Contact heading and the "Say hello" waves get drawn, animated line icons
+  qzIcons() {
+    const d = document, EM = /\p{Extended_Pictographic}/u;
+    const D = (x) => x.replace(/<(path|circle|rect)( class="d[ "])/g, '<$1 pathLength="1"$2');
+    const S = (k, inner) => '<svg class="fn-qi fn-qi-' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + D(inner) + '</svg>';
+    const F = ' fill="currentColor" stroke="none"';
+    const I = {
+      sprout: '<path class="d" d="M7 21h10"/><path class="d" d="M12 21v-8"/><g class="m"><path class="d" d="M12 13C12 9.5 9.6 7.5 5 7.5c0 4 2.4 5.5 7 5.5z"/><path class="d" d="M12 11c0-3.6 2.3-6 7-6 0 4.1-2.4 6-7 6z"/></g>',
+      shop: '<path class="d" d="M4.5 10.5V20h15v-9.5"/><path class="d" d="M10 20v-5h4v5"/><g class="m"><path class="d" d="M3 7.2 5 3.5h14l2 3.7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/></g>',
+      growth: '<path class="d" d="M3 3v18h18"/><g class="m"><path class="d" d="m7 15 4-4 3 3 6-6"/><path class="d" d="M15.5 8H20v4.5"/></g>',
+      tower: '<path class="d" d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path class="d" d="M3 21h18"/><path class="d" d="M10.5 21v-3h3v3"/>' + [[9, 6.5], [13, 6.5], [9, 10], [13, 10], [9, 13.5], [13, 13.5]].map((w, i) => '<rect class="w w' + i + '" x="' + w[0] + '" y="' + w[1] + '" width="2" height="2" rx=".5"' + F + '/>').join(''),
+      spark: '<g class="m"><path class="d" d="M11 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7z"/></g><path class="f tw tw1" d="M19 15.5v5M16.5 18h5"/><path class="f tw tw2" d="M19.5 2.5v3M18 4h3"/>',
+      heart: '<g class="m"><path class="d" d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></g>',
+      funnel: '<path class="d" d="M3 6h18l-7 8v5l-4 2v-7z"/>' + [8.5, 12, 15.5].map((x, i) => '<circle class="f dr dr' + i + '" cx="' + x + '" cy="2.2" r="1.15"' + F + '/>').join(''),
+      follow: '<path class="d" d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle class="d" cx="8.5" cy="7.5" r="4"/><g class="m"><path class="d" d="M19 8v6M22 11h-6"/></g>',
+      pen: '<g class="m"><path class="d" d="M15.7 21.3a1 1 0 0 1-1.4 0l-1.6-1.6a1 1 0 0 1 0-1.4l5.6-5.6a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4z"/><path class="d" d="m18 13-1.4-6.9a1 1 0 0 0-.7-.8L3.2 2a1 1 0 0 0-1.2 1.2l3.3 12.7a1 1 0 0 0 .8.7L13 18"/><path class="d" d="m2.3 2.3 7.3 7.3"/><circle class="d" cx="11" cy="11" r="2"/></g>',
+      site: '<rect class="d" x="2.5" y="4" width="19" height="15" rx="2.5"/><path class="d" d="M2.5 8.5h19"/><circle class="f" cx="5.4" cy="6.3" r=".75"' + F + '/><circle class="f" cx="7.8" cy="6.3" r=".75"' + F + '/><g class="m"><path class="f" d="m11.5 11 6.6 2.6-2.8 1-1 2.8z" fill="currentColor" stroke-width="1.2"/></g>',
+      clock: '<circle class="d" cx="12" cy="12" r="9"/><path class="d" d="m12 12 3.2 2"/><g class="m"><path class="d" d="M12 12V6.5"/></g>',
+      mix: [[3, 3], [13.5, 3], [3, 13.5], [13.5, 13.5]].map((r) => '<rect class="d" x="' + r[0] + '" y="' + r[1] + '" width="7.5" height="7.5" rx="2"/>').join('') + '<g class="m"><rect class="f" x="3" y="3" width="7.5" height="7.5" rx="2"' + F + '/></g>',
+      bolt: '<g class="m"><path class="zf" d="M4 14a1 1 0 0 1-.8-1.6l9.9-10.2a.5.5 0 0 1 .9.5l-1.9 6A1 1 0 0 0 13 10h7a1 1 0 0 1 .8 1.6l-9.9 10.2a.5.5 0 0 1-.9-.5l1.9-6A1 1 0 0 0 11 14z"' + F + '/><path class="d" d="M4 14a1 1 0 0 1-.8-1.6l9.9-10.2a.5.5 0 0 1 .9.5l-1.9 6A1 1 0 0 0 13 10h7a1 1 0 0 1 .8 1.6l-9.9 10.2a.5.5 0 0 1-.9-.5l1.9-6A1 1 0 0 0 11 14z"/></g>',
+      cal: '<g class="m"><rect class="d" x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path class="d" d="M8 2.5v4M16 2.5v4M3 10h18"/><path class="d tk" d="m9 15.5 2 2 4-4"/></g>',
+      look: '<g class="m"><circle class="d" cx="10.5" cy="10.5" r="6.5"/><path class="d" d="m20 20-4.8-4.8"/><path class="f" d="M7.6 9a3.2 3.2 0 0 1 2.3-2.1"/></g>',
+      chat: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-5.2A8.5 8.5 0 1 1 21 11.5z"/>' + [8.6, 12.2, 15.8].map((x, i) => '<circle class="dt dt' + i + '" cx="' + x + '" cy="11.5" r="1.15"' + F + '/>').join(''),
+      hand: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>'
+    };
+    const BY = { 'just starting out': 'sprout', 'a small business owner': 'shop', 'part of a growing company': 'growth', 'part of a larger business': 'tower',
+      'an influencer / creator': 'spark', 'part of a charity / community group': 'heart', 'more leads and enquiries': 'funnel', 'more followers and engagement': 'follow',
+      'a standout brand': 'pen', 'a better website': 'site', 'ways to save time on admin and follow-ups': 'clock', 'a mix of services': 'mix',
+      'I\u2019d like to start as soon as possible.': 'bolt', 'I\u2019m hoping to start within a month.': 'cal', 'I\u2019m just exploring for now.': 'look' };
+    Array.prototype.forEach.call(d.querySelectorAll('.fn-qz-o'), (o) => {
+      const k = BY[(o.getAttribute('data-m') || '').replace(/'/g, '\u2019')], oi = o.querySelector('.fn-qz-oi');
+      if (k && oi) oi.innerHTML = S(k, I[k]);
+    });
+    const h1 = d.getElementById('ct-h1');
+    if (h1) Array.prototype.forEach.call(h1.querySelectorAll('span[aria-hidden="true"]'), (sp) => { if (EM.test(sp.textContent)) { sp.className = 'fn-h-ic'; sp.innerHTML = S('chat', I.chat); } });
+    Array.prototype.forEach.call(d.querySelectorAll('.fn-wave'), (sp) => { if (EM.test(sp.textContent)) { sp.classList.add('fn-wv-ic'); sp.innerHTML = S('hand', I.hand); } });
+  }
   // Branding story animation: the messy made-up logos give way to a real Funnal brand (S Walsh Illustrations)
   brStory() {
     const d = document, st = d.querySelector('.fn-sx-br');
