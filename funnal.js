@@ -566,7 +566,8 @@
     this.tokenFix();
     this.applyFxStyles();
     this.a11yMount();
-    this.audioInit();
+    { const go = () => { ['pointerdown', 'keydown', 'touchstart'].forEach((t) => window.removeEventListener(t, go, true)); this.audioInit(); };
+      ['pointerdown', 'keydown', 'touchstart'].forEach((t) => window.addEventListener(t, go, { capture: true, passive: true })); }
     this.navMount();
     this.faqMount();
     this.miscMount();
@@ -2337,15 +2338,15 @@
   vizMount() {
     const CDN = 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/';
     const MAP = {
-      '/website': { img: 'https://cdn.jsdelivr.net/gh/FunnalCode/Funnal_Website@2eccb57407963fbc76b7cd76057bee01e223018c/assets/work/occurelle/occ-viz.jpg', alt: 'The Occurelle wordmark over a photograph of a bride and groom walking', cap: 'Occurelle \u00B7 Website', slug: 'occurelle' },
+      '/website': { img: BASE + 'assets/work/occurelle/occ-viz.webp', alt: 'The Occurelle wordmark over a photograph of a bride and groom walking', cap: 'Occurelle \u00B7 Website', slug: 'occurelle' },
       '/branding': { img: CDN + '6ae5dd38c8210b6b1fb9b444_sw-hero.jpeg', alt: 'S Walsh Illustrations logo in merlot on a pale pink pattern of roses and monograms', cap: 'S Walsh Illustrations \u00B7 Branding', slug: 's-walsh-illustrations', light: true },
-      '/social-media-management': { img: 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/68bb1ea784ba0da09c022de2_F%26B.png', alt: 'Fable & Bear animal jumpers on a rail, from their social media', cap: 'Fable & Bear \u00B7 Social media', slug: 'fable-bear' }
+      '/social-media-management': { img: CDN + '6b29448da86d4278764e3a5f_.webp', alt: 'Fable & Bear animal jumpers on a rail, from their social media', cap: 'Fable & Bear \u00B7 Social media', slug: 'fable-bear' }
     };
     MAP['/services-new'] = MAP['/social-media-management'];
     const conf = MAP[this.curPath()], viz = document.querySelector('.fn-svc-viz');
     if (!conf || !viz || viz.classList.contains('fn-viz-photo')) return;
     const im = document.createElement('img');
-    im.className = 'fn-vz-photo'; im.src = conf.img; im.alt = conf.alt; im.decoding = 'async';
+    im.className = 'fn-vz-photo'; im.fetchPriority = 'high'; im.src = conf.img; im.alt = conf.alt; im.decoding = 'async';
     const cap = document.createElement('a');
     cap.className = 'fn-vz-cap'; cap.href = '/work/' + conf.slug; cap.textContent = conf.cap;
     viz.insertBefore(cap, viz.firstChild); viz.insertBefore(im, viz.firstChild);
