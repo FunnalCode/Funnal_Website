@@ -727,6 +727,7 @@
     this.bpMount();
     this.bpTplMount();
     this.csTplMount();
+    this.tqMount();
     this.rwMount();
     this.vizMount();
   }
@@ -2225,6 +2226,7 @@
     this.heroMount();
     this.wkRotate();
     this.workMount();
+    this.tqMount();
   }
   // Featured work: two older case studies share the last slot and take turns, one per visit (the other is removed
   // before the pop-up reads the cards, so the grid, the chip colours and the pop-up all see five)
@@ -2301,6 +2303,49 @@
   }
   // Service pages: a "Recent work" strip of real case studies, read from the homepage's Featured work cards (so it
   // stays in step with the CMS) and opening the same pop-up. Which projects show on which page is set here.
+  // Client quotes ("Kind words"): real quotes already published on the case studies. Home shows all three (before About us);
+  // service pages show the ones that match, just above the price section. Add Occurelle, S Walsh and Wildflowers here when their quotes arrive.
+  tqMount() {
+    const d = document;
+    if (d.getElementById('kind-words')) return;
+    const Q = {
+      fb: { q: 'I\u2019ve been so happy with the posts \u2013 there have been way more comments and DMs than normal! The ad campaign around the animal jumpers has been amazing, and I\u2019ve had such an influx of wholesale orders \u2013 seven shops in one weekend.', who: 'Helen', role: 'Founder, Fable & Bear', res: '+585% reach', slug: 'fable-bear', name: 'Fable & Bear' },
+      bc: { q: 'Funnal was the driving force behind our success during the pandemic. Their branding expertise, social media strategies, and customer engagement efforts were extremely valuable.', who: 'Anna', role: 'Owner, The Bionic Chef', res: '#1 in Huddersfield', slug: 'bionic-chef', name: 'The Bionic Chef' },
+      eq: { q: 'The Funnal team\u2019s exceptional dedication, creativity, and adaptability played a pivotal role in driving LIFEstyle by EQUANS success.', who: 'Moya Jones', role: 'Sales & Marketing Director, LIFEstyle by EQUANS', res: '100% reserved and sold', slug: 'equans', name: 'Lifestyle' }
+    };
+    const p = this.curPath();
+    const MAP = { '/': ['fb', 'bc', 'eq'], '/social-media-management': ['fb', 'eq'], '/services-new': ['fb', 'eq'], '/branding': ['bc'] };
+    const keys = MAP[p];
+    if (!keys) return;
+    let anchor = null;
+    if (p === '/') {
+      const hs = d.querySelectorAll('main section h2');
+      for (let i = 0; i < hs.length; i++) { if (/^About us/.test((hs[i].textContent || '').trim())) { anchor = hs[i].closest('section'); break; } }
+    } else {
+      anchor = d.querySelector('section#investment') || d.querySelector('section[aria-labelledby="terms-h"]');
+    }
+    if (!anchor || !anchor.parentNode) return;
+    const sec = d.createElement('section');
+    sec.className = 'fn-wrap fn-sec fn-tq'; sec.id = 'kind-words'; sec.setAttribute('aria-labelledby', 'tq-h');
+    sec.innerHTML = '<h2 class="fn-sh" id="tq-h">Kind words <span>\u00B7 From the people we work with.</span></h2><div class="fn-tq-grid"></div>';
+    const grid = sec.querySelector('.fn-tq-grid');
+    grid.classList.add('fn-tq-' + keys.length);
+    keys.forEach((k) => {
+      const o = Q[k];
+      const f = d.createElement('figure');
+      f.className = 'fn-tq-card';
+      f.innerHTML = '<span class="fn-tq-res"></span><blockquote class="fn-tq-q"></blockquote><figcaption class="fn-tq-by"><b></b><span></span></figcaption><a class="fn-tq-link"></a>';
+      f.querySelector('.fn-tq-res').textContent = o.res;
+      f.querySelector('.fn-tq-q').textContent = o.q;
+      f.querySelector('.fn-tq-by b').textContent = o.who;
+      f.querySelector('.fn-tq-by span').textContent = o.role;
+      const a = f.querySelector('.fn-tq-link');
+      a.href = '/work/' + o.slug; a.textContent = 'Read the ' + o.name + ' story';
+      a.insertAdjacentHTML('beforeend', ' <span aria-hidden="true">\u2192</span>');
+      grid.appendChild(f);
+    });
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
   rwMount() {
     const MAP = {
       '/website': { s: ['occurelle', 'bionic-chef'], tag: { 'bionic-chef': 'Brand & Website' }, l: 'Websites we have designed and built, from the first brief to launch.' },
@@ -2330,7 +2375,8 @@
         grid.appendChild(n);
         return n;
       });
-      anchor.parentNode.insertBefore(sec, anchor);
+      const tq = d.getElementById('kind-words'), at = (tq && tq.parentNode === anchor.parentNode) ? tq : anchor;
+      at.parentNode.insertBefore(sec, at);
       this.wkBind(cards, sec);
     }).catch(() => {});
   }
