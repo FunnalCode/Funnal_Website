@@ -639,7 +639,7 @@
       { k: 'lml', src: 'lanson-press.webp', alt: 'The Lanson Moore L monogram letterpressed in charcoal on textured ivory card', cap: 'Lanson Moore \u00B7 Letterpress' },
       { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
       { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
-      { k: 'lms', src: 'lm-shop.webp', alt: 'Lanson Moore shop window with the L monogram and wordmark on the glass', cap: 'Lanson Moore \u00B7 Shopfront' },
+      { k: 'lms', src: 'lanson-banner.webp', alt: 'Burgundy hanging banner with the cream Lanson Moore L monogram outside a stone gallery building', cap: 'Lanson Moore \u00B7 Banner' },
       { k: 'bc', src: 'bionic-logo.webp', alt: 'The Bionic Chef gold foil knife on black card', cap: 'The Bionic Chef', href: '/work/bionic-chef' }
     ];
     const sec = d.createElement('section');
