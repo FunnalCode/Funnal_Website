@@ -629,7 +629,7 @@
       ['goatpen', 'The Goat Pen'], ['lanson', 'Lanson Moore', 's'], ['lansonart', 'Lanson Moore Art', 's'], ['nursecerys', 'Nurse Cerys'],
       ['lastplunder', 'The Last Plunder', 's'], ['bethanrose', 'Bethan Rose', 'w']];
     const MOCKS = [
-      { k: 'sws', src: 'sw-card-wide.webp', alt: 'Merlot S Walsh Illustrations business card with the ivory script logo, on paper patterned with her flower', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
+      { k: 'sws', src: 'sw-card-sq.webp', alt: 'Merlot S Walsh Illustrations business card with the ivory script logo, on paper patterned with her flower', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
       { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo stitched onto cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
       { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
       { k: 'lp', src: 'lastplunder-rum.webp', alt: 'Dark rum bottle with a black embossed The Last Plunder label, skull and crossed swords over gold-lined waves', cap: 'The Last Plunder \u00B7 Rum label' },

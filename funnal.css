@@ -2425,6 +2425,7 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-viz-sw:hover .fn-swh-m{transform:scale(1.03);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.fn-swh-m,.fn-swh-pal i{animation:none}}
 @media (max-width:759px){.fn-kit-lm .fn-sw2:last-child:nth-child(odd){grid-column:1/-1;min-height:0}}
-.fn-bm-mocks .fn-bm-sws,.fn-bm-mocks .fn-bm-hl{grid-column:span 2!important;grid-row:span 1!important}
-.fn-bm-mocks .fn-bm-sws img{object-position:50% 50%!important}
+.fn-bm-mocks .fn-bm-hl,.fn-bm-mocks .fn-bm-gp{grid-column:span 2!important;grid-row:span 1!important}
+.fn-bm-mocks .fn-bm-sws img{object-position:55% 50%!important}
+.fn-bm-mocks .fn-bm-gp img{object-position:50% 40%!important}
 .fn-bm-mocks .fn-bm-hl img{object-position:50% 52%!important}
