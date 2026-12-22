@@ -633,14 +633,17 @@
       { k: 'sw', src: 'sw-practice.webp', alt: 'S Walsh Illustrations branding at a wedding: live illustration sign, gift vouchers, cards and leaflets', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
       { k: 'lms', src: 'lm-shop.webp', alt: 'Lanson Moore shop window with the L monogram and wordmark on the glass', cap: 'Lanson Moore \u00B7 Shopfront' },
       { k: 'sws', src: 'sw-seal.webp', alt: 'Merlot envelope closed with an ivory wax seal of the S Walsh monogram', cap: 'S Walsh \u00B7 Wax seal' },
-      { k: 'hb', src: 'harley-box.webp', alt: 'Navy Harley & Co mailer boxes with the dog logo printed in white', cap: 'Harley & Co \u00B7 Packaging' },
+      { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo stitched onto cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
       { k: 'gp', src: 'goatpen.webp', alt: 'The Goat Pen logo letterpressed on textured white paper', cap: 'The Goat Pen' },
-      { k: 'nc', src: 'nurse-brochure.webp', alt: 'Nurse Cerys media kit: an aerial beach photo beside her wordmark and introduction', cap: 'Nurse Cerys \u00B7 Media kit' },
-      { k: 'lmw', src: 'lm-seals.webp', alt: 'A row of pastel wax seals stamped with the Lanson Moore L monogram', cap: 'Lanson Moore \u00B7 Wax seals' },
+      { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
       { k: 'gl', src: 'goldenline.webp', alt: 'Goldenline logo in gold foil on green card', cap: 'Goldenline' },
       { k: 'bc', src: 'bionic-logo.webp', alt: 'The Bionic Chef gold foil knife on black card', cap: 'The Bionic Chef', href: '/work/bionic-chef' },
+      { k: 'nc', src: 'nurse-brochure.webp', alt: 'Nurse Cerys media kit: an aerial beach photo beside her wordmark and introduction', cap: 'Nurse Cerys \u00B7 Media kit' },
       { k: 'fb', src: 'fable-insta.webp', alt: 'Fable & Bear Instagram profile on a phone in warm sunlight', cap: 'Fable & Bear \u00B7 Instagram', href: '/work/fable-bear' },
-      { k: 'lma', src: 'lma-wax.webp', alt: 'Cream wax seal with the Lanson Moore Art LM monogram on olive card', cap: 'Lanson Moore Art' }
+      { k: 'lma', src: 'lma-wax.webp', alt: 'Cream wax seal with the Lanson Moore Art LM monogram on olive card', cap: 'Lanson Moore Art' },
+      { k: 'lml', src: 'lanson-press.webp', alt: 'The Lanson Moore L monogram letterpressed in charcoal on textured ivory card', cap: 'Lanson Moore \u00B7 Letterpress' },
+      { k: 'hb', src: 'harley-box.webp', alt: 'Navy Harley & Co mailer boxes with the dog logo printed in white', cap: 'Harley & Co \u00B7 Packaging' },
+      { k: 'lmw', src: 'lm-seals.webp', alt: 'A row of pastel wax seals stamped with the Lanson Moore L monogram', cap: 'Lanson Moore \u00B7 Wax seals' }
     ];
     const sec = d.createElement('section');
     sec.className = 'fn-wrap fn-sec fn-bm'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
