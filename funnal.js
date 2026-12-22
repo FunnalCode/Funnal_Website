@@ -631,7 +631,7 @@
     const MOCKS = [
       { k: 'sw', src: 'sw-practice.webp', alt: 'S Walsh Illustrations branding at a wedding: live illustration sign, gift vouchers, cards and leaflets', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
       { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo stitched onto cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
-      { k: 'sws', src: 'sw-seal.webp', alt: 'Merlot envelope closed with an ivory wax seal of the S Walsh monogram', cap: 'S Walsh \u00B7 Wax seal' },
+      { k: 'sws', src: 'sw-card.webp', alt: 'Merlot S Walsh Illustrations business card with the ivory script logo, on paper patterned with her flower', cap: 'S Walsh \u00B7 Business card' },
       { k: 'lp', src: 'lastplunder-rum.webp', alt: 'Dark rum bottle with a black embossed The Last Plunder label, skull and crossed swords over gold-lined waves', cap: 'The Last Plunder \u00B7 Rum label' },
       { k: 'gp', src: 'goatpen-belt.webp', alt: 'Black leather lifting belt with The Goat Pen logo embroidered in cream, beside a loaded barbell', cap: 'The Goat Pen \u00B7 Lifting belt' },
       { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
