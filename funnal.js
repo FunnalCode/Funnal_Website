@@ -636,7 +636,7 @@
       { k: 'gp', src: 'goatpen-belt.webp', alt: 'Black leather lifting belt with The Goat Pen logo embroidered in cream, beside a loaded barbell', cap: 'The Goat Pen \u00B7 Lifting belt' },
       { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
       { k: 'gl', src: 'goldenline.webp', alt: 'Goldenline logo in gold foil on green card', cap: 'Goldenline' },
-      { k: 'lma', src: 'lma-wax.webp', alt: 'Cream wax seal with the Lanson Moore Art LM monogram on olive card', cap: 'Lanson Moore Art' },
+      { k: 'lml', src: 'lanson-press.webp', alt: 'The Lanson Moore L monogram letterpressed in charcoal on textured ivory card', cap: 'Lanson Moore \u00B7 Letterpress' },
       { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
       { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
       { k: 'lms', src: 'lm-shop.webp', alt: 'Lanson Moore shop window with the L monogram and wordmark on the glass', cap: 'Lanson Moore \u00B7 Shopfront' },
