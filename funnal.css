@@ -2398,3 +2398,4 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-hello-p{display:none!important}
 .fn-hello-h .fn-wave{font-size:.85em}
 .fn-hello-h{margin-bottom:clamp(18px,2.4vw,28px)!important}
+@media (max-width:759px){.fn-kit-hl .fn-sw2:last-child:nth-child(odd){grid-column:1/-1;min-height:0}}
