@@ -713,9 +713,10 @@
     if (!st || this.curPath() !== '/branding' || st.classList.contains('fn-sx-sw')) return;
     st.classList.add('fn-sx-sw');
     st.style.setProperty('--swm', 'url("' + BASE + 'assets/brand/logos/swmono.svg")');
+    st.style.setProperty('--swd', 'url("' + BASE + 'assets/brand/logos/swmono-nfc.svg")');
     const mk = () => { const s = d.createElement('span'); s.className = 'fn-swl'; s.setAttribute('aria-hidden', 'true'); return s; };
     const disc = st.querySelector('.fn-br-disc .fn-br-in svg');
-    if (disc) disc.replaceWith(mk());
+    if (disc) { const s = mk(); s.classList.add('fn-swl-d'); disc.replaceWith(s); }
     Array.prototype.forEach.call(st.querySelectorAll('.fn-br-t .fn-art-lg svg, .fn-br-t .fn-art-lg-1 svg'), (sv) => sv.replaceWith(mk()));
     // her full palette: merlot, rosewood, cashmere, sandstone, ivory, ink
     const pal = st.querySelector('.fn-br-pal');
@@ -2609,8 +2610,8 @@
     let im;
     if (conf.sw) {
       im = document.createElement('div'); im.className = 'fn-swh'; im.setAttribute('aria-hidden', 'true');
-      im.style.setProperty('--swm', 'url("' + BASE + 'assets/brand/logos/swmono.svg")');
-      im.innerHTML = '<span class="fn-swh-ring"></span><span class="fn-swh-ring fn-r2"></span><span class="fn-swh-m"></span><span class="fn-swh-pal"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+      im.style.setProperty('--swm', 'url("' + BASE + 'assets/brand/logos/swmono-c.svg")');
+      im.innerHTML = '<span class="fn-swh-m"></span><span class="fn-swh-pal"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
       viz.classList.add('fn-viz-sw');
     } else {
       im = document.createElement('img');
