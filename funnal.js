@@ -634,11 +634,11 @@
       { k: 'sws', src: 'sw-seal.webp', alt: 'Merlot envelope closed with an ivory wax seal of the S Walsh monogram', cap: 'S Walsh \u00B7 Wax seal' },
       { k: 'lms', src: 'lm-shop.webp', alt: 'Lanson Moore shop window with the L monogram and wordmark on the glass', cap: 'Lanson Moore \u00B7 Shopfront' },
       { k: 'gp', src: 'goatpen.webp', alt: 'The Goat Pen logo letterpressed on textured white paper', cap: 'The Goat Pen' },
-      { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
+      { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
       { k: 'gl', src: 'goldenline.webp', alt: 'Goldenline logo in gold foil on green card', cap: 'Goldenline' },
-      { k: 'bc', src: 'bionic-logo.webp', alt: 'The Bionic Chef gold foil knife on black card', cap: 'The Bionic Chef', href: '/work/bionic-chef' },
       { k: 'lma', src: 'lma-wax.webp', alt: 'Cream wax seal with the Lanson Moore Art LM monogram on olive card', cap: 'Lanson Moore Art' },
-      { k: 'hb', src: 'harley-box.webp', alt: 'Navy Harley & Co mailer boxes with the dog logo printed in white', cap: 'Harley & Co \u00B7 Packaging' },
+      { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
+      { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
       { k: 'lmw', src: 'lm-seals.webp', alt: 'A row of pastel wax seals stamped with the Lanson Moore L monogram', cap: 'Lanson Moore \u00B7 Wax seals' }
     ];
     const sec = d.createElement('section');
