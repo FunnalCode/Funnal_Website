@@ -2291,33 +2291,17 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-sx-br .fn-br-m.fn-c{background:#E0453A;color:#fff;box-shadow:.8cqw .8cqw 0 #1d1d1d;font-size:max(10px,2.9cqw)}
 .fn-sx-br .fn-br-m.fn-d{background:#F7F1E6;color:#3E7CB1;border:.5cqw dashed #7A5C3E;font-family:"Times New Roman",serif}
 /* ...and the "after" is a real brand: S Walsh Illustrations */
-.fn-sx-sw{--sw-m:#87414C;--sw-b:#E9C6C8;--sw-i:#FBF1EE;--sw-k:#2B2B2D}
-.fn-swl{display:block;width:100%;height:100%;background:currentColor;-webkit-mask:var(--swm) center/contain no-repeat;mask:var(--swm) center/contain no-repeat}
-.fn-swl.fn-swl-w{-webkit-mask-image:var(--sww);mask-image:var(--sww)}
-.fn-sx-sw .fn-br-disc .fn-br-in{background:var(--sw-i);border-color:var(--sw-m);color:var(--sw-m)}
-.fn-sx-sw .fn-br-disc .fn-br-in .fn-swl{width:74%;height:74%}
-.fn-sx-sw .fn-br-pal i:nth-child(1){background:var(--sw-m)!important}
-.fn-sx-sw .fn-br-pal i:nth-child(2){background:var(--sw-b)!important}
-.fn-sx-sw .fn-br-pal i:nth-child(3){background:var(--sw-i)!important}
-.fn-sx-sw .fn-br-pal i:nth-child(4){background:var(--sw-k)!important}
-.fn-sx-sw .fn-br-t:not(.fn-g):not(.fn-w):not(.fn-f){background:var(--sw-i)!important;color:var(--sw-m)!important}
-.fn-sx-sw .fn-br-t.fn-g{background:var(--sw-m);color:var(--sw-i)}
-.fn-sx-sw .fn-br-t.fn-w b:first-child{background:var(--sw-m);opacity:1}
-.fn-sx-sw .fn-br-t.fn-w u{background:var(--sw-b)}
-.fn-sx-sw .fn-br-t.fn-f{background:var(--sw-b);color:var(--sw-m)}
-.fn-sx-sw .fn-br-t .fn-art-lg,.fn-sx-sw .fn-br-t .fn-art-lg-1{width:9cqw;height:7.4cqw}
-.fn-sx-sw .fn-sx-pink{background:var(--sw-m);color:var(--sw-i)}
-.fn-sx-sw .fn-br-hl i:nth-child(odd){background:var(--sw-m)!important;color:var(--sw-i)!important}
-.fn-sx-sw .fn-br-hl i:nth-child(even){background:var(--sw-b)!important;color:var(--sw-m)!important}
 /* Brands we've made v2: subtle SVG logos + lifted mockups */
-.fn-bm-logos{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,34px) clamp(14px,2.6vw,30px);align-items:center}
-@media (min-width:760px){.fn-bm-logos{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.fn-bm-logos{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(20px,3vw,34px) clamp(16px,2.6vw,30px);align-items:center}
+.fn-bm-logos li{flex:0 0 calc((100% - 3 * clamp(16px,2.6vw,30px)) / 4)}
+@media (min-width:760px){.fn-bm-logos li{flex-basis:calc((100% - 6 * clamp(16px,2.6vw,30px)) / 7)}}
 .fn-bm-logos li{display:flex;align-items:center;justify-content:center;height:clamp(44px,6vw,64px);opacity:0;transform:translateY(10px);transition:opacity .7s ease calc(var(--i)*60ms),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms)}
 .fn-bm-logos.fn-in li{opacity:1;transform:none}
 .fn-bm-lg{display:block;width:100%;height:100%;background:var(--ink);opacity:.5;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .35s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
-.fn-bm-lg.fn-bm-sq{width:78%;height:100%}
+.fn-bm-lg.fn-bm-s{width:74%}
+.fn-bm-lg.fn-bm-w{width:112%}
 .fn-bm-logos li:hover .fn-bm-lg{opacity:.95;transform:scale(1.06)}
-.fn-bm-mocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(150px,40vw,220px);gap:clamp(14px,2.4vw,26px);margin-top:clamp(28px,4.5vw,56px);padding-bottom:12px}
+.fn-bm-mocks{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(150px,40vw,220px);gap:clamp(14px,2.4vw,26px);margin-top:clamp(28px,4.5vw,56px);padding-bottom:12px}
 @media (min-width:760px){.fn-bm-mocks{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(170px,17vw,240px)}}
 .fn-bm-mk{position:relative;margin:0;display:block;border-radius:18px;overflow:hidden;background:var(--card);text-decoration:none;color:inherit;
   --r:calc((var(--i) - 3.5) * .35deg);
@@ -2334,6 +2318,61 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bm-mocks .fn-bm-nc{grid-column:span 2}
 .fn-bm-mocks .fn-bm-nc img{object-position:85% 50%}
 .fn-bm-mocks .fn-bm-sw img{object-position:50% 40%}
-.fn-bm-mocks .fn-bm-bb img{object-position:50% 12%}
 .fn-bm-mocks .fn-bm-fb img{object-position:50% 45%}
 @media (prefers-reduced-motion:reduce){.fn-bm-logos li,.fn-bm-mk{opacity:1;transform:none;transition:none}}
+
+.fn-bm-mocks .fn-bm-lmw{grid-column:span 2}
+.fn-bm-mocks .fn-bm-hb img{object-position:30% 50%}
+.fn-bm-mocks .fn-bm-lms img{object-position:50% 40%}
+.fn-bm-mocks .fn-bm-lma img{object-position:50% 50%}
+/* Story animation: S Walsh monogram and her full six-colour palette */
+.fn-sx-sw{--sw-m:#88424D;--sw-r:#CD9795;--sw-c:#D1B9AD;--sw-s:#E7D7C9;--sw-i:#FEF2EF;--sw-k:#2B2B2B}
+.fn-swl{display:block;width:100%;height:100%;background:currentColor;-webkit-mask:var(--swm) center/contain no-repeat;mask:var(--swm) center/contain no-repeat}
+.fn-sx-sw .fn-br-disc .fn-br-in{background:var(--sw-i);border-color:var(--sw-m);color:var(--sw-m);box-shadow:0 0 0 calc(2cqw + 3cqw * var(--e2) * (1 - var(--e3))) color-mix(in srgb,var(--sw-r) 30%,transparent),0 2.4cqw 6cqw -2cqw rgba(136,66,77,.55)}
+.fn-sx-sw .fn-br-disc .fn-br-in .fn-swl{width:58%;height:58%;transform:translateX(-3%)}
+.fn-sx-sw .fn-br-pal{gap:2.6cqw}
+.fn-sx-sw .fn-br-pal i{width:6.4cqw;height:6.4cqw;box-shadow:0 0 0 .5cqw rgba(254,242,239,.16),0 1cqw 2cqw -1cqw rgba(0,0,0,.5)}
+.fn-sx-sw .fn-br-pal i:nth-child(1){background:var(--sw-m)!important}
+.fn-sx-sw .fn-br-pal i:nth-child(2){background:var(--sw-r)!important}
+.fn-sx-sw .fn-br-pal i:nth-child(3){background:var(--sw-c)!important}
+.fn-sx-sw .fn-br-pal i:nth-child(4){background:var(--sw-s)!important}
+.fn-sx-sw .fn-br-pal i:nth-child(5){background:var(--sw-i)!important}
+.fn-sx-sw .fn-br-pal i:nth-child(6){background:var(--sw-k)!important;box-shadow:0 0 0 .5cqw rgba(254,242,239,.3)}
+.fn-sx-sw .fn-br-t{box-shadow:0 1.6cqw 4cqw -1.6cqw rgba(0,0,0,.45)!important}
+.fn-sx-sw .fn-br-t:not(.fn-g):not(.fn-w):not(.fn-f){background:var(--sw-i)!important;color:var(--sw-m)!important}
+.fn-sx-sw .fn-br-t:not(.fn-g):not(.fn-w):not(.fn-f) i{background:var(--sw-r);opacity:1}
+.fn-sx-sw .fn-br-t.fn-g{background:var(--sw-m)!important;color:var(--sw-i)!important}
+.fn-sx-sw .fn-br-t.fn-g i{background:var(--sw-r);opacity:.9}
+.fn-sx-sw .fn-br-t.fn-w{background:var(--sw-s)!important}
+.fn-sx-sw .fn-br-t.fn-w b{background:var(--sw-c)!important;border-color:var(--sw-s)!important;opacity:1}
+.fn-sx-sw .fn-br-t.fn-w b:first-child{background:var(--sw-m)!important}
+.fn-sx-sw .fn-br-t.fn-w u{background:var(--sw-r)!important}
+.fn-sx-sw .fn-br-t.fn-f{background:var(--sw-c)!important;color:var(--sw-m)!important}
+.fn-sx-sw .fn-br-t.fn-f i{background:var(--sw-i);opacity:.85}
+.fn-sx-sw .fn-br-t .fn-art-lg,.fn-sx-sw .fn-br-t .fn-art-lg-1{width:8.4cqw;height:6.8cqw}
+.fn-sx-sw .fn-sx-pink{background:var(--sw-m)!important;color:var(--sw-i)!important;box-shadow:0 0 0 1px rgba(254,242,239,.14),0 1.4cqw 3cqw -1.4cqw rgba(136,66,77,.7)!important}
+.fn-sx-sw .fn-br-hl i:nth-child(1){background:var(--sw-m)!important;color:var(--sw-i)!important}
+.fn-sx-sw .fn-br-hl i:nth-child(2){background:var(--sw-r)!important;color:var(--sw-i)!important}
+.fn-sx-sw .fn-br-hl i:nth-child(3){background:var(--sw-i)!important;color:var(--sw-m)!important}
+.fn-sx-sw .fn-br-hl i:nth-child(4){background:var(--sw-c)!important;color:var(--sw-m)!important}
+.fn-sx-sw .fn-br-hl i:nth-child(5){background:var(--sw-k)!important;color:var(--sw-s)!important}
+.fn-sx-sw .fn-br-hl i{box-shadow:0 0 0 .5cqw rgba(254,242,239,.12),0 1.4cqw 3cqw -1.4cqw rgba(0,0,0,.55)!important}
+/* Brand kit: Harley & Co */
+.fn-kit-hl .fn-kit{--ink:#324152;--sand:#ECE1D0;--terra:#E4B4B4;--sage:#F2D0D0;--cream:#ECE1D0}
+.fn-kit-hl .fn-lk{gap:.7em}
+.fn-hl-d,.fn-hl-w{display:block;flex:0 0 auto;background:currentColor;-webkit-mask:var(--hdog) center/contain no-repeat;mask:var(--hdog) center/contain no-repeat}
+.fn-hl-d{width:2.6em;height:2.1em}
+.fn-hl-w{-webkit-mask-image:var(--hword);mask-image:var(--hword);width:5.1em;height:1.8em}
+.fn-kit-hl .fn-kl .fn-lk{font-size:clamp(16px,1.6vw,20px)}
+.fn-kit-hl .fn-lg-r{background:#E4B4B4;color:#324152}
+.fn-kit-hl .fn-gd-clear .fn-lk{outline-color:#9B7C7C;font-size:15px}
+.fn-kit-hl .fn-gd-clear u{background:#9B7C7C}
+.fn-kit-hl .fn-gd-dd .fn-lk{font-size:14px}
+.fn-kit-hl .fn-gd-aa{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.06em;color:#324152}
+.fn-kit-hl .fn-st-sheet .fn-lk{font-size:2.4cqw}
+.fn-kit-hl .fn-st-sheet u.fn-f{background:#E4B4B4}
+.fn-kit-hl .fn-st-card.fn-c1 .fn-lk{font-size:3.2cqw}
+.fn-kit-hl .fn-st-card.fn-c2{background:#324152}
+.fn-kit-hl .fn-st-card.fn-c2 b{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.08em}
+.fn-kit-hl .fn-st-card.fn-c2 u{background:#E4B4B4}
+.fn-kit-hl .fn-gd-dd .fn-no .fn-lk{transform:scaleX(1.7) scaleY(.8);filter:blur(.3px)}
