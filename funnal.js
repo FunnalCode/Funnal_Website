@@ -632,15 +632,13 @@
       { k: 'sw', src: 'sw-practice.webp', alt: 'S Walsh Illustrations branding at a wedding: live illustration sign, gift vouchers, cards and leaflets', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
       { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo stitched onto cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
       { k: 'sws', src: 'sw-card.webp', alt: 'Merlot S Walsh Illustrations business card with the ivory script logo, on paper patterned with her flower', cap: 'S Walsh \u00B7 Business card' },
+      { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
       { k: 'lp', src: 'lastplunder-rum.webp', alt: 'Dark rum bottle with a black embossed The Last Plunder label, skull and crossed swords over gold-lined waves', cap: 'The Last Plunder \u00B7 Rum label' },
       { k: 'gp', src: 'goatpen-belt.webp', alt: 'Black leather lifting belt with The Goat Pen logo embroidered in cream, beside a loaded barbell', cap: 'The Goat Pen \u00B7 Lifting belt' },
-      { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
       { k: 'gl', src: 'goldenline.webp', alt: 'Goldenline logo in gold foil on green card', cap: 'Goldenline' },
-      { k: 'lml', src: 'lanson-press.webp', alt: 'The Lanson Moore L monogram letterpressed in charcoal on textured ivory card', cap: 'Lanson Moore \u00B7 Letterpress' },
-      { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
-      { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' },
       { k: 'lms', src: 'lanson-banner.webp', alt: 'Burgundy hanging banner with the cream Lanson Moore L monogram outside a stone gallery building', cap: 'Lanson Moore \u00B7 Banner' },
-      { k: 'bc', src: 'bionic-logo.webp', alt: 'The Bionic Chef gold foil knife on black card', cap: 'The Bionic Chef', href: '/work/bionic-chef' }
+      { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
+      { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' }
     ];
     const sec = d.createElement('section');
     sec.className = 'fn-wrap fn-sec fn-bm'; sec.id = 'brands'; sec.setAttribute('aria-labelledby', 'bw-h');
@@ -703,7 +701,12 @@
     });
     const h1 = d.getElementById('ct-h1');
     if (h1) Array.prototype.forEach.call(h1.querySelectorAll('span[aria-hidden="true"]'), (sp) => { if (EM.test(sp.textContent)) { sp.className = 'fn-h-ic'; sp.innerHTML = S('chat', I.chat); } });
-    Array.prototype.forEach.call(d.querySelectorAll('.fn-wave'), (sp) => { if (EM.test(sp.textContent)) { sp.classList.add('fn-wv-ic'); sp.innerHTML = S('hand', I.hand); } });
+    // Say hello keeps its waving hand emoji, on every page
+    Array.prototype.forEach.call(d.querySelectorAll('.fn-hello-h'), (h) => {
+      let w = h.querySelector('.fn-wave');
+      if (w && w.classList.contains('fn-wv-ic')) { w.classList.remove('fn-wv-ic'); w.textContent = '\u{1F44B}'; }
+      if (!w) { w = d.createElement('span'); w.className = 'fn-wave'; w.setAttribute('aria-hidden', 'true'); w.textContent = '\u{1F44B}'; h.appendChild(d.createTextNode('\u00a0')); h.appendChild(w); }
+    });
   }
   // Branding story animation: the messy made-up logos give way to a real Funnal brand (S Walsh Illustrations)
   brStory() {

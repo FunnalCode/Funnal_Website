@@ -2227,7 +2227,7 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-pay-s.inline-span-0{opacity:1;padding:12px}
 .fn-svc-card.fn-iv{transform:translateY(-6px);box-shadow:rgba(199,140,140,.55) 0 30px 60px -34px;color:var(--ink-d)}.fn-svc-card.fn-iv::before{opacity:1}.fn-svc-card.fn-iv .fn-svc-ic{transform:rotate(-8deg) scale(1.08)}.fn-svc-card.fn-iv .fn-svc-go{transform:translateX(4px)}.fn-svc-card.fn-iv .fn-svc-l{color:var(--ink)}.fn-svc-card[data-k="0"].fn-iv .fn-svc-ic svg{animation:.9s cubic-bezier(.3,1.3,.4,1) icAi}.fn-svc-card[data-k="1"].fn-iv .fn-svc-ic svg{animation:.9s ease-in-out icBrand}.fn-svc-card[data-k="2"].fn-iv .fn-svc-ic svg{animation:.8s ease-in-out icMail}.fn-svc-card[data-k="3"].fn-iv .fn-svc-ic svg{animation:.8s ease-in-out icAds}.fn-svc-card[data-k="4"].fn-iv .fn-svc-ic svg{animation:.8s ease-in-out icPrint}.fn-svc-card[data-k="5"].fn-iv .fn-svc-ic svg{animation:.9s ease-in-out icSocial}.fn-svc-card[data-k="6"].fn-iv .fn-svc-ic svg{animation:.8s ease-in-out icWeb}.fn-svc-card[data-k="7"].fn-iv .fn-svc-ic svg{animation:.9s ease-in-out icPack}
 /* Drawn quiz icons (no emojis) */
-.fn-qz-em,#ct-h1>span[aria-hidden="true"]:not(.fn-h-ic),.fn-hello-h .fn-wave:not(.fn-wv-ic){visibility:hidden}
+.fn-qz-em,#ct-h1>span[aria-hidden="true"]:not(.fn-h-ic){visibility:hidden}
 .fn-qi{width:27px;height:27px;overflow:visible;display:block}
 .fn-qi *{transform-box:view-box}
 .fn-qi .d{stroke-dasharray:1;stroke-dashoffset:1;animation:qiDraw .75s cubic-bezier(.65,0,.35,1) calc(var(--d,0ms) + 120ms) forwards}
@@ -2393,3 +2393,7 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bm-mocks .fn-bm-io img{object-position:60% 40%}
 .fn-bm-mocks .fn-bm-lp img{object-position:50% 30%}
 .fn-bm-mocks .fn-bm-gp img{object-position:30% 50%}
+.fn-bm-mocks .fn-bm-sw{grid-column:span 2!important;grid-row:span 1!important}
+.fn-bm-mocks .fn-bm-sw img{object-position:50% 45%}
+.fn-hello-p{display:none!important}
+.fn-hello-h .fn-wave{font-size:.85em}
