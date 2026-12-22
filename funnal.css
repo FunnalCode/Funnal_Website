@@ -2292,14 +2292,14 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-sx-br .fn-br-m.fn-d{background:#F7F1E6;color:#3E7CB1;border:.5cqw dashed #7A5C3E;font-family:"Times New Roman",serif}
 /* ...and the "after" is a real brand: S Walsh Illustrations */
 /* Brands we've made v2: subtle SVG logos + lifted mockups */
-.fn-bm-logos{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(20px,3vw,34px) clamp(16px,2.6vw,30px);align-items:center}
-.fn-bm-logos li{flex:0 0 calc((100% - 3 * clamp(16px,2.6vw,30px)) / 4)}
-@media (min-width:760px){.fn-bm-logos li{flex-basis:calc((100% - 6 * clamp(16px,2.6vw,30px)) / 7)}}
-.fn-bm-logos li{display:flex;align-items:center;justify-content:center;height:clamp(44px,6vw,64px);opacity:0;transform:translateY(10px);transition:opacity .7s ease calc(var(--i)*60ms),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms)}
+.fn-bm-logos{list-style:none;margin:clamp(18px,2.6vw,30px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:22px;overflow:hidden}
+@media (min-width:760px){.fn-bm-logos{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.fn-bm-logos li{display:flex;align-items:center;justify-content:center;height:clamp(92px,11vw,128px);padding:0 16%;background:var(--bg);opacity:0;transform:translateY(10px);transition:opacity .7s ease calc(var(--i)*60ms),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms)}
 .fn-bm-logos.fn-in li{opacity:1;transform:none}
-.fn-bm-lg{display:block;width:100%;height:100%;background:var(--ink);opacity:.5;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .35s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
-.fn-bm-lg.fn-bm-s{width:74%}
-.fn-bm-lg.fn-bm-w{width:112%}
+.fn-bm-lg{display:block;width:100%;height:46%;background:var(--ink);opacity:.55;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .35s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.fn-bm-lg.fn-bm-s{height:58%}
+.fn-bm-lg.fn-bm-w{height:40%}
+@media (max-width:759px){.fn-bm{margin-top:-24px}}
 .fn-bm-logos li:hover .fn-bm-lg{opacity:.95;transform:scale(1.06)}
 .fn-bm-mocks{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(150px,40vw,220px);gap:clamp(14px,2.4vw,26px);margin-top:clamp(28px,4.5vw,56px);padding-bottom:12px}
 @media (min-width:760px){.fn-bm-mocks{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(170px,17vw,240px)}}
