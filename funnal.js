@@ -630,11 +630,11 @@
       ['lastplunder', 'The Last Plunder', 's'], ['bethanrose', 'Bethan Rose', 'w']];
     const MOCKS = [
       { k: 'sws', src: 'sw-card-sq.webp', alt: 'Merlot S Walsh Illustrations business card with the ivory script logo, on paper patterned with her flower', cap: 'S Walsh Illustrations', href: '/work/s-walsh-illustrations' },
-      { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo stitched onto cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
+      { k: 'hl', src: 'harley-label.webp', alt: 'Navy woven Harley & Co label with the dog logo, stitched onto soft cream fabric', cap: 'Harley & Co \u00B7 Woven label' },
       { k: 'io', src: 'intoorbit-jacket.webp', alt: 'Olive bomber jacket with the embroidered Into Orbit rocket patch on the sleeve', cap: 'Into Orbit \u00B7 Embroidered patch' },
-      { k: 'lp', src: 'lastplunder-label.webp', alt: 'Hands smoothing The Last Plunder dark rum label onto a bottle, skull and crossed swords over gold-lined waves', cap: 'The Last Plunder \u00B7 Rum label' },
       { k: 'gp', src: 'goatpen-sled.webp', alt: 'Athlete driving a loaded push sled branded with The Goat Pen logo across a gym floor', cap: 'The Goat Pen \u00B7 Lifting belt' },
       { k: 'gl', src: 'goldenline.webp', alt: 'Goldenline logo in gold foil on green card', cap: 'Goldenline' },
+      { k: 'lp', src: 'lastplunder-label.webp', alt: 'Hands smoothing The Last Plunder dark rum label onto a bottle, skull and crossed swords over gold-lined waves', cap: 'The Last Plunder \u00B7 Rum label' },
       { k: 'lms', src: 'lanson-banner.webp', alt: 'Burgundy hanging banner with the cream Lanson Moore L monogram outside a stone gallery building', cap: 'Lanson Moore \u00B7 Banner' },
       { k: 'occ', src: 'occurelle-car.webp', alt: 'Classic cream Porsche dressed with wedding flowers and ribbon, the Occurelle name on its plate', cap: 'Occurelle' },
       { k: 'brs', src: 'bethan-shop.webp', alt: 'Bethan Rose salon at dusk, the logo lit up in gold on a rose-pink shop sign', cap: 'Bethan Rose \u00B7 Shopfront' }
