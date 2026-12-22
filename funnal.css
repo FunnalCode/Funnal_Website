@@ -2394,7 +2394,7 @@ a[x-apple-data-detectors],.fn-wb-f a[href^="tel"],.fn-ws-bd a[href^="tel"]{color
 .fn-bm-mocks .fn-bm-lp img{object-position:50% 30%}
 .fn-bm-mocks .fn-bm-gp img{object-position:30% 50%}
 .fn-bm-mocks .fn-bm-sw{grid-column:span 2!important;grid-row:span 1!important}
-.fn-bm-mocks .fn-bm-sw img{object-position:50% 30%!important}
+.fn-bm-mocks .fn-bm-sw img{object-position:50% 8%!important}
 .fn-hello-p{display:none!important}
 .fn-hello-h .fn-wave{font-size:.85em}
 .fn-hello-h{margin-bottom:clamp(18px,2.4vw,28px)!important}
