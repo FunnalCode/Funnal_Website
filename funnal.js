@@ -657,8 +657,7 @@
       el.className = 'fn-bm-mk fn-bm-' + t.k; el.style.setProperty('--i', i);
       if (t.href) { el.href = t.href; el.setAttribute('aria-label', t.cap + ', see the project'); }
       const im = d.createElement('img'); im.src = B + t.src; im.alt = t.alt; im.loading = 'lazy'; im.decoding = 'async';
-      const c = d.createElement('span'); c.className = 'fn-bm-cap'; c.textContent = t.cap;
-      el.appendChild(im); el.appendChild(c); grid.appendChild(el);
+      el.appendChild(im); grid.appendChild(el);
     });
     anchor.parentNode.insertBefore(sec, anchor);
     if ('IntersectionObserver' in window) {
@@ -725,26 +724,30 @@
     const stage = st.closest('[role="img"]');
     if (stage) stage.setAttribute('aria-label', 'Animation: four clashing made-up logos are swept away by the S Walsh Illustrations monogram and her six-colour palette, which then appear on cards, social, signs and screens, ending as a consistent Instagram profile.');
   }
-  // Branding page brand kit: shown with a real brand we made, Harley & Co, in their own logo and colours
+  // Branding page brand kit: shown with a real brand we made, Lanson Moore, in their own logo and colours
   brKit() {
     const d = document, kit = d.getElementById('kit');
-    if (!kit || this.curPath() !== '/branding' || kit.classList.contains('fn-kit-hl')) return;
-    kit.classList.add('fn-kit-hl');
+    if (!kit || this.curPath() !== '/branding' || kit.classList.contains('fn-kit-lm')) return;
+    kit.classList.add('fn-kit-lm');
     const B = BASE + 'assets/brand/logos/';
-    kit.style.setProperty('--hdog', 'url("' + B + 'harley-dog.svg")');
-    kit.style.setProperty('--hword', 'url("' + B + 'harley-word.svg")');
+    kit.style.setProperty('--lmlock', 'url("' + B + 'lanson-lockup.svg")');
+    kit.style.setProperty('--lmmark', 'url("' + B + 'lanson.svg")');
     const $$ = (q) => Array.prototype.slice.call(kit.querySelectorAll(q));
-    const sp = (c) => { const s = d.createElement('span'); s.className = c; s.setAttribute('aria-hidden', 'true'); return s; };
-    const lede = kit.querySelector('.fn-lede'); if (lede) lede.textContent = 'Tap through a real kit we made for Harley & Co.';
-    $$('.fn-kit-ex').forEach((e) => { e.textContent = 'Harley & Co'; });
+    const lede = kit.querySelector('.fn-lede'); if (lede) lede.textContent = 'Tap through a real kit we made for Lanson Moore.';
+    $$('.fn-kit-ex').forEach((e) => { e.textContent = 'Lanson Moore'; });
     $$('.fn-lk').forEach((lk) => {
-      const m = lk.querySelector('.fn-lk-m'); if (m) m.replaceWith(sp('fn-hl-d'));
-      const t = lk.querySelector('.fn-lk-t');
-      if (t) { const w = sp('fn-hl-w'); t.replaceWith(w); lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', 'Harley & Co logo'); }
+      const mark = !!lk.closest('.fn-st-sheet, .fn-gd-dd');
+      const s = d.createElement('span'); s.className = mark ? 'fn-lm-mk' : 'fn-lm-lk'; s.setAttribute('aria-hidden', 'true');
+      lk.textContent = ''; lk.appendChild(s);
+      lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', 'Lanson Moore logo');
     });
-    const r = kit.querySelector('.fn-lg-r .fn-kl-n'); if (r) r.textContent = 'On blossom';
-    const PAL = [['Navy', '#324152', '50 65 82', '39 21 0 68'], ['Cream', '#ECE1D0', '236 225 208', '0 5 12 7'], ['Blossom', '#E4B4B4', '228 180 180', '0 21 21 11'],
-      ['Petal', '#F2D0D0', '242 208 208', '0 14 14 5'], ['Bark', '#9B7C7C', '155 124 124', '0 20 20 39']];
+    const r = kit.querySelector('.fn-lg-r .fn-kl-n'); if (r) r.textContent = 'On olive';
+    const PAL = [
+      ['Ivory', '#E9E8E2', '233 232 226', '0 0 3 9'],
+      ['Aged Paper', '#E8E1CE', '232 225 206', '0 3 11 9'],
+      ['Ash Linen', '#BFC3A6', '191 195 166', '2 0 15 24'],
+      ['Weathered Olive', '#595F4A', '89 95 74', '6 0 22 63'],
+      ['Deep Forest Slate', '#2A332D', '42 51 45', '18 0 12 80']];
     $$('.fn-sw2').forEach((b, i) => {
       const p = PAL[i]; if (!p) return;
       const kids = b.children;
@@ -753,14 +756,14 @@
       if (kids[2]) kids[2].textContent = 'RGB ' + p[2];
       if (kids[3]) kids[3].textContent = 'CMYK ' + p[3];
       b.setAttribute('aria-label', 'Copy ' + p[0] + ' ' + p[1]);
-      b.style.background = p[1]; b.style.color = (i === 0 || i === 4) ? '#FFFFFF' : '#324152';
+      b.style.background = p[1]; b.style.color = i > 2 ? '#E9E8E2' : '#2A332D';
     });
     $$('.fn-gd-dots i').forEach((e, i) => { if (PAL[i]) e.style.background = PAL[i][1]; });
     const c2 = kit.querySelector('.fn-st-card.fn-c2');
     if (c2) {
       const k = c2.children;
-      if (k[0]) k[0].textContent = 'Harley & Co';
-      if (k[1]) k[1].textContent = 'Dog harnesses & accessories';
+      if (k[0]) k[0].textContent = 'Lanson Moore';
+      if (k[1]) k[1].textContent = 'Ashes into art';
       if (k[3]) k[3].style.display = 'none';
     }
   }
@@ -2597,14 +2600,22 @@
     const CDN = 'https://cdn.prod.website-files.com/64b161c37205c935da2172b2/';
     const MAP = {
       '/website': { img: BASE + 'assets/work/occurelle/occ-viz.webp', alt: 'The Occurelle wordmark over a photograph of a bride and groom walking', cap: 'Occurelle \u00B7 Website', slug: 'occurelle' },
-      '/branding': { img: CDN + '6ae5dd38c8210b6b1fb9b444_sw-hero.jpeg', alt: 'S Walsh Illustrations logo in merlot on a pale pink pattern of roses and monograms', cap: 'S Walsh Illustrations \u00B7 Branding', slug: 's-walsh-illustrations', light: true },
+      '/branding': { sw: true, cap: 'S Walsh Illustrations', slug: 's-walsh-illustrations' },
       '/social-media-management': { img: CDN + '6b29448da86d4278764e3a5f_.webp', alt: 'Fable & Bear animal jumpers on a rail, from their social media', cap: 'Fable & Bear \u00B7 Social media', slug: 'fable-bear' }
     };
     MAP['/services-new'] = MAP['/social-media-management'];
     const conf = MAP[this.curPath()], viz = document.querySelector('.fn-svc-viz');
     if (!conf || !viz || viz.classList.contains('fn-viz-photo')) return;
-    const im = document.createElement('img');
-    im.className = 'fn-vz-photo'; im.fetchPriority = 'high'; im.src = conf.img; im.alt = conf.alt; im.decoding = 'async';
+    let im;
+    if (conf.sw) {
+      im = document.createElement('div'); im.className = 'fn-swh'; im.setAttribute('aria-hidden', 'true');
+      im.style.setProperty('--swm', 'url("' + BASE + 'assets/brand/logos/swmono.svg")');
+      im.innerHTML = '<span class="fn-swh-ring"></span><span class="fn-swh-ring fn-r2"></span><span class="fn-swh-m"></span><span class="fn-swh-pal"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+      viz.classList.add('fn-viz-sw');
+    } else {
+      im = document.createElement('img');
+      im.className = 'fn-vz-photo'; im.fetchPriority = 'high'; im.src = conf.img; im.alt = conf.alt; im.decoding = 'async';
+    }
     const cap = document.createElement('a');
     cap.className = 'fn-vz-cap'; cap.href = '/work/' + conf.slug; cap.textContent = conf.cap;
     viz.insertBefore(cap, viz.firstChild); viz.insertBefore(im, viz.firstChild);
