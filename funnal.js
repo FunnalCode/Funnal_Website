@@ -724,20 +724,21 @@
     const stage = st.closest('[role="img"]');
     if (stage) stage.setAttribute('aria-label', 'Animation: four clashing made-up logos are swept away by the S Walsh Illustrations monogram and her six-colour palette, which then appear on cards, social, signs and screens, ending as a consistent Instagram profile.');
   }
-  // Website story animation: the wireframe fills with real photos (cabin shots from our Cove Valley design)
+  // Website story animation: a pencil sketch becomes our Cove Valley design, on desktop and phone, and an enquiry lands.
+  // Everything is driven by the section's own --p, so the old scene is only hidden (icons are matched by count)
   wbStory() {
     const d = document, st = d.querySelector('.fn-sx-wb');
-    if (!st || this.curPath() !== '/website' || st.classList.contains('fn-wb-ph')) return;
-    const U = BASE + 'assets/work/story/wb-', bg = (k) => 'background-image:url(' + U + k + '.webp)';
-    const pic = (k) => '<span class="fn-wbp" style="' + bg(k) + '"></span>';
-    st.classList.add('fn-wb-ph');
-    const f = st.querySelector('.fn-wb-f'), hr = f && f.querySelector('.fn-hr'), ph = st.querySelector('.fn-wb-p .fn-in');
-    if (!hr || !ph) return;
-    hr.insertAdjacentHTML('afterbegin', pic('hero'));
-    const hl = hr.querySelector('.fn-hl'); if (hl) hl.innerHTML = '<b>Your cabin<br>in the woods</b>';
-    const lg = f.querySelector('.fn-nv .fn-art-lg'); if (lg) lg.outerHTML = '<span class="fn-wbl">Your Business</span>';
-    Array.prototype.forEach.call(f.querySelectorAll('.fn-cd b'), (b, i) => { b.style.backgroundImage = 'url(' + U + (i + 1) + '.webp)'; });
-    ph.innerHTML = '<span class="fn-wbh" style="' + bg('hero') + '"><i></i><b>Your cabin<br>in the woods</b><u>Get in touch</u></span><span class="fn-wbr" style="' + bg('1') + '"></span><span class="fn-wbr" style="' + bg('2') + '"></span>';
+    if (!st || this.curPath() !== '/website' || st.classList.contains('fn-cvs-on')) return;
+    const U = BASE + 'assets/work/story/cv-', im = (k, w, h) => '<img src="' + U + k + '.webp" width="' + w + '" height="' + h + '" alt="" loading="lazy" decoding="async">';
+    const s = d.createElement('div'); s.className = 'fn-cvs'; s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<div class="fn-cvs-bg">' + im('forest', 900, 900) + '</div>' +
+      '<div class="fn-cvs-win"><div class="fn-cvs-bar"><i></i><i></i><i></i><span>Cove Valley</span></div><div class="fn-cvs-v"><div class="fn-cvs-s">' + im('desk', 1120, 2287) + '</div>' +
+      '<div class="fn-cvs-sk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>' +
+      '<div class="fn-cvs-ph"><div><div class="fn-cvs-s">' + im('phone', 480, 3200) + '</div><b></b></div></div>' +
+      '<div class="fn-cvs-to"><i></i><p><b>New enquiry</b><span>2 nights, 2 adults</span></p></div>';
+    st.appendChild(s); st.classList.add('fn-cvs-on');
+    const stage = st.closest('[role="img"]');
+    if (stage) stage.setAttribute('aria-label', 'Animation: a pencil sketch turns into the Cove Valley cabin website, first on a desktop and then on a phone. A visitor taps Check availability and a new enquiry arrives.');
   }
   // Website page: Greenhead Dental Practice. The drawn mock-up becomes their real site, scrolling on a laptop and a phone
   ghMount() {
@@ -2486,7 +2487,9 @@
   // Featured work: three case studies share the last slot and take turns, one per visit (the others are removed
   // before the pop-up reads the cards, so the grid, the chip colours and the pop-up all see five)
   wkRotate() {
-    const els = ['woodlands', 'bionic-chef', 'greenhead-dental-practice'].map((s) => { const c = document.querySelector('#work .fn-work[data-slug="' + s + '"]'); return c ? (c.closest('.w-dyn-item') || c) : null; }).filter(Boolean);
+    const card = (s) => { const c = document.querySelector('#work .fn-work[data-slug="' + s + '"]'); return c ? (c.closest('.w-dyn-item') || c) : null; };
+    const gh = card('greenhead-dental-practice'); if (gh && gh.parentNode) gh.parentNode.removeChild(gh); // shown on the Website page, not the homepage
+    const els = ['woodlands', 'bionic-chef'].map(card).filter(Boolean);
     if (els.length < 2) return;
     let n;
     try { n = (parseInt(localStorage.getItem('fn-wk-rot') || '-1', 10) + 1) % els.length; localStorage.setItem('fn-wk-rot', String(n)); }
