@@ -395,7 +395,7 @@
       const foot = () => {
         const f = tp && tp.querySelector('[data-foot-a]'); if (!f) return;
         const nm = tabs[cur].querySelector('.fn-ax-nm');
-        f.textContent = (nm ? nm.textContent : '') + (auto ? f.getAttribute('data-foot-a') : f.getAttribute('data-foot-b'));
+        f.textContent = (nm ? nm.textContent : '') + String((auto ? f.getAttribute('data-foot-a') : f.getAttribute('data-foot-b')) || '').replace(/^\s+-\s+/, ' \u00B7 ');
       };
       const arrows = () => {
         if (mode !== 'step' || !tp) return;
@@ -1212,6 +1212,10 @@
   }
   // Social Media: package cards switch the calendar and scroll to it; each card has a "what's included" drop-down
   socMount() {
+    // the "Price depends on:" line reads as a small label above its chips, not a headline
+    Array.prototype.forEach.call(document.querySelectorAll('#investment p'), (x) => { if (/^Price depends on:?$/.test((x.textContent || '').trim())) x.classList.add('fn-pd-l'); });
+    // the hero line ends with a full stop, like the other service pages
+    { const t = document.querySelector('.fn-svc-tag'); if (t && /into\s*sales$/.test((t.textContent || '').trim())) t.appendChild(document.createTextNode('.')); }
     const seg = document.querySelector('[data-tabs="pk"]'); if (!seg) return;
     const btns = Array.prototype.slice.call(document.querySelectorAll('.fn-pcard [data-pk]'));
     const tabs = Array.prototype.slice.call(seg.querySelectorAll('[role="tab"]'));

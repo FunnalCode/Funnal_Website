@@ -2478,3 +2478,6 @@ html.fn-cc-lock{overflow:hidden}
 @media (max-width:719px){.fn-cc-dlg{width:100vw;height:100dvh;border-radius:0}.fn-cc-dlg-open{padding:0 12px;font-size:13px}.fn-cc-dlg-t span{display:none}}
 @media (min-width:720px) and (max-width:899px){.fn-cc-grid.fn-cc-3>.fn-cc-card:last-child{grid-column:span 2}}
 @media (min-width:900px){.fn-cc-grid.fn-cc-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fn-hp-wrap{max-width:1280px!important}
+#investment p.fn-pd-l{font-size:12px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--mu)!important;margin:0!important;white-space:nowrap}
+@media (min-width:640px){.fn-bp-grid:not(.fn-bp-adds){grid-template-columns:repeat(2,minmax(0,1fr))}}
