@@ -138,7 +138,7 @@ function fthCard(){if(!fthOn())return '';const t=G.today,me=G.players[S.me],m=L(
     return `<div class="card fthCard storm"><canvas class="fthCv" data-mode="storm" aria-hidden="true"></canvas><div class="fthIn"><small>Monday 4 January 2027</small><h3 class="fthBig">IT IS HERE</h3>
      <div class="fthTally"><span><b>${c.fu}</b> follow-ups</span><span><b>${c.q}</b> quote${c.q===1?'':'s'}</span><span><b>${c.m}</b> meeting${c.m===1?'':'s'}</span></div>
      ${say('bill',tvPick(["Batten down the hatches. And the trousers. Forbidden Elegance has been seen in town.","I've opened early. Not for drinks. For moral support. And drinks. Mostly drinks.","Thirty follow-ups and a quote. I've had rougher Mondays. Not many. One involved a mermaid. Don't ask.","If you hear screaming, it's Hobbs. Or the follow-ups. Or Forbidden Elegance's photo shoot in my cellar. Probably Hobbs."]))}
-     <div class="row fthMusic"><button class="btn" data-act="fthMusic">${FTHA.on?'Stop the storm music':'Storm music on'}</button><a class="btn" href="https://open.spotify.com/search/Master%20of%20Puppets%20Metallica" target="_blank" rel="noopener">Master of Puppets on Spotify</a></div>
+     <div class="row fthMusic"><button class="btn" data-act="fthMusic">${FTHA.on?'Stop the storm music':'Storm music on'}</button><button class="btn" data-act="fthSpot">${document.getElementById('fthSpot')?'Hide the jukebox':'Play Master of Puppets'}</button></div>
      ${me.claimed.has(gk)?'<span class="fthGot">Survivor\'s rations claimed</span>':mine?`<button class="btn primary" data-act="fthGift" data-k="${gk}" data-g="300" data-note="Survivor's rations: a biscuit, a pen, and 300 doubloons. Pell wants the pen back.">Claim survivor's rations</button>`:'<p class="tiny muted">Log your first follow-up or DM to earn survivor\'s rations.</p>'}</div></div>`;}
   if(t===FTH.to)return `<div class="card fthCard calm"><div class="fthIn"><small>5 January · the morning after</small><h3>We survived the Fourth</h3>
      ${say('nell',"I've told everyone you survived. I've told them you were magnificent. I've added a bit.")}${say('hobbs',"Sandbags can come down. Procedure complete. I'll write a report. Nobody will read it.")}</div></div>`;
@@ -257,3 +257,15 @@ function fthMusicStart(){const ac=fthAC();if(!ac)return;FTHA.on=true;FTHA.master
       FTHA.next+=sx;FTHA.step++;}},60);fthThunder(true);}
 function fthMusicStop(){FTHA.on=false;clearInterval(FTHA.timer);FTHA.timer=null;try{const ac=fthAC();FTHA.master&&FTHA.master.gain.setTargetAtTime(0,ac.currentTime,.15);}catch(e){}}
 ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
+
+/* ---------- Spotify jukebox: the official Spotify player, docked so re-renders don't stop it ---------- */
+const FTH_TRACK='6NwbeybX6TDtXlpXvnUOZC';
+function fthSpotClose(){const d=document.getElementById('fthSpot');if(d)d.remove();}
+ACT.fthSpot=()=>{if(document.getElementById('fthSpot')){fthSpotClose();render();return;}
+  if(FTHA.on)fthMusicStop();
+  const d=document.createElement('div');d.id='fthSpot';
+  d.innerHTML=`<div class="fthSpotTop"><b>Barnacle Bill's jukebox</b><button type="button" aria-label="Close the jukebox">×</button></div>
+   <iframe title="Master of Puppets on Spotify" src="https://open.spotify.com/embed/track/${FTH_TRACK}?utm_source=generator&theme=0" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  d.querySelector('button').onclick=()=>{fthSpotClose();render();};document.body.appendChild(d);render();};
+// off the Fourth, the jukebox packs itself away
+setInterval(()=>{try{if(G&&G.today!==FTH.day)fthSpotClose();}catch(e){}},5000);
