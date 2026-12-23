@@ -745,6 +745,8 @@
     if (!dev || this.curPath() !== '/website' || dev.classList.contains('fn-gh')) return;
     const U = BASE + 'assets/work/greenhead/gh-', im = (k, w, h, c) => '<img class="' + c + '" src="' + U + k + '.webp" width="' + w + '" height="' + h + '" alt="" loading="lazy" decoding="async">';
     dev.classList.add('fn-gh');
+    const h = d.getElementById('example-h');
+    if (h && !h.querySelector('span')) h.innerHTML = h.textContent.replace(/\s*(\u00B7.*)$/, ' <span>$1</span>');
     dev.innerHTML = '<div class="fn-gh-win" aria-hidden="true"><div class="fn-ex-bar"><i></i><i></i><i></i><span>greenheaddental.co.uk</span></div>' + im('nav', 1100, 50, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('strip', 1100, 2328, 'fn-gh-s') + '</div></div>' +
       '<div class="fn-gh-ph" aria-hidden="true"><div>' + im('pnav', 440, 58, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('pstrip', 440, 1917, 'fn-gh-s') + '</div></div></div>';
     const t = sec.querySelector('.fn-ex-t'), row = t && t.querySelector('.fn-chips-row'), live = t && t.querySelector('a.fn-cta');
