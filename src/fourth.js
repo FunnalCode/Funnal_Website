@@ -599,7 +599,7 @@ const SLOG_FROM='2027-01-04',SLOG_DAYS=28;
 const slogDate=i=>{const d=new Date(SLOG_FROM+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);};
 const slogIdx=d=>Math.round((new Date(d+'T12:00:00Z')-new Date(SLOG_FROM+'T12:00:00Z'))/864e5);
 const SLOG_ITEMS=[
- {id:'flag_skullbolt',name:'Skull and Bolt',cat:'flag',col:'#16171D',sym:'bolt',sc:'#F2C462',day:'2027-01-04',blurb:'A skull, a thunderbolt and no apologies. For surviving the Fourth.'},
+ {id:'flag_skullbolt',name:'The Thunderbolt Flag',cat:'flag',col:'#16171D',sym:'bolt',sc:'#F2C462',day:'2027-01-04',blurb:'Ragged black, one gold thunderbolt, no apologies. For surviving the Fourth.'},
  {id:'sail_thunderhead',name:'Thunderhead Sails',cat:'sail',col:'#3A3F52',col2:'#F2C462',pat:'thunder',day:'2027-01-10',blurb:'Thundercloud canvas, torn by the wind, with a lightning bolt that flickers. The end of week one.'},
  {id:'coat_battlejacket',name:'The Battle Jacket',cat:'coat',st:'vest',col:'#1A1B20',col2:'#5E6372',day:'2027-01-14',blurb:'Sleeveless, black and covered in patches. Headbanging recommended.'},
  {id:'fig_stormcrow',name:'Storm Crow',cat:'figure',st:'stormcrow',day:'2027-01-17',blurb:'A black crow with lightning in its eyes. The end of week two.'},
@@ -642,11 +642,10 @@ function slogCardHtml(){const d=fthT();const i=slogIdx(d);const rw=slogReward(d)
     <div class="slToday">${rw.item?`<canvas class="icon" data-id="${rw.item}"></canvas>`:`<b class="slCoin">${rw.g}</b>`}<div><b>Today's tile: ${it?esc(it.name)+' + ':''}${rw.g} doubloons</b><span>${st==='ready'?'Unlocked. Claim it in the Storm Log.':st==='claimed'?'Claimed. Nice work.':'Sink '+esc(boss)+' to unlock it.'}</span></div></div>
     <button class="btn" data-act="slogOpen">Open the Storm Log</button></div></div>`;}
 {const _hSL=SCREENS.harbour;SCREENS.harbour=function(){const h=_hSL.apply(this,arguments);try{const d=fthT();if(!fthSzn()||d===FTH.day)return h;const k='<div class="card today">';return h.includes(k)?h.replace(k,slogCardHtml()+k):h;}catch(e){return h;}};}
-{const _cSL=fthCard;fthCard=function(){const h=_cSL.apply(this,arguments);try{if(h&&fthIsDay()){const st=slogState(FTH.day);const line=st==='ready'?'<button class="btn primary" data-act="slogOpen">Storm Log: tile 1 unlocked</button>':st==='claimed'?'<p class="fthGot">Storm Log tile 1 claimed</p>':'<p class="tiny fthLogHint">Storm Log: sink the Follow-Upocalypse to unlock tile 1, the Skull and Bolt flag.</p>';const i=h.lastIndexOf('</div></div>');return h.slice(0,i)+line+h.slice(i);}}catch(e){}return h;};}
-// art: the Skull and Bolt, the Storm Crow, the Stormbreaker's lightning rail, a personal storm cloud
+{const _cSL=fthCard;fthCard=function(){const h=_cSL.apply(this,arguments);try{if(h&&fthIsDay()){const st=slogState(FTH.day);const line=st==='ready'?'<button class="btn primary" data-act="slogOpen">Storm Log: tile 1 unlocked</button>':st==='claimed'?'<p class="fthGot">Storm Log tile 1 claimed</p>':'<p class="tiny fthLogHint">Storm Log: sink the Follow-Upocalypse to unlock tile 1, the Thunderbolt Flag.</p>';const i=h.lastIndexOf('</div></div>');return h.slice(0,i)+line+h.slice(i);}}catch(e){}return h;};}
+// art: the Thunderbolt Flag, the Storm Crow, the Stormbreaker's lightning rail, a personal storm cloud
 {const _dsB=drawSymbol;drawSymbol=function(c,sym,cx,cy,s,col){if(sym!=='bolt')return _dsB.apply(this,arguments);
-  c.save();c.translate(cx,cy);c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(1.2,-3.4);c.lineTo(-1.6,.6);c.lineTo(.1,.6);c.lineTo(-1.2,3.8);c.lineTo(2,-.6);c.lineTo(.3,-.6);c.lineTo(1.8,-3.4);c.closePath();c.fill();c.restore();
-  _dsB.call(this,c,'skull',cx-1.4*s,cy-.6*s,s*.62,col);};}
+  c.save();c.translate(cx,cy);c.scale(s*.88,s*.88);c.fillStyle=col;c.beginPath();c.moveTo(.9,-3.6);c.lineTo(-1.9,.5);c.lineTo(-.2,.5);c.lineTo(-1.3,3.8);c.lineTo(1.9,-.7);c.lineTo(.2,-.7);c.lineTo(1.6,-3.6);c.closePath();c.fill();c.restore();};}
 {const _dfSC=drawFigure;drawFigure=function(c,x,y,fid){const f=it(fid);if(!f||f.st!=='stormcrow')return _dfSC.apply(this,arguments);
   ell(c,x+2,y-2.6,2.7,3,'#2A2C36');disc(c,x+3,y-4.4,2.1,'#3A3D4C');poly(c,[[x+4.6,y-4.9],[x+7.4,y-4.1],[x+4.6,y-3.3]],'#C9A23A');const on=Math.sin(performance.now()/180)>.2;disc(c,x+3.7,y-4.9,.55,on?'#FFE27A':'#C9A23A');poly(c,[[x,y-3],[x-2.8,y-6.8],[x+1.4,y-4.6]],'#2A2C36');line(c,x-2.2,y-6.4,x-.8,y-5,'#F2C462',.35);};}
 {const _dsH=drawShip;drawShip=function(c,x,y,s,pl,t,opts={}){const r=_dsH.apply(this,arguments);try{const h=pl&&pl.hull&&it(pl.hull);if(!h||!h.storm)return r;const tt=performance.now();
@@ -663,7 +662,7 @@ addLayer('fx','fthStormFx',(c,t,ctx)=>{try{const pid=(ctx&&ctx.args&&ctx.args[0]
   [[12,15,7],[20,12,8],[28,15,6]].forEach(([x,y,r])=>disc(c,x,y,r,'#4A4F63'));c.strokeStyle='#FFE27A';c.lineWidth=1.4;c.beginPath();c.moveTo(21,18);c.lineTo(17,26);c.lineTo(22,26);c.lineTo(18,35);c.stroke();
   c.strokeStyle='rgba(190,205,235,.7)';c.lineWidth=.6;for(let i=0;i<6;i++){c.beginPath();c.moveTo(9+i*4,22);c.lineTo(8+i*4,26);c.stroke();}};}
 /* ---------- the storm cosmetics, made properly cool ---------- */
-// Skull and Bolt: a ragged black flag, torn at the fly, with a glowing gold bolt
+// The Thunderbolt Flag: a ragged black flag, torn at the fly, with a glowing gold bolt
 {const _dFB=drawFlag;drawFlag=function(c,x,y,fid,t,w=12,h=8){if(fid!=='flag_skullbolt')return _dFB.apply(this,arguments);try{
   const n=8,wd=(typeof wind==='function'?wind(t):1);const wv=i=>Math.sin(t/200-i*.85)*(.3+i/n*1.1)*wd+(i/n)*(1.2-wd)*1.6;c.save();
   c.beginPath();c.moveTo(x,y);for(let i=1;i<=n;i++)c.lineTo(x+w*i/n,y+wv(i));const ex=x+w,ey=y+wv(n);
@@ -672,7 +671,7 @@ addLayer('fx','fthStormFx',(c,t,ctx)=>{try{const pid=(ctx&&ctx.args&&ctx.args[0]
   c.strokeStyle='rgba(242,196,98,.55)';c.lineWidth=Math.max(.25,h*.04);c.beginPath();c.moveTo(x,y+h*.08);for(let i=1;i<=n;i++)c.lineTo(x+w*i/n-(i===n?1.2:0),y+h*.08+wv(i));c.stroke();
   disc(c,x+w*.78,y+h*.78+wv(6),h*.07,'rgba(0,0,0,.6)');
   const fl=Math.max(.35,Math.sin(t/90))*(Math.sin(t/700)>-.3?1:.5);c.shadowColor=`rgba(255,214,90,${fl})`;c.shadowBlur=h*.5*fl;
-  drawSymbol(c,'bolt',x+w*.48,y+h*.5+wv(n/2),h/7.4,fl>.8?'#FFE27A':'#F2C462');c.restore();}catch(e){c.restore();}};}
+  drawSymbol(c,'bolt',x+w*.46,y+h*.5+wv(n/2),h/7.4,fl>.8?'#FFE27A':'#F2C462');c.restore();}catch(e){c.restore();}};}
 // Thunderhead Sails: storm cloud canvas, torn, with a flickering bolt
 if(typeof SAIL_PATS!=='undefined')SAIL_PATS.thunder=(c,s,x,y,w,h,t,mark,billow)=>{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#252937');g.addColorStop(.55,'#3A3F52');g.addColorStop(1,'#4B5168');c.fillStyle=g;c.fillRect(x-4,y-2,w+8,h+4);
   for(let i=0;i<6;i++){const px=x+(i+.3)*w/5.4,py=y+h*.08+(i%2)*h*.05;const r=w*.16;const rg=c.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,'rgba(20,22,32,.75)');rg.addColorStop(1,'rgba(20,22,32,0)');c.fillStyle=rg;c.fillRect(px-r,py-r,r*2,r*2);}
