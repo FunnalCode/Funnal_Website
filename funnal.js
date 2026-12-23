@@ -2562,39 +2562,67 @@
     });
     anchor.parentNode.insertBefore(sec, anchor);
   }
-  // Website page: "Website concepts" - homepages we designed for prospects, each in a browser frame that steps through
-  // screens of the real concept (captured from the noindex concept pages), with a link to the live concept
+  // Website page: "Latest designs" - homepages we have designed lately, each in a browser frame that steps through
+  // real screens (captured from the noindex pages), placed straight under the hero. Phone: a swipe row, not a stack.
   ccMount() {
     const d = document;
-    if (this.curPath() !== '/website' || d.getElementById('concepts')) return;
-    const anchor = d.querySelector('section#investment') || d.querySelector('section[aria-labelledby="terms-h"]');
-    if (!anchor || !anchor.parentNode) return;
+    if (this.curPath() !== '/website' || d.getElementById('designs')) return;
+    const main = d.querySelector('main'), hero = main && main.querySelector('section');
+    if (!hero || !hero.parentNode) return;
+    // the page is lighter without the step-by-step tabs: build time and revisions are already in the price section
+    Array.prototype.forEach.call(main.querySelectorAll('section'), (x) => { const h = x.querySelector('h2'); if (h && /^The Process/.test((h.textContent || '').trim())) x.hidden = true; });
     const C = [
-      { k: 'cove-valley', n: 'Cove Valley', t: 'Cabins in the wild \u00B7 Devon', l: 'A booking bar up front, a field guide to the valley and a hand-drawn map.', bg: '#1f2a22' },
-      { k: 'scarlett-strings', n: 'Scarlett Strings', t: 'Wedding violinist \u00B7 North East', l: 'Hear her play in the listening room, then check your date in under a minute.', bg: '#3a0b15' },
-      { k: 'louise-walsh', n: 'Louise Walsh', t: 'Interior designer \u00B7 Australia', l: 'Projects that glide sideways and a floor plan that draws itself as you scroll.', bg: '#e9e5de' },
-      { k: 'aurora-valley', n: 'Aurora Valley', t: 'Wedding venue \u00B7 Canada', l: 'The wedding day hour by hour, and a bloom calendar for every month.', bg: '#e8e1d6' }
+      { k: 'cove-valley', n: 'Cove Valley', t: 'Cabins in the wild, Devon', bg: '#1f2a22' },
+      { k: 'scarlett-strings', n: 'Scarlett Strings', t: 'Wedding violinist, North East', bg: '#3a0b15' },
+      { k: 'louise-walsh', n: 'Louise Walsh', t: 'Interior designer, Australia', bg: '#e9e5de' },
+      { k: 'aurora-valley', n: 'Aurora Valley', t: 'Wedding venue, Canada', bg: '#e8e1d6' }
     ];
     const sec = d.createElement('section');
-    sec.className = 'fn-wrap fn-sec fn-cc'; sec.id = 'concepts'; sec.setAttribute('aria-labelledby', 'cc-h');
-    sec.innerHTML = '<h2 class="fn-sh" id="cc-h">Website concepts <span>\u00B7 Designed before the first meeting.</span></h2><p class="fn-lede">We often design a homepage for a brand before we have even met. A few favourites.</p><div class="fn-cc-grid"></div>';
+    sec.className = 'fn-wrap fn-sec fn-cc'; sec.id = 'designs'; sec.setAttribute('aria-labelledby', 'cc-h');
+    sec.innerHTML = '<h2 class="fn-sh" id="cc-h">Latest designs <span>\u00B7 Fresh off the drawing board.</span></h2><div class="fn-cc-grid"></div>';
     const grid = sec.querySelector('.fn-cc-grid');
     C.forEach((c) => {
       const a = d.createElement('a');
       a.className = 'fn-cc-card'; a.href = '/' + c.k + '-concept'; a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', c.n + ' website concept, opens in a new tab');
+      a.setAttribute('aria-label', 'Preview the ' + c.n + ' homepage design');
       let shots = '';
       for (let i = 1; i <= 4; i++) shots += '<img class="fn-cc-img' + (i === 1 ? ' on' : '') + '" alt="" width="1100" height="688" decoding="async" loading="lazy" data-src="' + BASE + 'assets/work/concepts/' + c.k + '-' + i + '.webp">';
-      a.innerHTML = '<div class="fn-cc-win" style="--cc-bg:' + c.bg + '"><div class="fn-cc-bar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><div class="fn-cc-scr">' + shots + '<span class="fn-cc-prog" aria-hidden="true"><b></b><b></b><b></b><b></b></span></div></div>' +
-        '<div class="fn-cc-txt"><span class="fn-cc-chip">Concept</span><h3 class="fn-cc-n"></h3><p class="fn-cc-t"></p><p class="fn-cc-l"></p><span class="fn-cc-go">View concept <span aria-hidden="true">\u2197</span></span></div>';
-      a.querySelector('.fn-cc-bar span').textContent = c.n;
+      a.innerHTML = '<div class="fn-cc-win" style="--cc-bg:' + c.bg + '"><div class="fn-cc-bar" aria-hidden="true"><i></i><i></i><i></i></div><div class="fn-cc-scr">' + shots + '<span class="fn-cc-prog" aria-hidden="true"><b></b><b></b><b></b><b></b></span></div></div>' +
+        '<div class="fn-cc-txt"><span class="fn-cc-n"></span><span class="fn-cc-t"></span><span class="fn-cc-go" aria-hidden="true">\u2197</span></div>';
       a.querySelector('.fn-cc-n').textContent = c.n;
       a.querySelector('.fn-cc-t').textContent = c.t;
-      a.querySelector('.fn-cc-l').textContent = c.l;
       grid.appendChild(a);
     });
-    anchor.parentNode.insertBefore(sec, anchor);
+    hero.parentNode.insertBefore(sec, hero.nextSibling);
     const cards = Array.prototype.slice.call(grid.children);
+    // tap a design: a live preview of the homepage opens over the page first; the full page is one more tap
+    let dlg = null;
+    const close = () => { if (!dlg) return; const f = dlg.querySelector('iframe'); if (dlg.open) dlg.close(); f.src = 'about:blank'; d.documentElement.classList.remove('fn-cc-lock'); };
+    const open = (card, i) => {
+      if (!dlg) {
+        dlg = d.createElement('dialog'); dlg.className = 'fn-cc-dlg'; dlg.setAttribute('aria-labelledby', 'cc-dlg-h');
+        dlg.innerHTML = '<div class="fn-cc-dlg-top"><div class="fn-cc-dlg-t"><b id="cc-dlg-h"></b><span></span></div><a class="fn-cc-dlg-open" target="_blank" rel="noopener">Open full page <span aria-hidden="true">\u2197</span></a><button type="button" class="fn-cc-dlg-x" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="fn-cc-dlg-fr"><iframe title="Homepage preview" loading="eager"></iframe><span class="fn-cc-dlg-ld" aria-hidden="true"></span></div>';
+        d.body.appendChild(dlg);
+        dlg.querySelector('.fn-cc-dlg-x').addEventListener('click', close);
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+        dlg.addEventListener('close', close);
+        dlg.querySelector('iframe').addEventListener('load', () => dlg.classList.add('fn-cc-ok'));
+      }
+      const c = C[i];
+      dlg.querySelector('#cc-dlg-h').textContent = c.n;
+      dlg.querySelector('.fn-cc-dlg-t span').textContent = c.t;
+      dlg.querySelector('.fn-cc-dlg-open').href = card.href;
+      dlg.style.setProperty('--cc-bg', c.bg);
+      dlg.classList.remove('fn-cc-ok');
+      dlg.querySelector('iframe').src = card.getAttribute('href');
+      d.documentElement.classList.add('fn-cc-lock');
+      if (dlg.showModal) dlg.showModal(); else { window.open(card.href, '_blank', 'noopener'); return; }
+    };
+    cards.forEach((card, i) => card.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (!window.HTMLDialogElement) return;
+      e.preventDefault(); open(card, i);
+    }));
     const load = (card) => { Array.prototype.forEach.call(card.querySelectorAll('img[data-src]'), (im) => { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); };
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = (card) => {
@@ -2608,7 +2636,7 @@
     cards.forEach((card) => { const b = card.querySelector('.fn-cc-prog b'); if (b) b.classList.add('on'); });
     if (!('IntersectionObserver' in window)) { cards.forEach(load); return; }
     const live = new Set();
-    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { load(e.target); live.add(e.target); } else live.delete(e.target); }); }, { rootMargin: '200px 0px' });
+    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { load(e.target); live.add(e.target); } else live.delete(e.target); }); }, { rootMargin: '200px 200px' });
     cards.forEach((c) => io.observe(c));
     if (still) return;
     let tick = 0;
@@ -2620,7 +2648,7 @@
   }
   rwMount() {
     const MAP = {
-      '/website': { s: ['occurelle', 'bionic-chef'], tag: { 'bionic-chef': 'Brand & Website' }, l: 'Websites we have designed and built, from the first brief to launch.' },
+      '/website': { s: ['occurelle', 'bionic-chef'], tag: { 'bionic-chef': 'Brand & Website' }, l: '' },
       '/branding': { s: ['s-walsh-illustrations', 'bionic-chef'], tag: { 'bionic-chef': 'Brand, Website & Social Media' }, l: 'Brands we have built, and how they are used every day.' },
       '/social-media-management': { s: ['fable-bear', 'woodlands', 'equans'], l: 'Content and campaigns we have run, and what they achieved.' }
     };
@@ -2636,7 +2664,7 @@
       const sec = d.createElement('section');
       sec.className = 'fn-wrap fn-sec fn-rw'; sec.id = 'recent-work'; sec.setAttribute('aria-labelledby', 'rw-h');
       sec.innerHTML = '<h2 class="fn-sh" id="rw-h">Recent work <span>\u00B7 Real projects for real businesses.</span></h2><p class="fn-lede"></p><div class="fn-rw-grid"></div><a class="fn-rw-all" href="/#work">See all our work <span aria-hidden="true">\u2192</span></a>';
-      sec.querySelector('.fn-lede').textContent = conf.l;
+      if (conf.l) sec.querySelector('.fn-lede').textContent = conf.l; else sec.querySelector('.fn-lede').remove();
       const grid = sec.querySelector('.fn-rw-grid');
       if (src.length === 3) grid.classList.add('fn-rw-3');
       const cards = src.map((c) => {
@@ -2647,7 +2675,7 @@
         grid.appendChild(n);
         return n;
       });
-      const tq = d.getElementById('concepts') || d.getElementById('kind-words'), at = (tq && tq.parentNode === anchor.parentNode) ? tq : anchor;
+      const tq = d.getElementById('kind-words'), at = (tq && tq.parentNode === anchor.parentNode) ? tq : anchor;
       at.parentNode.insertBefore(sec, at);
       this.wkBind(cards, sec);
     }).catch(() => {});
