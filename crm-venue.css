@@ -101,3 +101,4 @@
 .ca[data-t=venues] .ca-tw{display:flex;gap:12px}.ca[data-t=venues] .ca-art{height:calc(52dvh - 110px);min-height:250px;align-items:stretch}.cv-cam{gap:10px;padding:8px 8px 8px 16px;justify-content:space-between}.ca .cv-cam .ca-cap{font-size:12.5px}.cv-cam .ca-pk button{padding:0 11px;font-size:13px}.cv-cam .ca-pk .ca-i{display:none}.ca[data-t=venues] .ca-tot{position:sticky;bottom:-4px;background:#2a2622!important;border-radius:18px;margin:4px -8px -8px;padding:10px 10px 10px 16px}.ca[data-t=venues] .ca-tot p b{font-size:28px}
 .ca[data-t=venues] .ca-ld{background:#211d1a;height:auto;min-height:100%}.ca[data-t=venues] .ca-phw{background:#211d1a}
 }
+@media (min-width:760px) and (max-width:1080px) and (max-height:900px){.cv-k svg{display:none}.cv-n{margin-top:12px}.cv-la:last-of-type{display:none}.cv-w button:nth-of-type(n+4){display:none}.ca .cv-t h2{font-size:62px}}
