@@ -2565,3 +2565,9 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 #fthSpot.muted .fthTapHint{display:block}
 #fthJbBtn{position:fixed;right:10px;top:calc(96px + env(safe-area-inset-top,0px));z-index:58;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#1c1a2e;color:#F2C462;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
 #fthJbBtn svg{width:22px;height:22px}
+.fthHol{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;margin:0 0 8px}
+.fthCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:4px}
+.fthXCard{background:#FFFDF6;border:1px solid #E8DCC0;border-top:4px solid #D9485F;border-radius:10px;padding:10px 12px;transform:rotate(var(--r));box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.fthXCard:nth-child(3n+2){border-top-color:#3FA34D}.fthXCard:nth-child(3n){border-top-color:#C59BEA}
+.fthXCard b{display:block;color:#7A2E2A;font-size:13px;margin-bottom:4px}.fthXCard p{margin:0;font-size:13px;line-height:1.4;color:#3A2E24}
+html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[data-hc-theme=dark] .fthXCard p{color:#E8E2D4}html[data-hc-theme=dark] .fthXCard b{color:#F2C462}

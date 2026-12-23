@@ -10,7 +10,7 @@
      imagines it is she photographs. Kind, never crude.
    Everything switches itself off after 5 January. */
 const FTH={day:'2027-01-04',from:'2026-12-23',to:'2027-01-05',xmas:'2026-12-25',nye:'2026-12-31',ny:'2027-01-01'};
-const FTH_PREV=/[?&]fourth=preview\b/.test(location.search);const fthT=()=>FTH_PREV?FTH.day:(G&&G.today);
+const FTH_PV=(location.search.match(/[?&]fourth=(preview|\d{4}-\d\d-\d\d)\b/)||[])[1]||null;const FTH_PREV=!!FTH_PV;const FTH_PDAY=FTH_PV==='preview'?'2027-01-04':FTH_PV;const fthT=()=>FTH_PREV?FTH_PDAY:(G&&G.today);
 const fthOn=()=>!!(G&&fthT()>=FTH.from&&fthT()<=FTH.to);
 const fthLeft=()=>Math.max(0,Math.round((new Date(FTH.day+'T12:00:00Z')-new Date(fthT()+'T12:00:00Z'))/864e5));
 const FTH_WHO={bill:'Barnacle Bill',gary:'Gary',crumb:'Mrs Crumb',hobbs:'Hobbs',nell:'Nell',lenny:'Lenny',fergus:'Fergus',pike:'Miss Pike',oldtom:'Old Tom',crab:'Crab',pell:'Pell',fence:'The fence'};
@@ -125,7 +125,7 @@ function fthCard(){if(!fthOn())return '';const t=fthT(),me=G.players[S.me],m=L()
   if(t===FTH.xmas){const n=fthCrackers(),gk='xm26_town',got=me.claimed.has(gk);
     return `<div class="card fthCard xmas"><canvas class="fthCv" data-mode="snow" aria-hidden="true"></canvas><div class="fthIn"><small>The Rusty Anchor · Christmas Day</small><h3>Merry Christmas, captain</h3>
      ${say('bill',"The whole town's here. Fish pie for everyone. Gary's had three. Nobody's to mention the Fourth till Boxing Day.")}
-     <div class="row"><button class="btn primary" data-act="fthCracker" ${n>=3?'disabled':''}>Pull a cracker${n<3?` (${3-n} left)`:''}</button>${got?'<span class="fthGot">Present opened</span>':`<button class="btn" data-act="fthGift" data-k="${gk}" data-g="250" data-note="From the whole town. Gary signed it twice.">Open the town's present</button>`}</div></div></div>`;}
+     <div class="row"><button class="btn primary" data-act="fthCracker" ${n>=3?'disabled':''}>Pull a cracker${n<3?` (${3-n} left)`:''}</button><button class="btn" data-act="fthCards">Open your Christmas cards</button>${got?'<span class="fthGot">Present opened</span>':`<button class="btn" data-act="fthGift" data-k="${gk}" data-g="250" data-note="From the whole town. Gary signed it twice.">Open the town's present</button>`}</div></div></div>`;}
   if(t===FTH.nye){const after=m>=1440;const gk='ny27_res';
     return `<div class="card fthCard ${after?'nyfire':'nye'}"><canvas class="fthCv" data-mode="${after?'fire':'stars'}" aria-hidden="true"></canvas><div class="fthIn"><small>New Year's Eve at the Rusty Anchor</small>
      ${after?`<h3>Happy New Year!</h3>${say('gary',"2027. Same gull. Bigger nest. Three days till the Fourth. I've told no one. I've told everyone.")}${me.claimed.has(gk)?`<p class="fthGot">Resolution: ${esc((()=>{try{return localStorage.getItem('fth_res_'+S.me)||'made';}catch(e){return 'made';}})())}</p>`:'<button class="btn primary" data-act="fthResPick">Make a resolution</button>'}`
@@ -288,7 +288,7 @@ setInterval(()=>{try{if(G&&fthT()!==FTH.day)fthSpotClose();}catch(e){}},5000);
 
 /* ---------- preview mode (?fourth=preview): shows 4 Jan today, pays nothing, saves nothing ---------- */
 if(FTH_PREV){['fthGift','fthCracker','fthResolve'].forEach(k=>{const f=ACT[k];if(f)ACT[k]=function(){toast('Preview of the Fourth: no doubloons in a preview. The real ones arrive on 4 January.');};});
-  {const _c=fthCard;fthCard=function(){const h=_c.apply(this,arguments);return h?`<div class="fthPrevBar">Preview of Monday 4 January. Your DMs still count as normal; no Fourth rewards are paid.</div>`+h:h;};}}
+  {const _c=fthCard;fthCard=function(){const h=_c.apply(this,arguments);return h?`<div class="fthPrevBar">Preview of ${esc(new Date(FTH_PDAY+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}. Your DMs still count as normal; no event rewards are paid.</div>`+h:h;};}}
 
 /* ---------- the gale: wind-driven rain in three depths, gusts that lean it hard, spray streaks ---------- */
 function fthGale(c,w,h,t,n){const gust=.55+Math.sin(t/1700)*.35+Math.sin(t/430)*.12;const s=t/1000;
@@ -329,7 +329,7 @@ const FTH_BOSS={id:'followupocalypse',name:'The Follow-Upocalypse',title:'Bringe
   lines:{start:"I am the Fourth. Thirty follow-ups. Two quotes. One meeting. NO MERCY.",p75:"That follow-up was supposed to stay OVERDUE!",p50:"Stop replying to people! That's how they become clients!",
     p25:"Fine! Take your meeting! See if I care. (I care.)",dead:"Curse you, crew... I'll be back. Next first Monday back..."}};
 try{if(typeof ALL_BOSSES!=='undefined')ALL_BOSSES[FTH_BOSS.id]=FTH_BOSS;}catch(e){}
-{const _bfF=bossFor;bossFor=function(date){try{if(date===FTH.day||(FTH_PREV&&date===L().date))return FTH_BOSS;}catch(e){}return _bfF.apply(this,arguments);};}
+{const _bfF=bossFor;bossFor=function(date){try{if(date===FTH.day||(FTH_PREV&&FTH_PDAY===FTH.day&&date===L().date))return FTH_BOSS;}catch(e){}return _bfF.apply(this,arguments);};}
 
 /* ---------- the whole game goes dark on the Fourth (your saved light/dark choice is left alone and comes back on the 5th) ---------- */
 if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}};
@@ -359,3 +359,50 @@ function fthJbBtn(){try{const want=G&&fthT()===FTH.day&&!document.getElementById
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>';
   b.onclick=()=>{try{sessionStorage.removeItem('fth_jb_closed');}catch(e){}b.remove();fthSpotOpen(false);};document.body.appendChild(b);}catch(e){}}
 setInterval(fthJbBtn,1000);
+
+/* ============================== STAGE 1: CHRISTMAS AND THE HOLIDAY (25 Dec to 3 Jan) ============================== */
+const FTH_HOL={from:'2026-12-25',to:'2027-01-03'};
+const fthOnHol=()=>{try{const d=fthT();return d>=FTH_HOL.from&&d<=FTH_HOL.to&&(FTH_PREV||!isWork(G.today));}catch(e){return false;}};
+// the Harbour card says you're away
+{const _cH=fthCard;fthCard=function(){const h=_cH.apply(this,arguments);try{if(h&&fthOnHol())return h.replace('<div class="fthIn">','<div class="fthIn"><p class="fthHol">Crew on holiday · back Monday 4 January</p>');}catch(e){}return h;};}
+// a Christmas card from every character
+const FTH_CARDS=[
+ ['bill',"To my two best customers. Merry Christmas. Your tab is frozen until the New Year, out of respect. Then it thaws. Violently."],
+ ['nell',"Dearest captains, I've wrapped your presents in the newspaper about you. It's the nicest thing I've printed. Love, Nell. P.S. It's mostly about Gary."],
+ ['gary',"MERRY CHRISTMAS. I ate the mince pies you left out for Santa. Santa understands. Santa is a gull now."],
+ ['hobbs',"Season's greetings. The harbour is closed until 4 January. Rest. Hydrate. Do not look at the pipeline. I've covered it with a tarp."],
+ ['crumb',"Mrs Crumb's Christmas pudding. There's a doubloon in it somewhere. Possibly two. Possibly a tooth. Enjoy, my loves."],
+ ['pike',"Merry Christmas. Your holiday homework is to do nothing at all. I will be checking. Neatly."],
+ ['oldtom',"I've seen sixty Christmases at sea. This is my favourite one on land. Keep the fire in, lads. A storm's coming. Not yet. Soon."],
+ ['lenny',"Got you a present. It's a rope. It's the same rope. Merry Christmas."],
+ ['fergus',"Merry Christmas from the lighthouse. I've put the light on festive mode. It's the same light. I've told everyone it's festive."],
+ ['crab',"From under the jetty: Merry Christmas. My cousin the lobster sends nothing. As usual."],
+ ['pell',"I've lent the town 300 pens for Christmas cards. I want them all back by the 4th. All of them."],
+ ['fence',"Merry Christmas. No questions about where the tree came from. It's a lovely tree. Let's leave it there."],
+ ['bill',"Forbidden Elegance sent the Anchor a Christmas card. I've put it behind the bar. Face down. For everyone's safety."]];
+ACT.fthCards=()=>{const nm=w=>FTH_WHO[w]||w;openModal(`<h2>Your Christmas cards</h2><p class="muted">From everyone in the harbour.</p><div class="fthCards">${FTH_CARDS.map(([w,l],i)=>`<div class="fthXCard" style="--r:${(i%2?1:-1)*(.6+(i%3)*.4)}deg"><b>${esc(nm(w))}</b><p>${esc(l)}</p></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="closeModal">Merry Christmas</button></div>`);try{SND.pop();}catch(e){}};
+if(!ACT.closeModal)ACT.closeModal=()=>closeModal();
+// gentle snow between the years: decorations come down after the 26th, the snow stays till the storm
+{const _tnS=themeNow;themeNow=function(){const r=_tnS.apply(this,arguments);try{const d=(G&&fthT())||THEME.date;if(d>='2026-12-27'&&d<='2027-01-03')THEME.snow=true;}catch(e){}return r;};
+  setInterval(()=>{try{const d=G&&fthT();if(d>='2026-12-27'&&d<='2027-01-03'&&!THEME.snow)THEME.snow=true;}catch(e){}},2000);}
+// a Christmas tree with presents on the quay, 25 and 26 December
+addLayer('world','fthXmasTree',(c,t)=>{const x=30,y=104;c.save();c.translate(x,y);c.scale(.62,.62);
+  try{drawTreeSmall(c,0,0,t);}catch(e){}c.restore();
+  const box=(bx,by,w,h,col,rib)=>{rr(c,bx,by-h,w,h,.6,col);R(c,bx+w/2-.5,by-h,1,h,rib);R(c,bx,by-h/2-.5,w,1,rib);disc(c,bx+w/2-.9,by-h-.6,.9,rib);disc(c,bx+w/2+.9,by-h-.6,.9,rib);};
+  box(x-13,y,6,4.5,'#D9485F','#F2C462');box(x+6,y,5,4,'#3F7CC9','#F4EFE4');box(x-6,y+1,4.5,3.5,'#3FA34D','#D9485F');box(x+1,y+1.2,5.5,3,'#C59BEA','#F2C462');
+  const tw=(Math.sin(t/300)+1)/2;disc(c,x,y-16,1.2,`rgba(255,226,120,${.6+.4*tw})`);},
+  {z:6,scenes:['harbour'],when:()=>{try{const d=fthT();return G&&(d==='2026-12-25'||d==='2026-12-26');}catch(e){return false;}}});
+// Christmas dinner at the Rusty Anchor
+if(typeof drawTavern==='function'){const _dtX=drawTavern;drawTavern=function(cv,t){_dtX.apply(this,arguments);try{if(!G||fthT()!==FTH.xmas)return;const c=cv.getContext('2d');c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);
+    const now=performance.now();R(c,62,170,2.4,10,'#4A2E1C');R(c,150,170,2.4,10,'#4A2E1C');rr(c,56,163,100,8,2,'#7A4E30');rr(c,54,161,104,4,2,'#F4EFE4');R(c,54,164,104,1.2,'#D9485F');
+    ell(c,86,158,11,5.2,'#C9803A');ell(c,86,156.4,8.6,3.6,'#E0A055');ell(c,77,160,3,1.6,'#B26A2A');disc(c,74.6,159.2,1.2,'#F4EFE4');disc(c,97.6,159.2,1.2,'#F4EFE4');ell(c,86,162.4,14,1.6,'#E8E2D4');
+    disc(c,120,157.2,5,'#5A2E1C');ell(c,120,154,4.4,1.6,'#F4EFE4');disc(c,119,152.4,.9,'#2F7A52');disc(c,121,152.4,.9,'#2F7A52');disc(c,120,152,.7,'#D9485F');
+    const f=.6+.4*Math.sin(now/90);c.fillStyle=`rgba(120,170,255,${.5*f})`;c.beginPath();c.moveTo(116,154);c.quadraticCurveTo(120,146-2*f,124,154);c.fill();
+    [[104,160,'#D9485F'],[136,160,'#3F7CC9'],[146,160,'#3FA34D']].forEach(([x,y,col])=>{rr(c,x-4,y-1.4,8,2.8,1.2,col);R(c,x-1.6,y-1.4,.6,2.8,'#F2C462');R(c,x+1,y-1.4,.6,2.8,'#F2C462');});
+    [[66,155],[142,155]].forEach(([x,y])=>{rr(c,x-.8,y,1.6,5,.4,'#F4EFE4');const fl=.7+.3*Math.sin(now/70+x);ell(c,x,y-1.2,.8,1.6*fl,'#FFD27A');});
+    txt(c,'Christmas Dinner',106,142,'#FFE7A0',5,'center');c.restore();}catch(e){}};}
+/* previews follow the preview date for Christmas decorations and snow too */
+if(FTH_PREV){if(typeof festiveFor==='function'){const _ff=festiveFor;festiveFor=function(){return _ff.call(this,FTH_PDAY);};}
+  if(typeof xmasNowSafe==='function'){xmasNowSafe=function(){try{return inXmas(FTH_PDAY);}catch(e){return false;}};}
+  {const _tnP=themeNow;themeNow=function(){const r=_tnP.apply(this,arguments);try{THEME.festive=festiveFor(FTH_PDAY);THEME.snow=THEME.festive==='christmas'||(FTH_PDAY>='2026-12-27'&&FTH_PDAY<='2027-01-03');if(FTH_PDAY===FTH.day)THEME.weather='storm';}catch(e){}return r;};}
+  try{themeNow();}catch(e){}}
