@@ -713,20 +713,22 @@ if(typeof CP_HAT!=='undefined'&&CP_HAT.tricorn){const _ct=CP_HAT.tricorn;CP_HAT.
 
 /* ---------- THERE IS NO LIGHT: light mode is refused all Storm Season, with escalating heckles ---------- */
 const FTH_NOLIGHT=[
- ['gary',"THERE IS NO LIGHT. Only the storm."],
- ['bill',"Light mode? In THIS weather? I'll pour you a grog instead. It's also dark."],
- ['hobbs',"The sun has been confiscated until February. Procedure. Sorry. Not sorry."],
- ['nell',"Tomorrow's front page: CAPTAIN TRIES TO TURN ON THE SUN. SUN SAYS NO."],
- ['pike',"Light mode is a privilege, not a right. You have a storm to finish. Neatly."],
- ['fergus',"I've got the only bulb in the harbour and it's in the lighthouse. You can't have it."],
- ['gary',"You want light? Send a DM. Lightning's the only light we've got."],
- ['bill',"The light switch is behind the bar. Next to the other thing. You don't want to go back there."],
- ['oldtom',"Sixty years at sea, lad. Never once found the light switch. Stop looking."],
- ['crab',"From under the jetty: it's dark down here too. Get used to it."],
- ['pell',"I can rent you some daylight. It'll be back in stock on 1 February. Cherry blossom pricing."],
- ['gary',"Daylight's cancelled. Try again in Cherry Blossom season."]];
-const FTH_NOLIGHT_MAD=["STOP. TOUCHING. THE SUN BUTTON.","The storm heard you. The storm is ANGRY now.","Fine. Have some light. (It's lightning.)"];
-let FTH_NL=0,FTH_NLT=0,FTH_NLI=Math.floor(Math.random()*12);
+ ['gary',"THERE IS NO LIGHT. THERE IS ONLY THE GRIND."],
+ ['bill',"Light mode? The storm ate the sun. I watched it. It didn't even chew."],
+ ['hobbs',"Light is a weakness. The storm has removed it. You're welcome."],
+ ['pike',"You don't need light. You need forty more DMs. Sit down."],
+ ['oldtom',"I've sailed through hurricanes with my eyes shut. You can send a DM in the dark."],
+ ['fergus',"The lighthouse is off. Even the lighthouse is grinding."],
+ ['gary',"The sun's been sunk. Same as that boss will be. Back to work."],
+ ['bill',"Darkness is free. Light costs a client. Go and get one."],
+ ['crab',"No light under the jetty either. We don't need it. We have rage."],
+ ['gary',"Light is for February. January is for war."],
+ ['hobbs',"Every time someone presses that button, a follow-up goes overdue. Stop it."],
+ ['fence',"I can get you light. It's stolen. From the sun. The sun wants it back."],
+ ['nell',"I asked the sky for light. It threw lightning at me. I respect it."],
+ ['oldtom',"The dark doesn't care if you're scared. Neither does the pipeline. Send it."]];
+const FTH_NOLIGHT_MAD=["STOP. TOUCHING. THE SUN BUTTON.","You woke the storm. Hope you're happy.","THE STORM DOES NOT NEGOTIATE.","Fine. Here's your light. (It's lightning.)"];
+let FTH_NL=0,FTH_NLT=0,FTH_NLI=Math.floor(Math.random()*14);
 function fthNoLight(){const now=Date.now();if(now-FTH_NLT>60000)FTH_NL=0;FTH_NLT=now;FTH_NL++;
   let who,line;if(FTH_NL>=3){who='gary';line=FTH_NOLIGHT_MAD[Math.min(FTH_NOLIGHT_MAD.length-1,FTH_NL-3)];}else{const q=FTH_NOLIGHT[(FTH_NLI++)%FTH_NOLIGHT.length];who=q[0];line=q[1];}
   toast(`<b>${esc(FTH_WHO[who]||who)}:</b> ${esc(line)}`,'joke',4200);try{VOX.say(who,line);}catch(e){}
