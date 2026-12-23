@@ -2574,7 +2574,7 @@
     const C = [
       { k: 'cove-valley', n: 'Cove Valley', t: 'Cabins in the wild, Devon', bg: '#1f2a22' },
       { k: 'scarlett-strings', n: 'Scarlett Strings', t: 'Wedding violinist, North East', bg: '#3a0b15' },
-      { k: 'louise-walsh', n: 'Louise Walsh', t: 'Interior designer, Australia', bg: '#e9e5de' },
+      // Louise Walsh (louise-walsh, 'Interior designer, Australia', #e9e5de) returns once her photos are self-hosted and she has agreed
       { k: 'aurora-valley', n: 'Aurora Valley', t: 'Wedding venue, Canada', bg: '#e8e1d6' }
     ];
     const sec = d.createElement('section');
