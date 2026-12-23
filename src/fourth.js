@@ -336,7 +336,7 @@ try{if(typeof ALL_BOSSES!=='undefined')ALL_BOSSES[FTH_BOSS.id]=FTH_BOSS;}catch(e
 {const _bfF=bossFor;bossFor=function(date){try{if(date===FTH.day||(FTH_PREV&&FTH_PDAY===FTH.day&&date===L().date))return FTH_BOSS;}catch(e){}return _bfF.apply(this,arguments);};}
 
 /* ---------- the whole game goes dark on the Fourth (your saved light/dark choice is left alone and comes back on the 5th) ---------- */
-if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}};
+if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthSzn();}catch(e){return false;}};
   hcTheme=function(){return isF()?'dark':_hcT.apply(this,arguments);};
   setInterval(()=>{try{const want=hcTheme();if(document.documentElement.getAttribute('data-hc-theme')!==want)hcApply(want);}catch(e){}},1000);}
 
@@ -710,3 +710,27 @@ if(typeof CP_HAT!=='undefined'&&CP_HAT.tricorn){const _ct=CP_HAT.tricorn;CP_HAT.
   if(pl.hat==='hat_lightningrod'){R(c,x+3.7,y-4.6,.6,3,'#8A95A3');disc(c,x+4,y-5,.8,'#C9D2DC');R(c,x-.8,y+1.9,9.6,.45,'#F2C462');
     if(Math.sin(tt/70)+Math.sin(tt/190)>.6){line(c,x+4.6,y-5.2,x+5.8,y-6.1,'#FFE27A',.32);line(c,x+3.4,y-5.2,x+2.3,y-6.1,'#FFE27A',.32);}}
   if(pl.coat==='coat_battlejacket'){[[x+1.1,y+6.4],[x+1.6,y+6.1],[x+6.4,y+6.1],[x+6.9,y+6.4]].forEach(([sx,sy])=>disc(c,sx,sy,.28,'#C9D2DC'));R(c,x+.9,y+8.9,.9,.9,'#D9485F');R(c,x+6.3,y+8.9,.9,.9,'#F2C462');}}catch(e){}return r;};}
+
+/* ---------- THERE IS NO LIGHT: light mode is refused all Storm Season, with escalating heckles ---------- */
+const FTH_NOLIGHT=[
+ ['gary',"THERE IS NO LIGHT. Only the storm."],
+ ['bill',"Light mode? In THIS weather? I'll pour you a grog instead. It's also dark."],
+ ['hobbs',"The sun has been confiscated until February. Procedure. Sorry. Not sorry."],
+ ['nell',"Tomorrow's front page: CAPTAIN TRIES TO TURN ON THE SUN. SUN SAYS NO."],
+ ['pike',"Light mode is a privilege, not a right. You have a storm to finish. Neatly."],
+ ['fergus',"I've got the only bulb in the harbour and it's in the lighthouse. You can't have it."],
+ ['gary',"You want light? Send a DM. Lightning's the only light we've got."],
+ ['bill',"The light switch is behind the bar. Next to the other thing. You don't want to go back there."],
+ ['oldtom',"Sixty years at sea, lad. Never once found the light switch. Stop looking."],
+ ['crab',"From under the jetty: it's dark down here too. Get used to it."],
+ ['pell',"I can rent you some daylight. It'll be back in stock on 1 February. Cherry blossom pricing."],
+ ['gary',"Daylight's cancelled. Try again in Cherry Blossom season."]];
+const FTH_NOLIGHT_MAD=["STOP. TOUCHING. THE SUN BUTTON.","The storm heard you. The storm is ANGRY now.","Fine. Have some light. (It's lightning.)"];
+let FTH_NL=0,FTH_NLT=0,FTH_NLI=Math.floor(Math.random()*12);
+function fthNoLight(){const now=Date.now();if(now-FTH_NLT>60000)FTH_NL=0;FTH_NLT=now;FTH_NL++;
+  let who,line;if(FTH_NL>=3){who='gary';line=FTH_NOLIGHT_MAD[Math.min(FTH_NOLIGHT_MAD.length-1,FTH_NL-3)];}else{const q=FTH_NOLIGHT[(FTH_NLI++)%FTH_NOLIGHT.length];who=q[0];line=q[1];}
+  toast(`<b>${esc(FTH_WHO[who]||who)}:</b> ${esc(line)}`,'joke',4200);try{VOX.say(who,line);}catch(e){}
+  const b=document.getElementById('themeBtn');if(b){b.classList.remove('fthNo');void b.offsetWidth;b.classList.add('fthNo');}
+  if(FTH_NL>=3)try{fthStrikeNow(FTH_NL>=5?3:1);}catch(e){}}
+if(typeof hcSwitch==='function'){const _hcS=hcSwitch;hcSwitch=function(){try{if(G&&fthSzn())return fthNoLight();}catch(e){}return _hcS.apply(this,arguments);};}
+{const _hcSet=ACT.hcSet;if(_hcSet)ACT.hcSet=d=>{try{if(G&&fthSzn()&&d&&d.v==='light')return fthNoLight();}catch(e){}return _hcSet(d);};}
