@@ -260,15 +260,25 @@ ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
 
 /* ---------- Bill's jukebox: Metallica's official YouTube video, docked so re-renders don't stop it ---------- */
 const FTH_YT='6xjJ2XIbGRk',FTH_SPOTIFY='https://open.spotify.com/track/6NwbeybX6TDtXlpXvnUOZC';
-function fthSpotClose(){const d=document.getElementById('fthSpot');if(d)d.remove();}
-ACT.fthSpot=()=>{if(document.getElementById('fthSpot')){fthSpotClose();render();return;}
-  if(FTHA.on)fthMusicStop();
-  const d=document.createElement('div');d.id='fthSpot';
-  d.innerHTML=`<div class="fthSpotTop"><b>Barnacle Bill's jukebox</b><span><button type="button" class="fthMini" aria-label="Shrink the jukebox">–</button><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
-   <div class="fthVid"><iframe title="Metallica: Master of Puppets (official video)" src="https://www.youtube-nocookie.com/embed/${FTH_YT}?playsinline=1&rel=0&modestbranding=1" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+function fthYT(func,args){const f=document.querySelector('#fthSpot iframe');if(!f)return;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}catch(e){}}
+function fthSpotClose(user){const d=document.getElementById('fthSpot');if(d)d.remove();if(user)try{sessionStorage.setItem('fth_jb_closed','1');}catch(e){}}
+function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.on)fthMusicStop();
+  const d=document.createElement('div');d.id='fthSpot';if(auto)d.classList.add('muted');
+  const q=`playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`+(auto?'&autoplay=1&mute=1':'');
+  d.innerHTML=`<div class="fthSpotTop"><b>Barnacle Bill's jukebox</b><em class="fthTapHint">Tap anywhere for sound</em><span><button type="button" class="fthMini" aria-label="Shrink the jukebox">–</button><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
+   <div class="fthVid"><iframe title="Metallica: Master of Puppets (official video)" src="https://www.youtube-nocookie.com/embed/${FTH_YT}?${q}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
    <a class="fthSpotLink" href="${FTH_SPOTIFY}" target="_blank" rel="noopener">Or open it in Spotify</a>`;
-  d.querySelector('.fthX').onclick=()=>{fthSpotClose();render();};
+  d.querySelector('.fthX').onclick=e=>{e.stopPropagation();fthSpotClose(true);render();};
   d.querySelector('.fthMini').onclick=e=>{const m=d.classList.toggle('mini');e.currentTarget.textContent=m?'+':'–';e.currentTarget.setAttribute('aria-label',m?'Show the jukebox':'Shrink the jukebox');};
-  document.body.appendChild(d);render();};
+  const f=d.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'fthjb'}),'*');}catch(e){}});
+  document.body.appendChild(d);
+  if(auto){const wake=()=>{if(!document.getElementById('fthSpot'))return done();fthYT('unMute');fthYT('setVolume',[85]);fthYT('playVideo');d.classList.remove('muted');done();};
+    const done=()=>{removeEventListener('pointerdown',wake,true);removeEventListener('keydown',wake,true);};
+    addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);}
+  try{render();}catch(e){}}
+ACT.fthSpot=()=>{if(document.getElementById('fthSpot')){fthSpotClose(true);render();return;}fthSpotOpen(false);};
+// on the Fourth the jukebox opens by itself when the game loads (once per visit, not if closed, not if sound is off)
+(function fthAutoJukebox(){let n=0;const iv=setInterval(()=>{n++;try{if(!G||!S.me){if(n>60)clearInterval(iv);return;}clearInterval(iv);
+  if(G.today!==FTH.day||S.sound===false)return;let closed=false;try{closed=sessionStorage.getItem('fth_jb_closed')==='1';}catch(e){}if(closed)return;fthSpotOpen(true);}catch(e){clearInterval(iv);}},1000);})();
 // off the Fourth, the jukebox packs itself away
 setInterval(()=>{try{if(G&&G.today!==FTH.day)fthSpotClose();}catch(e){}},5000);

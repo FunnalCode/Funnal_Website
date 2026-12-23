@@ -2551,3 +2551,7 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 #fthSpot.mini .fthVid{height:1px;aspect-ratio:auto;opacity:.01}
 #fthSpot.mini .fthSpotLink{display:none}
 #fthSpot .fthSpotLink{display:block;text-align:center;color:rgba(246,240,225,.78);font-size:13px;padding:6px 0 2px}
+#fthSpot .fthTapHint{display:none;font-style:normal;font-size:12px;color:#1c1a2e;background:#F2C462;border-radius:999px;padding:3px 9px;margin-left:auto;margin-right:6px}
+#fthSpot.muted .fthTapHint{display:inline-block;animation:fthPulse 1.4s ease-in-out infinite}
+@keyframes fthPulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#fthSpot.muted .fthTapHint{animation:none}}
