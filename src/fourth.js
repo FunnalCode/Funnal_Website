@@ -1087,3 +1087,29 @@ setInterval(()=>{try{if(!G||!S.me||!fthBroken()||FTH_BROKE_SHOWN)return;const k=
 {const _slB=slogCardHtml;slogCardHtml=function(){const h=_slB.apply(this,arguments);try{if(!fthBroken())return h;
   return `<div class="card slCard broken"><div class="slCardIn"><small class="slKick">Storm Season · over</small><p class="fthSay slSay"><b>Lenny:</b> "Kettle's on. You did it."</p><h3>The storm has broken</h3><p>The Thunder Serpent is sunk. Cherry Blossom starts tomorrow.</p><div class="row"><button class="btn primary" data-act="fthRecap">See the Storm Season recap</button><button class="btn" data-act="slogOpen">Open the Storm Log</button></div></div></div>`;}catch(e){return h;}};}
 Object.assign(FTH_HEAD,{'2027-02-01':'THE STORM IS OVER. BLOSSOM SPOTTED ON THE PIER. GARY "NOT CRYING"'});
+
+/* ============================== The Sunday Storm Report: the Herald's Sunday special in Storm Season ============================== */
+const FTH_REVIEW=["{L} sent {N} fewer DMs than {W} this week. I've seen more effort from the cat, and the cat's been asleep since Tuesday.",
+ "One star for {L}. Turned up, sat down, sent the odd DM, ordered a lemonade. Would not recommend.",
+ "{L}: all hat, no cannon. {N} DMs behind. Next round's on you, and I'm watering it down.",
+ "I've reviewed {L}'s week. It was short, mostly blank and smelled faintly of excuses. Like Gary's diary.",
+ "{L} lost to {W} by {N}. In this pub we call that a sinking. At sea we call it lunch.",
+ "{L}, love. {N} behind. Forbidden Elegance has sent more messages than you this week, and they're a photographer.",
+ "Barnacle Bill's verdict on {L}: sharpen up, wake up, DM up. Two stars, and one of those is for turning up."];
+function fthStormReport(){const day=fthT();if(!fthSzn()||fthWday()!==0||day===FTH.day)return '';
+  // the week Monday to Saturday (a preview shows this week so far, from the real logs)
+  const from=FTH_PREV?weekStart(G.today):weekStart(addDays(day,-1)),to=FTH_PREV?G.today:addDays(day,-1);const dates=[];for(let d=from;d<=to;d=addDays(d,1))dates.push(d);
+  const per=G.P.map(p=>({p,n:dates.reduce((a,d)=>a+((G.days[d]&&G.days[d].p[p]&&G.days[d].p[p].d)||0),0)})).sort((a,b)=>b.n-a.n);
+  const team=dates.reduce((a,d)=>a+((G.days[d]&&G.days[d].team)||0),0),hit=dates.filter(d=>{const D=G.days[d];return D&&D.target>0&&D.team>=D.target;}).length;
+  let best=null;dates.forEach(d=>{const D=G.days[d];if(D&&D.team&&(!best||D.team>best.n))best={d,n:D.team};});
+  const W=G.weeks&&G.weeks[from];const wb=FTH_WEEKLY[weekStart(addDays(day,-1))]||(W&&W.boss);
+  let rev;if(!per.length||per[0].n===0)rev="Nobody sent a thing all week. I've given the Storm Report to the cat to review. The cat gave it no stars and sat on it.";
+  else if(per.length>1&&per[0].n===per[per.length-1].n)rev="Dead heat. Exactly the same, both of you. I'm reviewing you together: one star each, for being boring.";
+  else{const L=per[per.length-1],Wn=per[0];rev=FTH_REVIEW[(h32(from+'rev')>>>0)%FTH_REVIEW.length].replace(/\{L\}/g,pname(L.p)).replace(/\{W\}/g,pname(Wn.p)).replace(/\{N\}/g,fmtN(Wn.n-L.n));}
+  const wkNo=Math.round((Date.parse(weekStart(addDays(day,-1))+'T12:00:00Z')-Date.parse('2027-01-04T12:00:00Z'))/6048e5)+1;
+  return `<section class="hStorm"><div class="hStormHead"><small>Special edition · Week ${wkNo} of Storm Season</small><h2>THE SUNDAY STORM REPORT</h2></div>
+   <div class="hStormNums"><div><b>${fmtN(team)}</b><small>crew DMs</small></div><div><b>${hit}/${dates.length}</b><small>targets hit</small></div><div><b>${best?fmtN(best.n):'0'}</b><small>best day${best?' ('+esc(new Date(best.d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long'}))+')':''}</small></div></div>
+   <div class="hStormTable">${per.map((x,i)=>`<div><span>${i===0&&x.n>0&&(per.length<2||x.n>per[1].n)?'⚡ ':''}${esc(pname(x.p))}</span><b>${fmtN(x.n)}</b></div>`).join('')}</div>
+   ${wb?`<p class="hStormBoss">Weekly storm boss: <b>${esc(wb.name)}</b>${W?(W.done?', sunk.':`, ${fmtN(Math.max(0,W.hp-W.dmg))} HP left standing.`):''}</p>`:''}
+   <blockquote class="hStormRev"><p>"${esc(rev)}"</p><small>Barnacle Bill, landlord, the Rusty Anchor</small></blockquote>${FTH_PREV?'<p class="tiny hStormNote">Preview: these are this week\'s real numbers so far.</p>':''}</section>`;}
+{const _hrS=SCREENS.herald;SCREENS.herald=function(){const h=_hrS.apply(this,arguments);try{const r=fthStormReport();if(!r)return h;const k='<div class="cols">';return h.includes(k)?h.replace(k,r+k):h;}catch(e){return h;}};}
