@@ -51,6 +51,9 @@ const FTH_SAY=[
  ['oldtom',"In my day, a wedding photo was a man, a woman and a lot of standing very still. Fully clothed. Mostly."],
  ['pell',"Pell has a frame for Forbidden Elegance. Pell won't say how big. Pell is blushing."],
 ];
+FTH_SAY.push(['bill',"Forbidden Elegance came in asking about a website. I said we've only got the one website, love, and it's for pirates. She winked. I've gone a funny colour."],
+ ['bill',"I've hidden the good tablecloths in case Forbidden Elegance wants to do a shoot here. Not because of the shoot. Because of the tablecloths."],
+ ['bill',"Survive the Fourth and I'll pour you a Forbidden Elegance. It's grog. In a nicer glass. With a wink."]);
 const FTH_DAILY={ // the first time each day you open the game, someone sends word
  '2026-12-23':['hobbs',"OFFICIAL NOTICE. Monday 4 January: everything comes back at once. {n} things are due. The harbour is to remain calm. I am not calm."],
  '2026-12-24':['nell',"Have you HEARD? The Fourth. {n} things due. Quotes! Meetings! Fergus says it's {big}. Merry Christmas, by the way."],
@@ -134,7 +137,8 @@ function fthCard(){if(!fthOn())return '';const t=G.today,me=G.players[S.me],m=L(
   if(t===FTH.day){const gk='fth27_survive';const mine=(G.evs||[]).filter(e=>e.pid===S.me&&L(e.t).date===t).length;
     return `<div class="card fthCard storm"><canvas class="fthCv" data-mode="storm" aria-hidden="true"></canvas><div class="fthIn"><small>Monday 4 January 2027</small><h3 class="fthBig">IT IS HERE</h3>
      <div class="fthTally"><span><b>${c.fu}</b> follow-ups</span><span><b>${c.q}</b> quote${c.q===1?'':'s'}</span><span><b>${c.m}</b> meeting${c.m===1?'':'s'}</span></div>
-     ${say(tvPick(['hobbs','bill','pike','fergus']),tvPick(["Helmets on. Tea made. Follow-ups out. That's the whole procedure.","I've opened early. Not for drinks. For moral support. And drinks.","Begin. Neat handwriting. No talking.","Fish for luck by the door, captain. Take two."]))}
+     ${say('bill',tvPick(["Batten down the hatches. And the trousers. Forbidden Elegance has been seen in town.","I've opened early. Not for drinks. For moral support. And drinks. Mostly drinks.","Thirty follow-ups and a quote. I've had rougher Mondays. Not many. One involved a mermaid. Don't ask.","If you hear screaming, it's Hobbs. Or the follow-ups. Or Forbidden Elegance's photo shoot in my cellar. Probably Hobbs."]))}
+     <div class="row fthMusic"><button class="btn" data-act="fthMusic">${FTHA.on?'Stop the storm music':'Storm music on'}</button><a class="btn" href="https://open.spotify.com/search/Master%20of%20Puppets%20Metallica" target="_blank" rel="noopener">Master of Puppets on Spotify</a></div>
      ${me.claimed.has(gk)?'<span class="fthGot">Survivor\'s rations claimed</span>':mine?`<button class="btn primary" data-act="fthGift" data-k="${gk}" data-g="300" data-note="Survivor's rations: a biscuit, a pen, and 300 doubloons. Pell wants the pen back.">Claim survivor's rations</button>`:'<p class="tiny muted">Log your first follow-up or DM to earn survivor\'s rations.</p>'}</div></div>`;}
   if(t===FTH.to)return `<div class="card fthCard calm"><div class="fthIn"><small>5 January · the morning after</small><h3>We survived the Fourth</h3>
      ${say('nell',"I've told everyone you survived. I've told them you were magnificent. I've added a bit.")}${say('hobbs',"Sandbags can come down. Procedure complete. I'll write a report. Nobody will read it.")}</div></div>`;
@@ -156,9 +160,7 @@ ACT.fthAsk=()=>{const pool=FTH_SAY.slice().sort(()=>Math.random()-.5).slice(0,3)
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const md=cv.dataset.mode;const s=t/1000;
     if(md==='clouds'||md==='storm'){for(let i=0;i<6;i++){const x=((i*97+s*(md==='storm'?14:6))%(w+160))-80,y=12+(i%3)*18;c.fillStyle=md==='storm'?'rgba(30,34,52,.35)':'rgba(255,255,255,.12)';
         c.beginPath();c.ellipse(x,y,60,16,0,0,7);c.ellipse(x+34,y-6,40,14,0,0,7);c.fill();}
-      if(md==='storm'){const fl=(Math.sin(s*1.7)+Math.sin(s*3.1))>1.85;if(fl){c.fillStyle='rgba(255,255,240,.25)';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,250,210,.9)';c.lineWidth=2;c.beginPath();
-        let x=w*.7,y=0;c.moveTo(x,y);for(let k=0;k<5;k++){x+=(k%2?12:-10);y+=h/7;c.lineTo(x,y);}c.stroke();}
-        c.strokeStyle='rgba(200,210,235,.35)';c.lineWidth=1;for(let i=0;i<40;i++){const x=(i*53+s*80)%w,y=(i*37+s*260)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+9);c.stroke();}}}
+      if(md==='storm'){fthRain(c,w,h,s,G.today===FTH.day?90:40,.38);if(G.today===FTH.day)fthBolt(c,w,h,t,1);else{const fl=(Math.sin(s*1.7)+Math.sin(s*3.1))>1.85;if(fl){c.fillStyle='rgba(255,255,240,.25)';c.fillRect(0,0,w,h);}}}}
     if(md==='snow'||md==='stars'){for(let i=0;i<50;i++){const x=(i*71.3)%w,y=md==='snow'?((i*43+s*(18+i%5*6))%(h+10))-5:(i*29.7)%h;
       c.fillStyle=md==='snow'?'rgba(255,255,255,.55)':`rgba(255,250,220,${.3+.5*Math.abs(Math.sin(s*1.3+i))})`;c.beginPath();c.arc(x+(md==='snow'?Math.sin(s+i)*4:0),y,md==='snow'?1.6+(i%3)*.6:1.1,0,7);c.fill();}}
     if(md==='fire'){if(t-last>650){last=t;const x=w*(.15+Math.random()*.7),y=h*(.2+Math.random()*.35),col=['#F2C462','#E8604C','#7FD1C7','#C59BEA','#FFFFFF'][Math.floor(Math.random()*5)];
@@ -186,10 +188,17 @@ function fthNotice(){if(!fthOn()||!S.me)return;const t=G.today;const k='fth_seen
 {const _rFTH=render;let done='';render=function(){const r=_rFTH.apply(this,arguments);try{if(G&&S.me&&done!==G.today){done=G.today;fthNotice();}}catch(e){}return r;};}
 
 /* ---------- Bill talks about it too ---------- */
+const FTH_BILL_RUDE=["Forbidden Elegance? I had a look at the portfolio. I've had to have a sit down. And a grog. And another sit down.",
+ "She asked if the Anchor does 'tasteful'. I said love, I've got a tankard shaped like a mermaid. That's as tasteful as we get.",
+ "Forbidden Elegance does weddings. Mostly the bit after the speeches, from what I hear. I've stopped hearing.",
+ "If the Fourth goes badly I'm booking Forbidden Elegance. Always wanted my portrait done. In a towel. A small towel.",
+ "The wife asked what Forbidden Elegance is. I said it's a type of fish. She's ordered two pounds of it.",
+ "Thirty things due on the Fourth? Forbidden Elegance gets more enquiries than that before breakfast. Allegedly. Nell told me. Nell knows things.",
+ "I offered Forbidden Elegance a booth in the back for a shoot. She said the lighting was 'too honest'. I've never been so flattered."];
 const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","Nell says it's forty quotes. Nell said that about the Kraken. It was a carrier bag.",
  "I've named a cocktail after the Fourth. It's grog. It's just very strong grog.","Someone ordered a Forbidden Elegance. I gave them grog in a nicer glass and didn't ask questions.",
  "The photographer? Forbidden Elegance? I've no idea. I've decided to have no idea. It's lovely.","Whatever happens on the Fourth, the Anchor's open. Unless it floods. Hobbs says it might flood."];
-{const _nlF=tvNextLine;tvNextLine=function(){try{if(fthOn()&&G.today!==FTH.xmas&&Math.random()<.35)return tvPick(FTH_BILL);}catch(e){}return _nlF.apply(this,arguments);};}
+{const _nlF=tvNextLine;tvNextLine=function(){try{if(fthOn()&&G.today!==FTH.xmas&&Math.random()<.45)return tvPick(Math.random()<.55?FTH_BILL_RUDE:FTH_BILL);}catch(e){}return _nlF.apply(this,arguments);};}
 
 /* ---------- what the captains wear: paper crowns at Christmas, party hats at New Year, saucepans on the Fourth ---------- */
 {const _dkFTH=drawKeeper;drawKeeper=function(c,x,y,pid,pl,t,opts={}){const r=_dkFTH.apply(this,arguments);try{if(!G||opts.chicken)return r;const d=G.today;
@@ -197,3 +206,54 @@ const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","N
   else if(d===FTH.nye||d===FTH.ny){const col=pid===G.P[0]?'#C59BEA':'#F2C462';poly(c,[[x+1.6,y+1.4],[x+4,y-6.4],[x+6.4,y+1.4]],col);for(let i=0;i<3;i++)disc(c,x+2.6+i*1.1,y-1.2-i*1.6,.35,'#fff');disc(c,x+4,y-6.6,.8,'#E8604C');}
   else if(d===FTH.day){rr(c,x+.4,y-1.6,7.2,3.2,1.2,'#9AA5B1');R(c,x+.2,y+1,7.6,.8,'#7C8794');R(c,x+7.4,y-.6,2.6,.7,'#5A6470');disc(c,x+2,y-.8,.35,'rgba(255,255,255,.7)');}
   }catch(e){}return r;};}
+
+/* ---------- the storm on the Fourth: lightning across the whole Harbour, rain, thunder ---------- */
+const FTHS={strikes:[],next:0};const fthCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+function fthRain(c,w,h,s,n,a){c.strokeStyle=`rgba(205,215,240,${a})`;c.lineWidth=1.1;c.beginPath();for(let i=0;i<n;i++){const x=((i*53.7+s*140)%(w+40))-20,y=((i*37.3+s*520+i*i)%(h+20))-10;c.moveTo(x,y);c.lineTo(x-5,y+14);}c.stroke();}
+function fthStrikeTick(t){if(G.today!==FTH.day)return;if(!FTHS.next)FTHS.next=t+1200;if(t<FTHS.next)return;
+  const seed=Math.random(),x=.15+Math.random()*.7,big=Math.random()<.45;FTHS.strikes.push({t0:t,seed,x,big});if(FTHS.strikes.length>6)FTHS.strikes.shift();
+  if(Math.random()<.35)FTHS.strikes.push({t0:t+170,seed:seed+.37,x:x+(Math.random()-.5)*.2,big:false});
+  FTHS.next=t+(big?2400:1300)+Math.random()*3200;if(FTHA.on||S.sound)setTimeout(()=>fthThunder(big),250+Math.random()*900);
+  if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
+function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>420)continue;const fade=1-age/420;
+    if(!fthCalm()){c.fillStyle=`rgba(235,240,255,${(k.big?.55:.3)*fade*fade})`;c.fillRect(0,0,w,h);}
+    let r=k.seed;const rnd=()=>{r=(r*9301+49297)%233280/233280;return r;};
+    const path=(x,y,len,ang,steps)=>{const pts=[[x,y]];let px=x,py=y;for(let i=0;i<steps;i++){px+=Math.cos(ang)*len/steps+(rnd()-.5)*len*.32;py+=Math.sin(ang)*len/steps+(rnd()-.3)*len*.04;pts.push([px,py]);}return pts;};
+    const stroke=(pts,width)=>{c.lineCap='round';c.lineJoin='miter';[[width*4.5,`rgba(170,190,255,${.22*fade})`],[width*2,`rgba(220,230,255,${.55*fade})`],[width,`rgba(255,255,250,${fade})`]].forEach(([lw,col])=>{
+      c.lineWidth=lw;c.strokeStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke();});};
+    const main=path(w*k.x,-6,h*(k.big?.92:.55),Math.PI/2+(rnd()-.5)*.3,k.big?12:8);stroke(main,(k.big?2.6:1.6)*scale);
+    const forks=k.big?2:1;for(let f=0;f<forks;f++){const at=main[2+Math.floor(rnd()*(main.length-4))];const dir=rnd()<.5?-1:1;
+      stroke(path(at[0],at[1],h*(.12+rnd()*.14),Math.PI/2+dir*(.55+rnd()*.5),5),(k.big?1.3:.9)*scale);}
+  }}
+// the whole Harbour gets the storm on the Fourth
+let FTH_LAYER=null;
+(function fthStormLoop(){const run=t=>{try{const on=G&&G.today===FTH.day&&S.screen==='harbour'&&!document.hidden;
+  if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
+    fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
+    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.fillStyle='rgba(14,18,34,.10)';c.fillRect(0,0,w,h);fthRain(c,w,h,t/1000,fthCalm()?40:120,.22);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
+  else if(FTH_LAYER)FTH_LAYER.hidden=true;
+  if(FTHA.on&&G&&G.today!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
+/* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
+const FTHA={on:false,timer:null,next:0,step:0,master:null};
+function fthAC(){try{return getAC();}catch(e){return null;}}
+function fthNoise(ac,secs){const b=ac.createBuffer(1,Math.floor(ac.sampleRate*secs),ac.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5+w*.15;}return b;}
+function fthThunder(big){const ac=fthAC();if(!ac)return;const now=ac.currentTime;const src=ac.createBufferSource();src.buffer=fthNoise(ac,big?4.5:3);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(big?900:500,now);lp.frequency.exponentialRampToValueAtTime(120,now+(big?3.5:2.4));
+  const g=ac.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(big?.9:.55,now+.04);g.gain.exponentialRampToValueAtTime(.25,now+.6);g.gain.exponentialRampToValueAtTime(.001,now+(big?4.4:2.9));
+  src.connect(lp);lp.connect(g);g.connect(ac.destination);src.start(now);src.stop(now+(big?4.5:3));}
+// an original fast palm-muted riff in E, with kick and snare: not any real song
+const FTH_RIFF=[[0,1],[0,1],[0,1],[0,1],[3,0],[0,1],[0,1],[5,0],[0,1],[0,1],[0,1],[0,1],[6,0],[5,0],[3,0],[0,1],
+                [0,1],[0,1],[0,1],[0,1],[3,0],[0,1],[7,0],[0,1],[0,1],[0,1],[8,0],[7,0],[5,0],[3,0],[0,1],[0,1]];
+function fthDist(ac){const ws=ac.createWaveShaper(),n=1024,cur=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;cur[i]=Math.tanh(x*7);}ws.curve=cur;ws.oversample='2x';return ws;}
+function fthNote(ac,out,t,semi,muted){const f=82.41*Math.pow(2,semi/12),len=muted?.085:.16;[1,1.4983].forEach((m,i)=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f*m;o.detune.value=i?6:-4;
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(muted?.18:.24,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02);});}
+function fthDrum(ac,out,t,kind){if(kind==='k'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(out);o.start(t);o.stop(t+.18);}
+  else{const s=ac.createBufferSource();s.buffer=fthNoise(ac,.2);const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;const g=ac.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(hp);hp.connect(g);g.connect(out);s.start(t);s.stop(t+.2);}}
+function fthMusicStart(){const ac=fthAC();if(!ac)return;FTHA.on=true;FTHA.master=ac.createGain();FTHA.master.gain.value=.32;const comp=ac.createDynamicsCompressor();FTHA.master.connect(comp);comp.connect(ac.destination);
+  const gtr=ac.createGain();gtr.gain.value=.5;const ds=fthDist(ac);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;gtr.connect(ds);ds.connect(lp);lp.connect(FTHA.master);FTHA.gtr=gtr;
+  FTHA.next=ac.currentTime+.1;FTHA.step=0;const sx=60/196/4;
+  FTHA.timer=setInterval(()=>{while(FTHA.next<ac.currentTime+.25){const st=FTHA.step%32,[semi,mute]=FTH_RIFF[st];fthNote(ac,FTHA.gtr,FTHA.next,semi,mute);
+      if(st%4===0)fthDrum(ac,FTHA.master,FTHA.next,'k');if(st%8===4)fthDrum(ac,FTHA.master,FTHA.next,'s');if(st%2===1&&Math.random()<.35)fthDrum(ac,FTHA.master,FTHA.next,'k');
+      FTHA.next+=sx;FTHA.step++;}},60);fthThunder(true);}
+function fthMusicStop(){FTHA.on=false;clearInterval(FTHA.timer);FTHA.timer=null;try{const ac=fthAC();FTHA.master&&FTHA.master.gain.setTargetAtTime(0,ac.currentTime,.15);}catch(e){}}
+ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
