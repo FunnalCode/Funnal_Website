@@ -417,3 +417,73 @@ function fthJbDrag(d){try{const sv=JSON.parse(localStorage.getItem('fth_jb_pos')
     fthJbPlace(d,side==='l'?6:innerWidth-r.width-6,r.top);try{localStorage.setItem('fth_jb_pos',JSON.stringify({side,y:Math.round(d.getBoundingClientRect().top)}));}catch(x){}};
   bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
   addEventListener('pointermove',e=>{if(st&&e.pointerId===st.id)fthJbPlace(d,e.clientX-st.dx,e.clientY-st.dy);},true);}
+/* ============================== GARY, STORM SEASON (4 to 31 January): hardcore, every day ============================== */
+const FTH_SS={from:'2027-01-04',to:'2027-01-31'};const fthStormSeason=()=>{try{const d=fthT();return !!d&&d>=FTH_SS.from&&d<=FTH_SS.to;}catch(e){return false;}};
+const FTH_GARY_STORM=[
+ "The storm doesn't care how you feel. Neither do I. Send the DM.",
+ "Lightning never strikes the same place twice. You should. Follow up.",
+ "Rain's sideways. Morale's sideways. DMs go forwards. Move.",
+ "Pain is just the inbox leaving the body.",
+ "Every 'no' is thunder. Every DM is lightning. Be the lightning, {me}.",
+ "{boss} wants you to stop. That's how you know to keep going.",
+ "I didn't fly through a gale this morning to watch you scroll. Send something.",
+ "Comfort is a calm sea. We don't do calm seas in January.",
+ "Hydrate. Then annihilate. The inbox, I mean. Mostly the inbox.",
+ "One more DM. Then one more. That's the whole secret. I usually charge for that.",
+ "The storm is loud. Be louder. Politely. In a DM.",
+ "Legends aren't made in good weather. Neither is the pipeline.",
+ "Feel the fear. Send it anyway. Then tell me, so I can take the credit.",
+ "Nobody remembers the captain who stayed in port. Bill does, but Bill remembers everything.",
+ "Somewhere a prospect is waiting for the follow-up that changes their year. Don't make them wait till February.",
+ "Thunder's just the sky clapping for your last DM. Give it an encore.",
+ "Grind now. Blossom later. I've read the forecast.",
+ "Your excuses are soaked. Wring them out and hang them up. They're not coming with us.",
+ "Don't count the DMs. Make the DMs count. Then count them, because Nell needs the number.",
+ "Lightning hit the lighthouse. Fergus kept the light on. FERGUS. Be more Fergus.",
+ "I'm not saying you're the storm. But {boss} looks nervous.",
+ "Quotes don't chase themselves. I've asked them. Rude.",
+ "The water's freezing, the wind's horrible and I've never felt more alive. Send a DM. Feel alive.",
+ "If it's raining, DM. If it's not raining, check again. It's raining. DM.",
+ "Every follow-up you skip, a seagull loses a chip. Think about that. Think about me.",
+ "Heavy weather. Heavy metal. Heavy pipeline. Lift it.",
+ "Bill's put the music on. Headbang, then send. Or both at once. I believe in you.",
+ "A ship in harbour is safe. That's not what ships are for. That's not what you're for, {me}.",
+ "One DM won't change your life. A hundred might. I'm a gull, not a mathematician, but that feels right.",
+ "Tired? Good. That means it's working. Rest when the sun comes out. It won't. Not till February.",
+ "You didn't come this far to only come this far. I read that on Bill's mug. He threw it at me.",
+ "The storm's testing you. Show it your homework, {me}.",
+ "Some captains wait for calm water. Some captains build a client list. Pick one.",
+ "Your competition's in bed listening to the rain. Lovely for them. Overtake them.",
+ "Fear is a liar. So is {boss}. Mostly fog and attitude.",
+ "Wind's too strong to fly. I'm walking. Uphill. Into the gale. Send a DM.",
+ "Every message is a cannonball. Aim. Fire. Don't apologise.",
+ "The ink's wet, the paper's wet, I'm extremely wet. The follow-ups are still due.",
+ "Discipline is sending the DM when the gull isn't watching. The gull is always watching.",
+ "Got a 'no'? Beautiful. That's one closer to a 'yes'. That's science. Or vibes. One of those.",
+ "Storms end. Retainers don't. Go get one.",
+ "Twenty-eight days of thunder, then cherry blossom. Earn the blossom.",
+ "I don't need motivation. I need you to send forty-two more. Thanks.",
+ "Forbidden Elegance is still booking shoots in this weather. If she can stay busy, so can you.",
+ "The harbour's flooding. The pipeline isn't. Fill it.",
+ "Winners DM in the rain. Losers wait for the forecast. I am the forecast. Send it.",
+ "You're not behind. You're about to catch up. Loudly.",
+ "Bill says pace yourself. Bill is a barman. Send the DM.",
+ "Strike while the iron's hot. Strike while the sky's on fire. Just strike.",
+ "I've seen captains crumble in weather like this. I ate their sandwiches. Don't make me eat yours.",
+ "Nobody ever sank {boss} by thinking about it.",
+ "That rumble? That's yesterday's follow-up coming back as a reply.",
+ "Head down. DMs up. Beak forward.",
+ "We ride at dawn. Well. Nine. Gulls don't do dawn in January.",
+ "The sky's throwing everything it's got. Throw it back, {me}.",
+ "Easy days make soft captains. This is not an easy day. Congratulations.",
+ "Stop refreshing. Start sending. The refresh button never closed a client.",
+ "You're one DM away from a better story. Go write it. I'll edit. Badly."
+];
+{const _glS=garyLine;const OK=new Set(['morning','fast','slow','hit','miss','boss','poke','any','storm','weekend','fish']);
+  garyLine=function(cat,seed,extra){try{if(fthStormSeason()&&OK.has(cat)&&(h32(String(seed)+'stg')>>>0)%10<7){const d=fthT();const di=Math.round((new Date(d+'T12:00:00Z')-new Date(FTH_SS.from+'T12:00:00Z'))/864e5);
+      const n=FTH_GARY_STORM.length,start=(di*9)%n;const today=Array.from({length:12},(_,i)=>FTH_GARY_STORM[(start+i)%n]);return fill(today[(h32(String(seed)+d)>>>0)%today.length],garyVars(extra));}}catch(e){}return _glS.apply(this,arguments);};}
+// Gary's speech box on the Harbour: storm lines most of the time (urgent reminders and pokes still win)
+{const _remF=reminder;reminder=function(){const base=_remF.apply(this,arguments);try{if(!fthStormSeason()||!G||!S.me)return base;if(S.garyPoke&&Date.now()<S.garyPoke.until)return base;
+    if(typeof garyUrgent==='function'&&garyUrgent()&&base)return base;const seed=fthT()+'r'+(S.reminderIdx||0)+'_'+Math.floor(L().min/20);if((S.reminderIdx||0)%4===3&&base)return base;
+    return fthGaryToday((S.reminderIdx||0)+Math.floor(L().min/20));}catch(e){}return base;};}
+function fthGaryToday(k){const d=fthT();const di=Math.round((new Date(d+'T12:00:00Z')-new Date(FTH_SS.from+'T12:00:00Z'))/864e5);const n=FTH_GARY_STORM.length,start=(di*9)%n;return fill(FTH_GARY_STORM[(start+(((k%12)+12)%12))%n],garyVars());}
