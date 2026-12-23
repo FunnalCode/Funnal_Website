@@ -125,3 +125,7 @@
 .cx-t.t4{flex-direction:column}.t4 .cx-tt{align-self:auto;padding-bottom:0}.t4 .cx-a{padding:30px 22px 0}.cx-fo{min-height:360px}
 .cx-op{top:4px}.cx-a{padding-top:30px}.cx-pa{padding-inline:18px}}
 .cx-h p,.cx-w p:not(.cx-r),.cx-fo p,.cx-w b,.cx-h b,.cx-fo b{color:inherit}.cx-w p.cx-r{color:#11181c}
+
+.cx-go{appearance:none;border:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:#fff;color:#151c20;font:600 14px/1 "Inter Var",Inter,sans-serif;letter-spacing:-.01em;cursor:pointer;flex:none;transition:transform .3s}.cx-go:hover{transform:scale(1.05)}.cx-go svg{width:16px;height:16px}
+.cx-bd{cursor:pointer}
+@media (max-width:760px){.cx-go{margin-left:auto}}

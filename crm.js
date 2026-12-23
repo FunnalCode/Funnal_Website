@@ -80,6 +80,12 @@
   }
   function seen(el, f, m) { if (!('IntersectionObserver' in window)) { f(true); return; } new IntersectionObserver(function (e) { f(e[e.length - 1].isIntersecting); }, { threshold: m || 0 }).observe(el); }
 
+  // the working CRMs live in their own file, fetched when the showroom is close
+  var me = (d.currentScript && d.currentScript.src || '').replace(/[^/]*$/, ''), ld;
+  function load() { return ld || (ld = new Promise(function (ok, no) { var x = d.createElement('script'); x.src = me + 'crm-app.min.js'; x.onload = ok; x.onerror = no; d.head.appendChild(x); })); }
+  function app(o) { load().then(function () { window.FnlCRM.open(o); }, function () { location.href = '/crm-systems-demo?b=' + o.b; }); }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href$="/crm-systems-demo"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); app({ b: 'trades', v: 'today', from: a.getBoundingClientRect() }); });
+
   function hero() {
     var z = d.querySelector('.fn-svc-viz'); if (!z || z.classList.contains('cx-hero')) return;
     z.classList.add('cx-hero');
@@ -95,16 +101,16 @@
     var how = d.getElementById('how') || null, first = d.querySelector('main section'); if (!first || d.getElementById('showroom')) return;
     var sec = d.createElement('section'); sec.className = 'fn-wrap fn-sec cx'; sec.id = 'showroom'; sec.setAttribute('aria-labelledby', 'cx-h');
     sec.innerHTML = '<div class="cx-hdr"><h2 class="fn-sh" id="cx-h">One system <span>\u00b7 Dressed for your business.</span></h2><div class="cx-sk" role="group" aria-label="Choose a type of business">' + S.map(function (s, i) { return '<button type="button" aria-pressed="' + !i + '">' + s.t + '</button>'; }).join('') + '</div></div>' +
-      '<div class="cx-st"><canvas aria-hidden="true"></canvas><div class="cx-w"><div class="cx-tp"><span class="cx-lo" aria-hidden="true"></span><b class="cx-nm"></b><div class="cx-nv" role="group" aria-label="Choose a screen"><i aria-hidden="true"></i>' + N.map(function (n, i) { return '<button type="button" aria-pressed="' + !i + '">' + n + '</button>'; }).join('') + '</div><span class="cx-av" aria-hidden="true"><i>A</i><i>M</i><i>R</i></span></div><div class="cx-bd"></div></div></div>' +
-      '<div class="cx-ft"><p>Example screens with made-up customers. Yours gets your colours, your stages and your words.</p><a class="fn-cta" href="/crm-systems-demo">Try the live demo</a></div>';
+      '<div class="cx-st"><canvas aria-hidden="true"></canvas><div class="cx-w"><div class="cx-tp"><span class="cx-lo" aria-hidden="true"></span><b class="cx-nm"></b><div class="cx-nv" role="group" aria-label="Choose a screen"><i aria-hidden="true"></i>' + N.map(function (n, i) { return '<button type="button" aria-pressed="' + !i + '">' + n + '</button>'; }).join('') + '</div><button type="button" class="cx-go"><span>Open it</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div><div class="cx-bd"></div></div></div>' +
+      '<div class="cx-ft"><p>These really work. Open one, send yourself an enquiry, price it and win it. The customers are made up.</p><button type="button" class="fn-cta cx-big"></button></div>';
     first.parentNode.insertBefore(sec, first.nextSibling);
     var st = sec.querySelector('.cx-st'), bd = sec.querySelector('.cx-bd'), nm = sec.querySelector('.cx-nm'), nv = sec.querySelector('.cx-nv'), pill = nv.querySelector('i'), nb = nv.querySelectorAll('button'), sb = sec.querySelectorAll('.cx-sk button');
-    var si = 0, vi = 0, auto = !still, vis = false, tm = 0;
+    var big = sec.querySelector('.cx-big'), si = 0, vi = 0, auto = !still, vis = false, tm = 0;
     var place = function () { var b = nb[vi]; pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + b.offsetLeft + 'px)'; if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({ left: b.offsetLeft - 30, behavior: still ? 'auto' : 'smooth' }); };
     var draw = function () {
       var s = S[si]; st.style.setProperty('--a', s.a);
       st.style.setProperty('--d', 'rgb(' + s.c[0].map(function (x) { return Math.round(x * 255); }) + ')'); st.style.setProperty('--m', 'rgb(' + s.c[1].map(function (x) { return Math.round(x * 255); }) + ')');
-      nm.textContent = s.n;
+      nm.textContent = s.n; big.textContent = 'Open the ' + s.t.toLowerCase() + ' CRM';
       bd.innerHTML = '<div class="cx-v cx-v' + vi + '">' + V[N[vi]](s) + '</div>';
       Array.prototype.forEach.call(nb, function (b, i) { b.setAttribute('aria-pressed', i === vi); }); Array.prototype.forEach.call(sb, function (b, i) { b.setAttribute('aria-pressed', i === si); });
       Array.prototype.forEach.call(bd.querySelectorAll('[data-n]'), function (e) { count(e, +e.getAttribute('data-n'), e.hasAttribute('data-m') ? gbp : function (n) { return Math.round(n) + (e.hasAttribute('data-pc') ? '%' : ''); }); });
@@ -114,6 +120,9 @@
     var next = function () { clearTimeout(tm); if (auto && vis) tm = setTimeout(function () { vi++; if (vi === N.length) { vi = 0; si = (si + 1) % S.length; } draw(); next(); }, 4800); };
     Array.prototype.forEach.call(nb, function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tm); vi = i; draw(); }); });
     Array.prototype.forEach.call(sb, function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tm); si = i; draw(); }); });
+    var launch = function () { auto = false; clearTimeout(tm); app({ b: ['venues', 'trades', 'clinics'][si], v: ['today', 'pipe', 'cal', 'inbox'][vi], from: st.getBoundingClientRect() }); };
+    big.addEventListener('click', launch); sec.querySelector('.cx-go').addEventListener('click', launch); bd.addEventListener('click', launch);
+    if ('IntersectionObserver' in window) { var w = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { w.disconnect(); load(); } }, { rootMargin: '300px' }); w.observe(st); }
     draw(); window.addEventListener('resize', place, { passive: true }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(place);
     var run = silk(st.querySelector('canvas'), function () { return S[si].c; }); var begun = false;
     seen(st, function (v) { if (run) run(v); });
