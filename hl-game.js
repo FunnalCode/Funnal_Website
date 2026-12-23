@@ -5555,7 +5555,7 @@ function shipDamage(){if(!G)return{lvl:0,shine:false};const ck=G.today+'|'+G.evs
   const v={lvl,shine};shipDamage._c={k:ck,v};return v;}
 {const _dsD=drawShip;drawShip=function(c,x,y,s,pl,t,opts={}){_dsD.apply(this,arguments);if(!G||!opts.pid)return;const {lvl,shine}=shipDamage();if(!lvl&&!shine)return;const ph=opts.phase||0;const fire=opts.firing>0?opts.firing:0,kick=fire*fire;
   const rock=Math.sin(t/900+ph)*.04+Math.sin(t/410+ph*2)*.012-kick*.045,bob=Math.sin(t/650+ph)*1.3+Math.sin(t/270+ph)*.3;c.save();c.translate(x-kick*2.2*s,y+bob*s*.4);c.rotate(rock);c.scale(s,s);
-  try{if(lvl>=1){rr(c,-8,-33,6,5,.6,'#E8DCC0');line(c,-8,-33,-2,-28,'rgba(120,90,60,.5)',.3);line(c,-8,-28,-2,-33,'rgba(120,90,60,.5)',.3);rr(c,-24,-30,4,4,.5,'#D9C9A4');c.save();c.translate(10,-10);c.rotate(.18);R(c,-6,-.5,12,1.4,'rgba(90,60,40,.6)');c.restore();}
+  try{if(lvl>=1){c.save();c.translate(10,-10);c.rotate(.18);R(c,-6,-.5,12,1.4,'rgba(90,60,40,.6)');c.restore();}
     if(lvl>=2){ell(c,14,-6,3.4,2.4,'#1E1A16');for(let i=0;i<3;i++){const q=((t/700)+i/3)%1;disc(c,17+q*5,-6+q*q*10,.7*(1-q)+.3,'rgba(160,210,240,.8)');}rr(c,-14,-21,3.4,3.6,.8,'#8A939C');R(c,-14.4,-21.6,4.2,.8,'#6E7780');}
     if(lvl>=3){for(let i=0;i<5;i++){const q=((t/1500)+i/5)%1;c.globalAlpha=.55*(1-q);disc(c,-6+Math.sin(q*6+i)*3,-20-q*30,2+q*4,'#8A8A8A');}c.globalAlpha=1;
       const cx=3,cy=-17;ell(c,cx,cy,2.4,1.6,'#E0704A');line(c,cx-1,cy-1,cx-1.6,cy-6,'#E0704A',.8);line(c,cx+1,cy-1,cx+1.6,cy-6,'#E0704A',.8);disc(c,cx-.7,cy-.8,.35,'#1E1A16');disc(c,cx+.7,cy-.8,.35,'#1E1A16');}
@@ -11913,7 +11913,7 @@ function fthStrikeTick(t){if(!fthSzn())return;if(!FTHS.next)FTHS.next=t+600;if(t
   const echoes=big?(Math.random()<.6?2:1):(Math.random()<.4?1:0);for(let e=1;e<=echoes;e++)FTHS.strikes.push({t0:t+90*e+Math.random()*80,seed:seed+.13*e,x:x+(Math.random()-.5)*.08,big:false,echo:true});
   if(Math.random()<.25)FTHS.strikes.push({t0:t+250+Math.random()*400,seed:Math.random(),x:.1+Math.random()*.8,big:false});
   while(FTHS.strikes.length>10)FTHS.strikes.shift();
-  FTHS.next=t+((big?1300:650)+Math.random()*(big?2200:1400))*(fthIsDay()?1:2.2);
+  FTHS.next=t+((big?1300:650)+Math.random()*(big?2200:1400));
   if((FTHA.on||S.sound)&&(big||Math.random()<.4))setTimeout(()=>fthThunder(big),120+Math.random()*700);
   if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
 function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>460)continue;const fade=(1-age/460)*(age<60||age>110?1:.35);
@@ -11931,7 +11931,7 @@ let FTH_LAYER=null;
 (function fthStormLoop(){const run=t=>{try{const on=G&&fthSzn()&&S.screen==='harbour'&&!document.hidden;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
-    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=(.13+.04*Math.sin(t/900)+.03*Math.sin(t/230))*(fthIsDay()?1:.55);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:fthIsDay()?260:150);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
+    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
   else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthSzn()&&S.screen==='tavern'&&!document.hidden)fthStrikeTick(t);}
   if(FTHA.on&&G&&fthT()!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
 /* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
@@ -12294,7 +12294,7 @@ const slogDate=i=>{const d=new Date(SLOG_FROM+'T12:00:00Z');d.setUTCDate(d.getUT
 const slogIdx=d=>Math.round((new Date(d+'T12:00:00Z')-new Date(SLOG_FROM+'T12:00:00Z'))/864e5);
 const SLOG_ITEMS=[
  {id:'flag_skullbolt',name:'Skull and Bolt',cat:'flag',col:'#16171D',sym:'bolt',sc:'#F2C462',day:'2027-01-04',blurb:'A skull, a thunderbolt and no apologies. For surviving the Fourth.'},
- {id:'sail_thunderhead',name:'Thunderhead Sails',cat:'sail',col:'#4A4F60',col2:'#F2C462',pat:'skull',day:'2027-01-10',blurb:'Storm-grey canvas with a gold skull. The end of week one.'},
+ {id:'sail_thunderhead',name:'Thunderhead Sails',cat:'sail',col:'#3A3F52',col2:'#F2C462',pat:'thunder',day:'2027-01-10',blurb:'Thundercloud canvas, torn by the wind, with a lightning bolt that flickers. The end of week one.'},
  {id:'coat_battlejacket',name:'The Battle Jacket',cat:'coat',st:'vest',col:'#1A1B20',col2:'#5E6372',day:'2027-01-14',blurb:'Sleeveless, black and covered in patches. Headbanging recommended.'},
  {id:'fig_stormcrow',name:'Storm Crow',cat:'figure',st:'stormcrow',day:'2027-01-17',blurb:'A black crow with lightning in its eyes. The end of week two.'},
  {id:'hat_lightningrod',name:'Lightning-Rod Tricorn',cat:'hat',st:'tricorn',col:'#1E2028',day:'2027-01-21',blurb:'A black tricorn. Do not stand on the bowsprit in it.'},
@@ -12346,14 +12346,64 @@ function slogCardHtml(){const d=fthT();const i=slogIdx(d);const rw=slogReward(d)
 {const _dsH=drawShip;drawShip=function(c,x,y,s,pl,t,opts={}){const r=_dsH.apply(this,arguments);try{const h=pl&&pl.hull&&it(pl.hull);if(!h||!h.storm)return r;const tt=performance.now();
   c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=`rgba(255,226,120,${.55+.45*Math.max(0,Math.sin(tt/120))})`;c.lineWidth=.7;c.shadowColor='rgba(255,220,120,.9)';c.shadowBlur=3;c.beginPath();
   let px=-27,py=-10.5;c.moveTo(px,py);for(let k=0;k<11;k++){px+=5;py=-10.5+((k+Math.floor(tt/140))%2?-1.3:1.1);c.lineTo(px,py);}c.stroke();c.restore();}catch(e){}return r;};}
-addLayer('fx','fthStormFx',(c,t,ctx)=>{try{const pid=(ctx&&ctx.args&&ctx.args[0])||S.me;const pl=Object.assign({},(G&&G.players[pid])||{},(S.players&&S.players[pid])||{});if(pl.effect!=='fx_stormcloud')return;const x=140+Math.sin(t/2200)*6,y=34;
-  c.strokeStyle='rgba(190,205,235,.6)';c.lineWidth=.5;c.beginPath();for(let i=0;i<18;i++){const q=((t/420)+i*.37)%1;const rx=x-18+(i*2.1),ry=y+6+q*70;c.moveTo(rx,ry);c.lineTo(rx-1,ry+4);}c.stroke();
-  [[-12,2,9],[-3,-2,11],[8,1,9],[15,4,7]].forEach(([dx,dy,r])=>disc(c,x+dx,y+dy,r,'#3B3F50'));[[-6,-4,6],[5,-3,6]].forEach(([dx,dy,r])=>disc(c,x+dx,y+dy,r,'#4A4F63'));
-  if(Math.sin(t/260)+Math.sin(t/97)>1.7){c.strokeStyle='#FFF4C0';c.lineWidth=1;c.beginPath();c.moveTo(x+2,y+8);c.lineTo(x-2,y+20);c.lineTo(x+3,y+22);c.lineTo(x-1,y+36);c.stroke();}}catch(e){}},{z:18,scenes:['ship']});
+addLayer('fx','fthStormFx',(c,t,ctx)=>{try{const pid=(ctx&&ctx.args&&ctx.args[0])||S.me;const pl=Object.assign({},(G&&G.players[pid])||{},(S.players&&S.players[pid])||{});if(pl.effect!=='fx_stormcloud')return;const x=140+Math.sin(t/2600)*8,y=24;
+  c.strokeStyle='rgba(190,205,235,.55)';c.lineWidth=.6;c.beginPath();for(let i=0;i<34;i++){const q=((t/380)+i*.29)%1;const rx=x-34+(i*2.05),ry=y+10+q*110;c.moveTo(rx,ry);c.lineTo(rx-1.4,ry+5);}c.stroke();
+  [[-26,4,12],[-12,-2,16],[4,-5,17],[20,0,14],[32,5,10],[-20,9,11],[14,9,12]].forEach(([dx,dy,r])=>{const g=c.createRadialGradient(x+dx,y+dy-r*.3,1,x+dx,y+dy,r);g.addColorStop(0,'#575D74');g.addColorStop(1,'#2B2F40');c.fillStyle=g;c.beginPath();c.arc(x+dx,y+dy,r,0,Math.PI*2);c.fill();});
+  const z=Math.sin(t/240)+Math.sin(t/91);if(z>1.45){const k=(z-1.45)/.55;c.save();c.globalAlpha=.25*k;c.fillStyle='#E8EEFF';c.beginPath();c.arc(x,y+2,30,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(255,236,160,.95)';c.shadowBlur=6;c.strokeStyle='#FFF4C0';c.lineWidth=1.3;c.beginPath();let bx=x+((Math.floor(t/400)*7)%20)-10,by=y+12;c.moveTo(bx,by);for(let j=0;j<6;j++){bx+=(j%2?5:-5);by+=19;c.lineTo(bx,by);}c.stroke();c.restore();
+    c.save();c.globalAlpha=.35*k;c.fillStyle='#FFF4C0';c.beginPath();c.ellipse(bx,by+2,10,2.4,0,0,Math.PI*2);c.fill();c.restore();}}catch(e){}},{z:18,scenes:['ship']});
 {const _diSC=drawItemIcon;drawItemIcon=function(cv,id){if(id!=='fx_stormcloud')return _diSC.apply(this,arguments);cv.width=120;cv.height=120;const c=cv.getContext('2d');c.setTransform(3,0,0,3,0,0);
   const g=c.createLinearGradient(0,0,0,40);g.addColorStop(0,'#1B1E2C');g.addColorStop(1,'#2E3346');c.fillStyle=g;c.fillRect(0,0,40,40);
   [[12,15,7],[20,12,8],[28,15,6]].forEach(([x,y,r])=>disc(c,x,y,r,'#4A4F63'));c.strokeStyle='#FFE27A';c.lineWidth=1.4;c.beginPath();c.moveTo(21,18);c.lineTo(17,26);c.lineTo(22,26);c.lineTo(18,35);c.stroke();
   c.strokeStyle='rgba(190,205,235,.7)';c.lineWidth=.6;for(let i=0;i<6;i++){c.beginPath();c.moveTo(9+i*4,22);c.lineTo(8+i*4,26);c.stroke();}};}
+/* ---------- the storm cosmetics, made properly cool ---------- */
+// Skull and Bolt: a ragged black flag, torn at the fly, with a glowing gold bolt
+{const _dFB=drawFlag;drawFlag=function(c,x,y,fid,t,w=12,h=8){if(fid!=='flag_skullbolt')return _dFB.apply(this,arguments);try{
+  const n=8,wd=(typeof wind==='function'?wind(t):1);const wv=i=>Math.sin(t/200-i*.85)*(.3+i/n*1.1)*wd+(i/n)*(1.2-wd)*1.6;c.save();
+  c.beginPath();c.moveTo(x,y);for(let i=1;i<=n;i++)c.lineTo(x+w*i/n,y+wv(i));const ex=x+w,ey=y+wv(n);
+  [[-.2,0],[-1.6,h*.14],[-.3,h*.28],[-2.2,h*.44],[-.6,h*.58],[-1.9,h*.74],[-.4,h*.88],[-1.2,h]].forEach(([dx,dy])=>c.lineTo(ex+dx,ey+dy));
+  for(let i=n;i>=0;i--)c.lineTo(x+w*i/n,y+h+wv(i));c.closePath();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#2A2C35');g.addColorStop(1,'#0F1015');c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(242,196,98,.55)';c.lineWidth=Math.max(.25,h*.04);c.beginPath();c.moveTo(x,y+h*.08);for(let i=1;i<=n;i++)c.lineTo(x+w*i/n-(i===n?1.2:0),y+h*.08+wv(i));c.stroke();
+  disc(c,x+w*.78,y+h*.78+wv(6),h*.07,'rgba(0,0,0,.6)');
+  const fl=Math.max(.35,Math.sin(t/90))*(Math.sin(t/700)>-.3?1:.5);c.shadowColor=`rgba(255,214,90,${fl})`;c.shadowBlur=h*.5*fl;
+  drawSymbol(c,'bolt',x+w*.48,y+h*.5+wv(n/2),h/7.4,fl>.8?'#FFE27A':'#F2C462');c.restore();}catch(e){c.restore();}};}
+// Thunderhead Sails: storm cloud canvas, torn, with a flickering bolt
+if(typeof SAIL_PATS!=='undefined')SAIL_PATS.thunder=(c,s,x,y,w,h,t,mark,billow)=>{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#252937');g.addColorStop(.55,'#3A3F52');g.addColorStop(1,'#4B5168');c.fillStyle=g;c.fillRect(x-4,y-2,w+8,h+4);
+  for(let i=0;i<6;i++){const px=x+(i+.3)*w/5.4,py=y+h*.08+(i%2)*h*.05;const r=w*.16;const rg=c.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,'rgba(20,22,32,.75)');rg.addColorStop(1,'rgba(20,22,32,0)');c.fillStyle=rg;c.fillRect(px-r,py-r,r*2,r*2);}
+  c.strokeStyle='rgba(15,16,22,.85)';c.lineWidth=Math.max(.4,w*.018);[[.18,.78,.1],[.7,.86,.08],[.42,.92,.06]].forEach(([u,v,l])=>{c.beginPath();c.moveTo(x+w*u,y+h*v);c.lineTo(x+w*(u+l*.4),y+h*(v-l));c.lineTo(x+w*(u+l*.8),y+h*(v-l*.3));c.stroke();});
+  const fl=Math.max(.3,Math.sin(t/110+x))*(Math.sin(t/900+x)>-.4?1:.45);const cx=x+w/2+(billow||0)*.3,cy=y+h*.52;c.save();c.shadowColor=`rgba(255,214,90,${fl})`;c.shadowBlur=Math.min(w,h)*.18*fl;
+  const sc=Math.min(w,h)/(mark?7.5:11);c.fillStyle=fl>.8?'#FFE27A':(s.col2||'#F2C462');c.beginPath();c.moveTo(cx+1.2*sc,cy-3.6*sc);c.lineTo(cx-1.8*sc,cy+.6*sc);c.lineTo(cx-.1*sc,cy+.6*sc);c.lineTo(cx-1.4*sc,cy+4*sc);c.lineTo(cx+2.1*sc,cy-.7*sc);c.lineTo(cx+.3*sc,cy-.7*sc);c.lineTo(cx+1.9*sc,cy-3.6*sc);c.closePath();c.fill();c.restore();};
+// The Battle Jacket: studs, patches and a skull on the tee
+if(typeof CP_COAT!=='undefined'&&CP_COAT.vest){const _cv=CP_COAT.vest;CP_COAT.vest=function(c,o,L){_cv.apply(this,arguments);if(!o||o.id!=='coat_battlejacket')return;try{cpClipT(c,()=>{
+  drawSymbol(c,'skull',0,-23,1.15,'#D8D2C4');
+  for(let i=0;i<5;i++){disc(c,-13.6+i*2.3,-31.4,.75,'#C9D2DC');disc(c,13.6-i*2.3,-31.4,.75,'#C9D2DC');disc(c,-13.8+i*2.3,-31.6,.3,'#FFFFFF');disc(c,13.4-i*2.3,-31.6,.3,'#FFFFFF');}
+  R(c,-13.4,-26.4,7.4,5.6,'#B33A3A');R(c,-12.8,-25.8,6.2,4.4,'#D9485F');line(c,-12.2,-24.8,-7.4,-22.4,'#F4EFE4',.6);line(c,-12.2,-22.4,-7.4,-24.8,'#F4EFE4',.6);
+  R(c,6.4,-27.6,7,7,'#1E1F25');c.fillStyle='#F2C462';c.beginPath();c.moveTo(10.6,-27);c.lineTo(7.8,-23.2);c.lineTo(9.6,-23.2);c.lineTo(8.4,-21.2);c.lineTo(11.6,-24.8);c.lineTo(9.9,-24.8);c.lineTo(11.4,-27);c.closePath();c.fill();
+  disc(c,-10,-15,2.6,'#E8E2D4');disc(c,-10,-15,1.5,'#1E1F25');disc(c,9.4,-14.6,2.4,'#7A56A8');disc(c,9.4,-14.6,1.1,'#C59BEA');
+  for(let i=0;i<6;i++){line(c,-3.2+(i%2)*.4,-30+i*3.6,-2.2+(i%2)*.4,-30+i*3.6,'#C9D2DC',.5);line(c,3.2-(i%2)*.4,-30+i*3.6,2.2-(i%2)*.4,-30+i*3.6,'#C9D2DC',.5);}});}catch(e){}};}
+// Lightning-Rod Tricorn: a crackling rod on top
+if(typeof CP_HAT!=='undefined'&&CP_HAT.tricorn){const _ct=CP_HAT.tricorn;CP_HAT.tricorn=function(c,h,t){_ct.apply(this,arguments);if(!h||h.id!=='hat_lightningrod')return;try{t=t||performance.now();
+  c.beginPath();c.moveTo(-28,-51);c.quadraticCurveTo(0,-58.2,28,-51);c.strokeStyle='#F2C462';c.lineWidth=1.6;c.stroke();
+  R(c,-1.1,-92,2.2,20,'#8A95A3');R(c,-.4,-92,.8,20,'#C9D2DC');disc(c,0,-93.5,3,'#C9D2DC');disc(c,-.9,-94.4,1,'#FFFFFF');
+  const on=Math.sin(t/70)+Math.sin(t/190)>.6;if(on){c.save();c.shadowColor='rgba(255,226,120,.9)';c.shadowBlur=6;c.strokeStyle='#FFE27A';c.lineWidth=1.1;
+    for(let k=0;k<3;k++){const a=-Math.PI/2+(k-1)*1.1+Math.sin(t/60+k)*.3;let px=Math.cos(a)*3,py=-93.5+Math.sin(a)*3;c.beginPath();c.moveTo(px,py);for(let j=0;j<3;j++){px+=Math.cos(a)*3+(j%2?2:-2);py+=Math.sin(a)*3;c.lineTo(px,py);}c.stroke();}c.restore();}}catch(e){}};}
+// Storm Crow: wings spread, eyes glowing, sparks
+{const _dfSC2=drawFigure;drawFigure=function(c,x,y,fid){const f=it(fid);if(!f||f.st!=='stormcrow')return _dfSC2.apply(this,arguments);const t=performance.now();
+  const fl=Math.sin(t/600)*.4;poly(c,[[x+.6,y-3.6],[x-3.6,y-9.4+fl],[x-1.6,y-8.8+fl],[x-4.6,y-7.4+fl],[x-1.2,y-6.4],[x-3.4,y-5],[x+.4,y-4.6]],'#1E2028');
+  ell(c,x+2,y-2.6,2.8,3.1,'#2A2C36');disc(c,x+3.2,y-4.6,2.2,'#343746');poly(c,[[x+5,y-5.2],[x+8.2,y-4.4],[x+5,y-3.4]],'#C9A23A');
+  poly(c,[[x+2.6,y-2.4],[x-1,y-7.6+fl*.6],[x+.6,y-7.2+fl*.6],[x-1.6,y-5.8+fl*.6],[x+1.8,y-4]],'#262833');
+  const on=Math.sin(t/160)>.1;disc(c,x+4,y-5.1,.7,on?'#FFE27A':'#C9A23A');if(on){c.save();c.globalAlpha=.5;disc(c,x+4,y-5.1,1.6,'#FFE27A');c.restore();}
+  if(Math.sin(t/120)+Math.sin(t/53)>1.6){line(c,x+4.6,y-5.4,x+6.2,y-7.2,'#FFE27A',.4);line(c,x+6.2,y-7.2,x+5.6,y-8.4,'#FFE27A',.4);}};}
+// Stormbreaker: arcs of lightning jump along the rail
+{const _dsH2=drawShip;drawShip=function(c,x,y,s,pl,t,opts={}){const r=_dsH2.apply(this,arguments);try{const h=pl&&pl.hull&&it(pl.hull);if(!h||!h.storm)return r;const tt=performance.now();const ph=Math.floor(tt/260);
+  if((ph%3)!==2){c.save();c.translate(x,y);c.scale(s,s);c.shadowColor='rgba(255,226,120,.95)';c.shadowBlur=4;c.strokeStyle='#FFF2B0';c.lineWidth=.6;
+    const a=-24+((ph*37)%34),b=a+8+((ph*13)%10);c.beginPath();c.moveTo(a,-11);const steps=5;for(let k=1;k<=steps;k++){const u=k/steps;c.lineTo(a+(b-a)*u,-11-Math.sin(u*Math.PI)*5+((k+ph)%2?1.2:-1.2));}c.stroke();
+    disc(c,a,-11,.9,'#FFE27A');disc(c,b,-11,.9,'#FFE27A');c.restore();}}catch(e){}return r;};}
+// the small captain: the lightning rod and the jacket's studs show up there too
+{const _dkSL=drawKeeper;drawKeeper=function(c,x,y,pid,pl,t,opts={}){const r=_dkSL.apply(this,arguments);try{if(opts.chicken||!pl)return r;const tt=performance.now();
+  if(pl.hat==='hat_lightningrod'){R(c,x+3.7,y-4.6,.6,3,'#8A95A3');disc(c,x+4,y-5,.8,'#C9D2DC');R(c,x-.8,y+1.9,9.6,.45,'#F2C462');
+    if(Math.sin(tt/70)+Math.sin(tt/190)>.6){line(c,x+4.6,y-5.2,x+5.8,y-6.1,'#FFE27A',.32);line(c,x+3.4,y-5.2,x+2.3,y-6.1,'#FFE27A',.32);}}
+  if(pl.coat==='coat_battlejacket'){[[x+1.1,y+6.4],[x+1.6,y+6.1],[x+6.4,y+6.1],[x+6.9,y+6.4]].forEach(([sx,sy])=>disc(c,sx,sy,.28,'#C9D2DC'));R(c,x+.9,y+8.9,.9,.9,'#D9485F');R(c,x+6.3,y+8.9,.9,.9,'#F2C462');}}catch(e){}return r;};}
 
 /* ============================== DARK MODE (21 Nov) ==============================
    A sun and moon button next to the sound button switches the whole game between light and dark, the way the Funnal
