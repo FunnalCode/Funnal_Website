@@ -70,7 +70,7 @@
   // how each product steps through time: a wedding day by the hour, a build by the day
   var TL = [{ a: 8, b: 24, run: RUN, f: clock, from: 9, to: 21.1, ms: 11000 }, { a: 1, b: 21, run: BUILD, f: DAY, from: 1, to: 20.8, ms: 13000 }];
   var built = function (x) { var s = function (a, b) { var k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, c = [[4.2, 5.4], [8.2, 9.4], [12.2, 13.6], [16.2, 17.4], [19.2, 20.2]], o = [1, 0, 0, 0, 0, 0, 1]; c.forEach(function (q, i) { var k = s(q[0], q[1]); if (k > 0) { o[i] = 1 - k; o[i + 1] = k; } }); return o; };
-  var SCENE = [{ dir: 'venue', seq: ['cover'], still: 'cover', flat: 1, get pics() { return { cover: photo('cover', innerWidth < 760 ? 1280 : 1920, innerWidth < 760 ? 720 : 1080) }; }, mix: function () { return [1, 1]; } }, { dir: 'studio', seq: ['s1', 's2', 's3', 's4', 's5', 's6'], still: 's6', mix: built, wipe: 1, rk: .56, pf: 1, tint: [.020, .025, .031] }];
+  var SCENE = [{ dir: 'venue', seq: ['cover'], still: 'cover', flat: 1, get pics() { return { cover: photo('cover', innerWidth < 760 ? 1280 : 1920, innerWidth < 760 ? 720 : 1080) }; }, mix: function () { return [1, 1.22]; } }, { dir: 'studio', seq: ['s1', 's2', 's3', 's4', 's5', 's6'], still: 's6', mix: built, wipe: 1, rk: .56, pf: 1, tint: [.020, .025, .031] }];
   var THUMB = { 'Sarah M.': 'd0-5', 'The Patels': 'd1-6', 'Lane End Farm': 'd2-7', 'Mrs Shaw': 'd0-4', 'The Harrisons': 'e0-6' };
   var VANS = [['Team Oak', 'The Harrisons', 14, .55], ['Team Ash', 'Dev P.', 22, .32], ['Van 3', 'Mill Lofts', 6, .8]];
   var col = function () { return C[si][brand.c < 0 ? 0 : brand.c]; }, pal = function (k) { return k ? s().p[k - 1] : col()[1]; }, nm = function () { return brand.n || s().n; };
@@ -164,7 +164,7 @@
   var VQ = { day: [['Friday', 2900], ['Saturday', 3500], ['Sunday', 2700]], tab: [['Round tables', 0, 'round'], ['Long tables', 0, 'long']], menu: [['Afternoon tea', 34, 'tea'], ['Three courses', 52, 'dinner'], ['Sharing feast', 46, 'feast']], eve: [['No evening food', 0], ['Wood-fired pizza', 12, 'pizza'], ['Hog roast', 14, 'roast']], ex: [['dance', 'Dance floor and lights', 480], ['bar', 'Welcome drinks', 7, 1], ['cot', 'Cottage for the night', 620]], dep: [10, 25, 50] };
   // photos: Unsplash licence, sources listed in assets/crm/PHOTOS.md
   var PH = { cover: '1665607437981-973dcd6a22bb', round: '1665607437981-973dcd6a22bb', long: '1519225421980-715cb0215aed', tea: '1578144738671-698aa1029e11', dinner: '1750113547630-7cf7cb0aec66', feast: '1660482136157-9a2dc99208a6', pizza: '1579751626657-72bc17010498', roast: '1660899228393-f85563a30e48' };
-  var FP = { round: '&crop=focalpoint&fp-x=.87&fp-y=.42&fp-z=2.4' };
+  var FP = { round: '&crop=focalpoint&fp-x=.6&fp-y=.36&fp-z=2.6' };
   var photo = function (n, w, h) { return 'https://images.unsplash.com/photo-' + PH[n] + '?auto=format&fit=crop&q=72&w=' + w + '&h=' + h + (FP[n] || ''); };
   function sheet0(l, o) { // the quote on paper: the same sheet is previewed, printed and saved
     var tot = total(), dp = Math.round(tot * VQ.dep[o.dep] / 100), dd = new Date(), f = function (x) { return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }, v = new Date(dd.getTime() + 12096e5);
