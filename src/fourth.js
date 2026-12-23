@@ -265,15 +265,14 @@ ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
 /* ---------- Bill's jukebox: Metallica's official YouTube video, docked so re-renders don't stop it ---------- */
 const FTH_YT='6xjJ2XIbGRk',FTH_SPOTIFY='https://open.spotify.com/track/6NwbeybX6TDtXlpXvnUOZC';
 function fthYT(func,args){const f=document.querySelector('#fthSpot iframe');if(!f)return;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}catch(e){}}
-function fthSpotClose(user){const d=document.getElementById('fthSpot');if(d)d.remove();if(user)try{sessionStorage.setItem('fth_jb_closed','1');}catch(e){}}
+function fthSpotClose(user){const d=document.getElementById('fthSpot');if(d)d.remove();if(user)try{sessionStorage.setItem('fth_jb_closed','1');}catch(e){}fthJbBtn();}
 function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.on)fthMusicStop();
   const d=document.createElement('div');d.id='fthSpot';if(auto)d.classList.add('muted');
   const q=`playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`+(auto?'&autoplay=1&mute=1':'');
-  d.innerHTML=`<div class="fthSpotTop"><b>Barnacle Bill's jukebox</b><em class="fthTapHint">Tap anywhere for sound</em><span><button type="button" class="fthMini" aria-label="Shrink the jukebox">–</button><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
+  d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
    <div class="fthVid"><iframe title="Metallica: Master of Puppets (official video)" src="https://www.youtube-nocookie.com/embed/${FTH_YT}?${q}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-   <a class="fthSpotLink" href="${FTH_SPOTIFY}" target="_blank" rel="noopener">Or open it in Spotify</a>`;
+   <em class="fthTapHint">Tap anywhere for sound</em>`;
   d.querySelector('.fthX').onclick=e=>{e.stopPropagation();fthSpotClose(true);render();};
-  d.querySelector('.fthMini').onclick=e=>{const m=d.classList.toggle('mini');e.currentTarget.textContent=m?'+':'–';e.currentTarget.setAttribute('aria-label',m?'Show the jukebox':'Shrink the jukebox');};
   const f=d.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'fthjb'}),'*');}catch(e){}});
   document.body.appendChild(d);
   if(auto){const wake=()=>{if(!document.getElementById('fthSpot'))return done();fthYT('seekTo',[0,true]);fthYT('unMute');fthYT('setVolume',[85]);fthYT('playVideo');d.classList.remove('muted');done();};
@@ -353,3 +352,10 @@ if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,
       c.save();c.globalCompositeOperation='lighter';const sh=c.createLinearGradient(wx,wy,wx-30,TVH);sh.addColorStop(0,`rgba(200,215,255,${.35*flash})`);sh.addColorStop(1,'rgba(200,215,255,0)');c.fillStyle=sh;
       c.beginPath();c.moveTo(wx,wy+wh);c.lineTo(wx+ww,wy+wh);c.lineTo(wx+ww+40,TVH);c.lineTo(wx-60,TVH);c.closePath();c.fill();c.fillStyle=`rgba(210,220,255,${.22*flash})`;c.fillRect(0,0,TVW,TVH);c.restore();}
     c.restore();}catch(e){}};}
+
+/* ---------- a small jukebox button brings it back after you close it (storm days only) ---------- */
+function fthJbBtn(){try{const want=G&&fthT()===FTH.day&&!document.getElementById('fthSpot')&&(S.screen==='harbour'||S.screen==='tavern');let b=document.getElementById('fthJbBtn');
+  if(!want){if(b)b.remove();return;}if(b)return;b=document.createElement('button');b.id='fthJbBtn';b.type='button';b.setAttribute('aria-label','Open the jukebox');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>';
+  b.onclick=()=>{try{sessionStorage.removeItem('fth_jb_closed');}catch(e){}b.remove();fthSpotOpen(false);};document.body.appendChild(b);}catch(e){}}
+setInterval(fthJbBtn,1000);

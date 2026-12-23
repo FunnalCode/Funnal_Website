@@ -2541,7 +2541,7 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 .fthShake{animation:fthShake .45s cubic-bezier(.36,.07,.19,.97)}
 @keyframes fthShake{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(2px,1px)}30%,50%,70%{transform:translate(-4px,-1px)}40%,60%{transform:translate(4px,1px)}}
 @media (prefers-reduced-motion:reduce){.fthShake{animation:none}}
-#fthSpot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(94vw,440px);z-index:58;background:#1c1a2e;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#fthSpot{position:fixed;right:8px;top:calc(92px + env(safe-area-inset-top,0px));width:216px;z-index:58;background:#1c1a2e;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #fthSpot .fthSpotTop{display:flex;align-items:center;justify-content:space-between;color:#F2C462;font-size:13px;padding:0 4px 6px}
 #fthSpot .fthSpotTop button{background:none;border:0;color:#f6f0e1;font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer}
 #fthSpot iframe{display:block;border-radius:12px}
@@ -2558,3 +2558,10 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 .fthPrevBar{background:#F2C462;color:#1c1a2e;font-weight:700;font-size:13px;text-align:center;border-radius:12px;padding:8px 12px;margin:0 0 8px}
 #scene.fthShake{animation:fthShake .45s cubic-bezier(.36,.07,.19,.97)}
 #tvCv.fthShake{animation:fthShake .45s cubic-bezier(.36,.07,.19,.97)}
+#fthSpot .fthVid{width:200px;height:200px;aspect-ratio:auto}
+#fthSpot .fthSpotTop{padding:0 0 4px 2px;font-size:12px}
+#fthSpot .fthSpotTop button{width:32px;height:28px}
+#fthSpot .fthTapHint{display:none;margin:6px 0 0;text-align:center}
+#fthSpot.muted .fthTapHint{display:block}
+#fthJbBtn{position:fixed;right:10px;top:calc(96px + env(safe-area-inset-top,0px));z-index:58;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#1c1a2e;color:#F2C462;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
+#fthJbBtn svg{width:22px;height:22px}
