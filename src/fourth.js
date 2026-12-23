@@ -161,7 +161,7 @@ ACT.fthAsk=()=>{const pool=FTH_SAY.slice().sort(()=>Math.random()-.5).slice(0,3)
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const md=cv.dataset.mode;const s=t/1000;
     if(md==='clouds'||md==='storm'){for(let i=0;i<6;i++){const x=((i*97+s*(md==='storm'?14:6))%(w+160))-80,y=12+(i%3)*18;c.fillStyle=md==='storm'?'rgba(30,34,52,.35)':'rgba(255,255,255,.12)';
         c.beginPath();c.ellipse(x,y,60,16,0,0,7);c.ellipse(x+34,y-6,40,14,0,0,7);c.fill();}
-      if(md==='storm'){fthRain(c,w,h,s,fthT()===FTH.day?90:40,.38);if(fthT()===FTH.day)fthBolt(c,w,h,t,1);else{const fl=(Math.sin(s*1.7)+Math.sin(s*3.1))>1.85;if(fl){c.fillStyle='rgba(255,255,240,.25)';c.fillRect(0,0,w,h);}}}}
+      if(md==='storm'){fthRain(c,w,h,s,fthT()===FTH.day?170:40,.42);if(fthT()===FTH.day)fthBolt(c,w,h,t,1);else{const fl=(Math.sin(s*1.7)+Math.sin(s*3.1))>1.85;if(fl){c.fillStyle='rgba(255,255,240,.25)';c.fillRect(0,0,w,h);}}}}
     if(md==='snow'||md==='stars'){for(let i=0;i<50;i++){const x=(i*71.3)%w,y=md==='snow'?((i*43+s*(18+i%5*6))%(h+10))-5:(i*29.7)%h;
       c.fillStyle=md==='snow'?'rgba(255,255,255,.55)':`rgba(255,250,220,${.3+.5*Math.abs(Math.sin(s*1.3+i))})`;c.beginPath();c.arc(x+(md==='snow'?Math.sin(s+i)*4:0),y,md==='snow'?1.6+(i%3)*.6:1.1,0,7);c.fill();}}
     if(md==='fire'){if(t-last>650){last=t;const x=w*(.15+Math.random()*.7),y=h*(.2+Math.random()*.35),col=['#F2C462','#E8604C','#7FD1C7','#C59BEA','#FFFFFF'][Math.floor(Math.random()*5)];
@@ -211,19 +211,22 @@ const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","N
 /* ---------- the storm on the Fourth: lightning across the whole Harbour, rain, thunder ---------- */
 const FTHS={strikes:[],next:0};const fthCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 function fthRain(c,w,h,s,n,a){c.strokeStyle=`rgba(205,215,240,${a})`;c.lineWidth=1.1;c.beginPath();for(let i=0;i<n;i++){const x=((i*53.7+s*140)%(w+40))-20,y=((i*37.3+s*520+i*i)%(h+20))-10;c.moveTo(x,y);c.lineTo(x-5,y+14);}c.stroke();}
-function fthStrikeTick(t){if(fthT()!==FTH.day)return;if(!FTHS.next)FTHS.next=t+1200;if(t<FTHS.next)return;
-  const seed=Math.random(),x=.15+Math.random()*.7,big=Math.random()<.45;FTHS.strikes.push({t0:t,seed,x,big});if(FTHS.strikes.length>6)FTHS.strikes.shift();
-  if(Math.random()<.35)FTHS.strikes.push({t0:t+170,seed:seed+.37,x:x+(Math.random()-.5)*.2,big:false});
-  FTHS.next=t+(big?2400:1300)+Math.random()*3200;if(FTHA.on||S.sound)setTimeout(()=>fthThunder(big),250+Math.random()*900);
-  if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
-function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>420)continue;const fade=1-age/420;
-    if(!fthCalm()){c.fillStyle=`rgba(235,240,255,${(k.big?.55:.3)*fade*fade})`;c.fillRect(0,0,w,h);}
-    let r=k.seed;const rnd=()=>{r=(r*9301+49297)%233280/233280;return r;};
+function fthStrikeTick(t){if(fthT()!==FTH.day)return;if(!FTHS.next)FTHS.next=t+600;if(t<FTHS.next)return;
+  const seed=Math.random(),x=.08+Math.random()*.84,big=Math.random()<.55;FTHS.strikes.push({t0:t,seed,x,big});
+  const echoes=big?(Math.random()<.6?2:1):(Math.random()<.4?1:0);for(let e=1;e<=echoes;e++)FTHS.strikes.push({t0:t+90*e+Math.random()*80,seed:seed+.13*e,x:x+(Math.random()-.5)*.08,big:false,echo:true});
+  if(Math.random()<.25)FTHS.strikes.push({t0:t+250+Math.random()*400,seed:Math.random(),x:.1+Math.random()*.8,big:false});
+  while(FTHS.strikes.length>10)FTHS.strikes.shift();
+  FTHS.next=t+(big?1300:650)+Math.random()*(big?2200:1400);
+  if((FTHA.on||S.sound)&&(big||Math.random()<.4))setTimeout(()=>fthThunder(big),120+Math.random()*700);
+  if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm,#scene').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
+function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>460)continue;const fade=(1-age/460)*(age<60||age>110?1:.35);
+    if(!fthCalm()){if(!k.echo||age<50){c.fillStyle=`rgba(235,240,255,${(k.big?.62:.32)*fade*fade})`;c.fillRect(0,0,w,h);}}
+    let r=Math.floor(k.seed*233280)%233280;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
     const path=(x,y,len,ang,steps)=>{const pts=[[x,y]];let px=x,py=y;for(let i=0;i<steps;i++){px+=Math.cos(ang)*len/steps+(rnd()-.5)*len*.32;py+=Math.sin(ang)*len/steps+(rnd()-.3)*len*.04;pts.push([px,py]);}return pts;};
     const stroke=(pts,width)=>{c.lineCap='round';c.lineJoin='miter';[[width*4.5,`rgba(170,190,255,${.22*fade})`],[width*2,`rgba(220,230,255,${.55*fade})`],[width,`rgba(255,255,250,${fade})`]].forEach(([lw,col])=>{
       c.lineWidth=lw;c.strokeStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke();});};
-    const main=path(w*k.x,-6,h*(k.big?.92:.55),Math.PI/2+(rnd()-.5)*.3,k.big?12:8);stroke(main,(k.big?2.6:1.6)*scale);
-    const forks=k.big?2:1;for(let f=0;f<forks;f++){const at=main[2+Math.floor(rnd()*(main.length-4))];const dir=rnd()<.5?-1:1;
+    const inScene=scale<1;const bx=inScene&&k.sx!=null?k.sx:k.x,bl=inScene&&k.sy!=null?k.sy:(k.big?.92:.55);const main=path(w*bx,-6,h*bl,Math.PI/2+(rnd()-.5)*(k.aim?.12:.3),k.big?12:8);stroke(main,(k.big?2.6:1.6)*scale);
+    const forks=k.big?3:1;for(let f=0;f<forks;f++){const at=main[2+Math.floor(rnd()*(main.length-4))];const dir=rnd()<.5?-1:1;
       stroke(path(at[0],at[1],h*(.12+rnd()*.14),Math.PI/2+dir*(.55+rnd()*.5),5),(k.big?1.3:.9)*scale);}
   }}
 // the whole Harbour gets the storm on the Fourth
@@ -231,7 +234,7 @@ let FTH_LAYER=null;
 (function fthStormLoop(){const run=t=>{try{const on=G&&fthT()===FTH.day&&S.screen==='harbour'&&!document.hidden;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
-    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.fillStyle='rgba(14,18,34,.10)';c.fillRect(0,0,w,h);fthRain(c,w,h,t/1000,fthCalm()?40:120,.22);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
+    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
   else if(FTH_LAYER)FTH_LAYER.hidden=true;
   if(FTHA.on&&G&&fthT()!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
 /* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
@@ -286,4 +289,50 @@ setInterval(()=>{try{if(G&&fthT()!==FTH.day)fthSpotClose();}catch(e){}},5000);
 
 /* ---------- preview mode (?fourth=preview): shows 4 Jan today, pays nothing, saves nothing ---------- */
 if(FTH_PREV){['fthGift','fthCracker','fthResolve'].forEach(k=>{const f=ACT[k];if(f)ACT[k]=function(){toast('Preview of the Fourth: no doubloons in a preview. The real ones arrive on 4 January.');};});
-  {const _c=fthCard;fthCard=function(){const h=_c.apply(this,arguments);return h?`<div class="fthPrevBar">Preview of Monday 4 January. Nothing here is saved.</div>`+h:h;};}}
+  {const _c=fthCard;fthCard=function(){const h=_c.apply(this,arguments);return h?`<div class="fthPrevBar">Preview of Monday 4 January. Your DMs still count as normal; no Fourth rewards are paid.</div>`+h:h;};}}
+
+/* ---------- the gale: wind-driven rain in three depths, gusts that lean it hard, spray streaks ---------- */
+function fthGale(c,w,h,t,n){const gust=.55+Math.sin(t/1700)*.35+Math.sin(t/430)*.12;const s=t/1000;
+  [[.5,9,.8,.18],[.35,16,1.1,.26],[.15,26,1.6,.36]].forEach(([k,len,lw,a],L)=>{const cnt=Math.round(n*k);c.strokeStyle=`rgba(210,222,245,${a})`;c.lineWidth=lw;c.beginPath();
+    for(let i=0;i<cnt;i++){const r=(h32('g'+L+'_'+i)>>>0);const sp=(900+(r%600))*(1+L*.35);const p=((s*sp/h)+(r%1000)/1000)%1;const y=p*(h+60)-30;const x=(((r>>>10)%1000)/1000*(w+200)+p*h*gust)%(w+200)-100;
+      c.moveTo(x,y);c.lineTo(x-len*gust*.9,y-len);}c.stroke();});
+  if(!fthCalm()){c.strokeStyle='rgba(225,232,250,.12)';c.lineWidth=1;c.beginPath();for(let i=0;i<14;i++){const r=h32('sp'+i)>>>0;const p=((s*(1.4+(r%10)/10))+(r%997)/997)%1;const y=((r>>>8)%1000)/1000*h;const x=p*(w+300)-150;c.moveTo(x,y);c.lineTo(x-60-(r%60),y+6);}c.stroke();}}
+/* ---------- the Harbour scene itself turns to storm on the Fourth: dark sky, lit windows, rain, and lightning in the scene ---------- */
+{const _tn=themeNow;themeNow=function(){const r=_tn.apply(this,arguments);try{if(G&&fthT()===FTH.day)THEME.weather='storm';}catch(e){}return r;};
+  setInterval(()=>{try{if(G&&fthT()===FTH.day&&THEME.weather!=='storm')THEME.weather='storm';}catch(e){}},1000);}
+addLayer('overlay','fthSceneBolt',(c,t)=>{const now=performance.now();const w=(typeof W!=='undefined'?W:300),h=(typeof H!=='undefined'?H:200);
+  const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};c.translate(-ext.side,-ext.top);fthBolt(c,w+ext.side*2,h+ext.top+ext.bot,now,.5);},
+  {z:40,scenes:['harbour','ship','islet','focus'],when:()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}}});
+
+/* ---------- dark all day on the Fourth ---------- */
+{const _sp=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return 'night';}catch(e){}return _sp.apply(this,arguments);};}
+/* ---------- every DM (and anything else you log) on the Fourth calls down lightning on the boss ---------- */
+function fthStrikeNow(power){try{const now=performance.now();let sx=.5,sy=.6,vx=.5;
+  const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};
+  if(S.target&&typeof W!=='undefined'){sx=(S.target.x+ext.side)/(W+ext.side*2);sy=Math.min(.95,(S.target.y+ext.top)/(H+ext.top+ext.bot));
+    const cv=document.getElementById('scene');if(cv){const rc=cv.getBoundingClientRect();if(rc.width)vx=Math.max(.05,Math.min(.95,(rc.left+rc.width*(S.target.x/W))/innerWidth));}}
+  for(let i=0;i<power;i++)FTHS.strikes.push({t0:now+i*160,seed:Math.random(),x:vx+(i?(Math.random()-.5)*.3:0),sx:sx+(i?(Math.random()-.5)*.25:0),sy:i?sy*.8:sy,big:true,aim:!i});
+  FTHS.strikes.push({t0:now+90,seed:Math.random(),x:vx,sx,sy,big:false,echo:true,aim:true});
+  while(FTHS.strikes.length>12)FTHS.strikes.shift();FTHS.next=Math.max(FTHS.next,now+900);
+  if(FTHA.on||S.sound)setTimeout(()=>fthThunder(true),140);
+  if(!fthCalm())document.querySelectorAll('.fthCard.storm,#scene').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}catch(e){}}
+{const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthT()===FTH.day&&patch&&patch.ev){
+  const evs=Object.values(patch.ev).filter(e=>e&&e.k&&!e.u&&!e.x);if(evs.length){const big=evs.some(e=>e.k!=='d');setTimeout(()=>fthStrikeNow(big?3:1),60);}}}catch(e){}return r;};}
+/* ---------- the boss of the Fourth: the Follow-Upocalypse ---------- */
+if(typeof BK_ACC!=='undefined'){BK_ACC.bolts=(c,a)=>{const n=4;for(let i=0;i<n;i++){const on=Math.sin(a.t/90+i*2.1)+Math.sin(a.t/37+i)>1.1;if(!on)continue;
+    const ang=-Math.PI/2+(i-(n-1)/2)*.75+Math.sin(a.t/500+i)*.1;let x=a.bx+Math.cos(ang)*a.r*.8,y=a.by+Math.sin(ang)*a.r*.7;c.strokeStyle='rgba(255,246,190,.95)';c.lineWidth=Math.max(.6,a.r*.06);c.lineJoin='miter';
+    c.shadowColor='rgba(255,240,150,.9)';c.shadowBlur=a.r*.4;c.beginPath();c.moveTo(x,y);for(let k=0;k<4;k++){x+=Math.cos(ang)*a.r*.18+(k%2?-1:1)*a.r*.12;y+=Math.sin(ang)*a.r*.18;c.lineTo(x,y);}c.stroke();c.shadowBlur=0;}};
+  BK_ACC.raincurtain=(c,a)=>{c.strokeStyle='rgba(190,205,235,.55)';c.lineWidth=Math.max(.35,a.r*.03);c.beginPath();for(let i=0;i<9;i++){const x=a.bx-a.r*.8+i*a.r*.2,q=((a.t/260)+i*.37)%1;const y=a.by+a.r*.5+q*a.r*.7;c.moveTo(x,y);c.lineTo(x-a.r*.06,y+a.r*.18);}c.stroke();};
+  if(typeof BK_BEHIND!=='undefined')BK_BEHIND.raincurtain=1;}
+const FTH_BOSS={id:'followupocalypse',name:'The Follow-Upocalypse',title:'Bringer of the First Day Back',type:'storm',col:'#3B4266',eye:'#3F3A30',
+  kit:{body:'jelly',col:'#3B4266',col2:'#6B74A0',eyes:3,eyeStyle:'angry',mouth:'fangs',acc:['raincurtain','horns','bolts'],mood:'smug',floats:true},
+  bio:"Forms over the harbour every first Monday back. Made of unanswered follow-ups, one meeting and a quote nobody's chased. Barnacle Bill claims he once saw it blush at a wedding photographer.",
+  lines:{start:"I am the Fourth. Thirty follow-ups. Two quotes. One meeting. NO MERCY.",p75:"That follow-up was supposed to stay OVERDUE!",p50:"Stop replying to people! That's how they become clients!",
+    p25:"Fine! Take your meeting! See if I care. (I care.)",dead:"Curse you, crew... I'll be back. Next first Monday back..."}};
+try{if(typeof ALL_BOSSES!=='undefined')ALL_BOSSES[FTH_BOSS.id]=FTH_BOSS;}catch(e){}
+{const _bfF=bossFor;bossFor=function(date){try{if(date===FTH.day||(FTH_PREV&&date===L().date))return FTH_BOSS;}catch(e){}return _bfF.apply(this,arguments);};}
+
+/* ---------- the whole game goes dark on the Fourth (your saved light/dark choice is left alone and comes back on the 5th) ---------- */
+if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}};
+  hcTheme=function(){return isF()?'dark':_hcT.apply(this,arguments);};
+  setInterval(()=>{try{const want=hcTheme();if(document.documentElement.getAttribute('data-hc-theme')!==want)hcApply(want);}catch(e){}},1000);}
