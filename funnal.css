@@ -2548,3 +2548,6 @@ html.fn-cc-lock{overflow:hidden}
 .fn-wb-ph .fn-wb-f .fn-cd::before{content:"";position:absolute;inset:0 3cqw;opacity:calc(1 - clamp(0,calc(var(--t2) * 1.6),1));--g:color-mix(in srgb,var(--ink) 12%,var(--surf));background:linear-gradient(90deg,var(--g) 0 31.5%,transparent 31.5% 34.2%,var(--g) 34.2% 65.8%,transparent 65.8% 68.5%,var(--g) 68.5%);border-radius:1.8cqw}
 .fn-wb-ph .fn-wb-p{background:#181a15}
 @media (max-width:600px){#example .fn-chips-row{display:none}}
+
+/* Brand kit stationery: stage height follows the letterhead, so it never covers the line below */
+.fn-kit-st{min-height:0;aspect-ratio:4/3;max-height:460px;margin:6px 0 4px}
