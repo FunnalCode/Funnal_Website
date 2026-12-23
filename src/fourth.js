@@ -202,7 +202,7 @@ const FTH_BILL_RUDE=["Forbidden Elegance? I had a look at the portfolio. I've ha
 const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","Nell says it's forty quotes. Nell said that about the Kraken. It was a carrier bag.",
  "I've named a cocktail after the Fourth. It's grog. It's just very strong grog.","Someone ordered a Forbidden Elegance. I gave them grog in a nicer glass and didn't ask questions.",
  "The photographer? Forbidden Elegance? I've no idea. I've decided to have no idea. It's lovely.","Whatever happens on the Fourth, the Anchor's open. Unless it floods. Hobbs says it might flood."];
-{const _nlF=tvNextLine;tvNextLine=function(){try{if(fthOn()&&fthT()!==FTH.xmas&&Math.random()<.45)return tvPick(Math.random()<.55?FTH_BILL_RUDE:FTH_BILL);}catch(e){}return _nlF.apply(this,arguments);};}
+{const _nlF=tvNextLine;tvNextLine=function(){try{if(fthOn()&&fthT()<=FTH.day&&fthT()!==FTH.xmas&&Math.random()<.45)return tvPick(Math.random()<.55?FTH_BILL_RUDE:FTH_BILL);}catch(e){}return _nlF.apply(this,arguments);};}
 
 /* ---------- what the captains wear: paper crowns at Christmas, party hats at New Year, saucepans on the Fourth ---------- */
 {const _dkFTH=drawKeeper;drawKeeper=function(c,x,y,pid,pl,t,opts={}){const r=_dkFTH.apply(this,arguments);try{if(!G||opts.chicken)return r;const d=fthT();
@@ -747,3 +747,155 @@ function fthNoLight(){const now=Date.now();if(now-FTH_NLT>60000)FTH_NL=0;FTH_NLT
   if(FTH_NL>=3)try{fthStrikeNow(FTH_NL>=5?3:1);}catch(e){}}
 if(typeof hcSwitch==='function'){const _hcS=hcSwitch;hcSwitch=function(){try{if(G&&fthSzn())return fthNoLight();}catch(e){}return _hcS.apply(this,arguments);};}
 {const _hcSet=ACT.hcSet;if(_hcSet)ACT.hcSet=d=>{try{if(G&&fthSzn()&&d&&d.v==='light')return fthNoLight();}catch(e){}return _hcSet(d);};}
+
+/* ============================== STAGE 4: storm bosses through January ==============================
+   Mon the Inbox Hydra, Tue Lord Ghosting, Wed Lady Drizzle, Thu the Gatekeeper Gale, Fri the Riff Leviathan,
+   Sat Grumblesquall, Sun the Widow's Fog, and the Thunder Serpent on Sunday 31 January. A rare whale or kraken day still breaks through. */
+let FTH_BKR=1; // hit points left (0-1) for the boss being drawn, so the Hydra can grow heads
+{const _dbk=drawBossKit;drawBossKit=function(c,boss,bx,by,r,ratio){FTH_BKR=(ratio==null||isNaN(ratio))?1:Math.max(0,Math.min(1,ratio));return _dbk.apply(this,arguments);};}
+if(typeof BK_ACC!=='undefined'){
+  // the Hydra: two heads to start, two more each time a third of it goes
+  BK_ACC.hydraheads=(c,a)=>{const n=2+2*Math.min(2,Math.floor((1-FTH_BKR)*3));for(let i=0;i<n;i++){const q=n===1?.5:i/(n-1);const ang=Math.PI*(1.12+q*.76);const sw=Math.sin(a.t/380+i*1.7)*a.r*.08;
+      const sx=a.bx+Math.cos(ang)*a.r*.45,sy=a.by+Math.sin(ang)*a.r*.25,hx=a.bx+Math.cos(ang)*a.r*(1.25+(i%2)*.15)+sw,hy=a.by+Math.sin(ang)*a.r*(1.05+(i%2)*.12);
+      c.strokeStyle=bkShade(a.col,-.12);c.lineWidth=a.r*.2;c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+hx)/2+sw,(sy+hy)/2-a.r*.15,hx,hy);c.stroke();
+      const hr=a.r*.24;ell(c,hx,hy,hr*1.1,hr*.9,a.col);ell(c,hx,hy+hr*.35,hr*.7,hr*.3,bkShade(a.col,.3));
+      [-1,1].forEach(s=>{disc(c,hx+s*hr*.42,hy-hr*.18,hr*.24,'#FFFFFF');disc(c,hx+s*hr*.38,hy-hr*.12,hr*.12,'#2A2530');c.strokeStyle='#2A2530';c.lineWidth=hr*.12;c.beginPath();c.moveTo(hx+s*hr*.7,hy-hr*.55);c.lineTo(hx+s*hr*.15,hy-hr*.4);c.stroke();});
+      ell(c,hx,hy+hr*.42,hr*.42,hr*.2,'#2A2530');
+      if(i%2===0){const ew=hr*.9,eh=hr*.6,ex=hx-ew/2,ey=hy+hr*.35;c.fillStyle='#FBF7EC';c.fillRect(ex,ey,ew,eh);c.strokeStyle='#B5761F';c.lineWidth=hr*.08;c.strokeRect(ex,ey,ew,eh);c.beginPath();c.moveTo(ex,ey);c.lineTo(hx,ey+eh*.55);c.lineTo(ex+ew,ey);c.stroke();}}};
+  // an unread badge that keeps counting
+  BK_ACC.unread=(c,a)=>{const x=a.bx+a.r*.72,y=a.by-a.r*.58,rr0=a.r*.24;disc(c,x,y,rr0,'#D9363E');c.strokeStyle='#FFFFFF';c.lineWidth=a.r*.04;c.beginPath();c.arc(x,y,rr0,0,TAU);c.stroke();
+    const n=FTH_BKR>.66?'12':FTH_BKR>.33?'48':'99+';c.fillStyle='#FFFFFF';c.font=`700 ${a.r*(n.length>2?.17:.22)}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(n,x,y+a.r*.01);};
+  // Lord Ghosting: a top hat, two blue ticks, and "typing..." that never sends
+  BK_ACC.tophat=(c,a)=>{const x=a.hx+a.hr*.08,y=a.hy+a.hr*.1;c.save();c.translate(x,y);c.rotate(.12);ell(c,0,0,a.hr*.62,a.hr*.14,'#24222C');c.fillStyle='#24222C';c.fillRect(-a.hr*.38,-a.hr*.85,a.hr*.76,a.hr*.85);c.fillStyle='#7A4FB0';c.fillRect(-a.hr*.38,-a.hr*.28,a.hr*.76,a.hr*.15);c.restore();};
+  BK_ACC.seenticks=(c,a)=>{const x=a.bx+a.r*1.05,y=a.by-a.r*.95;const ph=(a.t%5200)/5200;
+    c.strokeStyle='#4FB3F0';c.lineWidth=a.r*.07;c.lineCap='round';c.lineJoin='round';[0,a.r*.16].forEach(dx=>{c.beginPath();c.moveTo(x+dx-a.r*.14,y);c.lineTo(x+dx-a.r*.05,y+a.r*.1);c.lineTo(x+dx+a.r*.12,y-a.r*.12);c.stroke();});
+    if(ph>.35&&ph<.75){const bx=x-a.r*.05,by=y+a.r*.38;rr(c,bx-a.r*.3,by-a.r*.13,a.r*.6,a.r*.26,a.r*.13,'rgba(240,242,248,.92)');for(let i=0;i<3;i++)disc(c,bx-a.r*.15+i*a.r*.15,by-Math.max(0,Math.sin(a.t/150-i))*a.r*.05,a.r*.045,'#6A6F80');}};
+  // the Gatekeeper Gale: a headset, and gusts that blow you back out of reception
+  BK_ACC.headset=(c,a)=>{c.strokeStyle='#2A2C36';c.lineWidth=a.fr*.12;c.lineCap='round';c.beginPath();c.arc(a.fx,a.fy-a.fr*.05,a.fr*.98,Math.PI*1.08,Math.PI*1.92);c.stroke();
+    [-1,1].forEach(s=>ell(c,a.fx+s*a.fr*.95,a.fy-a.fr*.02,a.fr*.18,a.fr*.26,'#2A2C36'));c.lineWidth=a.fr*.07;c.beginPath();c.moveTo(a.fx+a.fr*.95,a.fy+a.fr*.15);c.quadraticCurveTo(a.fx+a.fr*.85,a.fy+a.fr*.65,a.fx+a.fr*.3,a.fy+a.fr*.62);c.stroke();disc(c,a.fx+a.fr*.27,a.fy+a.fr*.62,a.fr*.1,'#D9363E');};
+  BK_ACC.gusts=(c,a)=>{c.strokeStyle='rgba(225,236,252,.8)';c.lineWidth=a.r*.07;c.lineCap='round';for(let i=0;i<4;i++){const ang=a.t/650+i*1.57;const d=a.r*(1.12+.08*Math.sin(a.t/300+i));const x=a.bx+Math.cos(ang)*d,y=a.by+Math.sin(ang)*d*.7;c.beginPath();c.arc(x,y,a.r*.16,ang,ang+4.2);c.stroke();}};
+  // the Riff Leviathan: headbangs in time, a Flying V, notes everywhere
+  BK_ACC.headbang=(c,a)=>{const ph=(a.t/430)%1;const ang=ph<.22?ph/.22*.24:.24*(1-(ph-.22)/.78);const px=a.bx,py=a.by+a.r*.7;c.translate(px,py);c.rotate(ang);c.translate(-px,-py);};
+  BK_ACC.flyingv=(c,a)=>{c.save();c.translate(a.fx-a.r*.75,a.fy+a.r*.7);c.rotate(-.4);const s=a.r*1.05;
+    c.fillStyle='#F4EEDC';c.beginPath();c.moveTo(-s*.15,0);c.lineTo(-s*.85,-s*.32);c.lineTo(-s*.78,-s*.12);c.lineTo(-s*.35,0);c.lineTo(-s*.78,s*.12);c.lineTo(-s*.85,s*.32);c.closePath();c.fill();
+    c.strokeStyle='#C8323A';c.lineWidth=s*.04;c.stroke();c.fillStyle='#3A2A22';c.fillRect(-s*.2,-s*.045,s*1.05,s*.09);poly(c,[[s*.85,-s*.07],[s*1.05,-s*.1],[s*1.05,s*.1],[s*.85,s*.07]],'#24222C');
+    c.strokeStyle='rgba(240,230,200,.8)';c.lineWidth=s*.008;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(-s*.6,k*s*.025);c.lineTo(s*.9,k*s*.025);c.stroke();}c.restore();};
+  BK_ACC.notes=(c,a)=>{for(let i=0;i<3;i++){const q=((a.t/1600)+i/3)%1;const x=a.bx+a.r*(.6+q*.7)+Math.sin(q*9+i)*a.r*.1,y=a.by-a.r*(.4+q*1.1);c.globalAlpha=1-q;c.fillStyle='#F2C462';c.strokeStyle='#F2C462';c.lineWidth=a.r*.035;
+    ell(c,x,y,a.r*.07,a.r*.05,'#F2C462',-.4);c.beginPath();c.moveTo(x+a.r*.06,y);c.lineTo(x+a.r*.06,y-a.r*.26);c.lineTo(x+a.r*.16,y-a.r*.2);c.stroke();c.globalAlpha=1;}};
+  Object.assign(BK_BEHIND,{hydraheads:1,gusts:1,headbang:1});Object.assign(BK_HEAD,{tophat:1,headset:1});}
+const FTH_SB=(id,name,title,weak,type,kit,lines,bio)=>({id,name,title,fam:'season',weak,type,col:kit.col,eye:'#3F3A30',kit,lines,sig:[lines.start,lines.p50,lines.dead],bio,stormSeason:true});
+const FTH_STORM_BOSSES=[
+  FTH_SB('inboxhydra','The Inbox Hydra','Every Reply Grows Two More','resp','serpent',{body:'blob',col:'#4E6A8A',col2:'#9DB6D3',pat:'scales',eyes:2,eyeStyle:'angry',mouth:'fangs',acc:['hydraheads','unread'],mood:'angry'},
+    {start:"Reply to one of us and two more turn up. That's just how inboxes work, sweetheart.",p75:"You answered one! Now there's THREE of us asking 'any update?'",p50:"Stop clearing us! We're UNREAD for a REASON!",p25:"Mark us as read... please... just mark us as read...",dead:"Inbox... zero... I'd heard of it... never thought I'd see it..."},
+    'Enjoys: "just circling back", reply-all, copying in everyone. Dislikes: filters, the archive button, inbox zero. Last seen: growing a head called "Re: Re: Fwd: Quick question".'),
+  FTH_SB('lordghosting','Lord Ghosting','Reads Everything, Replies Never','chaser','storm',{body:'jelly',col:'#D9DEEA',col2:'#F4F6FA',eyes:2,eyeStyle:'sleepy',mouth:'smirk',acc:['chains','seenticks','tophat'],mood:'smug',floats:true},
+    {start:"Seen. Seen. Seen. I've read every message you've ever sent, darling. Lovely work. No.",p75:"A follow-up? How... persistent. I'll read it later. Then not reply.",p50:"Stop chasing me! I was going to get back to you! Eventually! Never!",p25:"Fine, I'm typing... I'm typing... ...I've stopped typing.",dead:"Very well. Consider yourself... replied to. (He vanishes without saying goodbye.)"},
+    "Enjoys: two blue ticks, 'typing...' then nothing, reading on the lock screen so it doesn't count. Dislikes: follow-ups, being chased. Last seen: online. Not replying."),
+  FTH_SB('gatekeepergale','The Gatekeeper Gale','Will Not Put You Through','early','storm',{body:'blob',col:'#7C8CA8',col2:'#B9C6DA',eyes:2,eyeStyle:'specs',mouth:'pout',acc:['gusts','headset'],mood:'smug',floats:true},
+    {start:"Good morning, Gatekeeper Gale speaking. What's it regarding? Hold, please. Forever.",p75:"She's in a meeting. She's always in a meeting. The meeting is me.",p50:"Can you send it over in an email? To an inbox I'll delete? Lovely.",p25:"Fine! I'll put you through! (Transfers you to the hold music.)",dead:"Putting you through now... to the decision maker... I hate this job..."},
+    "Enjoys: hold music, 'what's it regarding?', blowing calendars sideways. Dislikes: people who ring before ten, people who know the boss's first name. Last seen: telling a lighthouse it had the wrong number."),
+  FTH_SB('riffleviathan','The Riff Leviathan','Headbangs The Tide','team','serpent',{body:'eel',col:'#5A4A78',col2:'#D23B44',eyes:2,eyeStyle:'angry',mouth:'fangs',acc:['headbang','flyingv','notes','spikes'],mood:'angry'},
+    {start:"ARE YOU READY TO ROCK, HARBOUR?! I SAID ARE YOU READY TO... (headbangs a fishing boat in half)",p75:"THAT WAS OUT OF TIME! From the top! ONE, TWO, THREE, FOUR!",p50:"You broke a string! Do you know how hard it is to find a bass string at sea?!",p25:"One more song... one more song... the encore... THE ENCORE...",dead:"Thank you, Funnal Cove, you've been... (feedback squeal) ...goodnight..."},
+    "Enjoys: double kick drums, Flying Vs, headbanging the tide in and out. Dislikes: ballads, turning it down, Lady Drizzle's acoustic set. Last seen: crowd-surfing on a pod of very confused dolphins."),
+  FTH_SB('thunderserpent','The Thunder Serpent','Heart Of The Storm','stub','serpent',{body:'eel',col:'#3A5688',col2:'#F2C462',eyes:3,eyeStyle:'angry',mouth:'fangs',acc:['raincurtain','bolts','spikes','crown'],mood:'angry'},
+    {start:"I am the storm. I have been the storm all month. Did you think it would just... stop?",p75:"Every DM you fire is a sandbag on my lightning. STOP SANDBAGGING ME.",p50:"The clouds are... thinning? NO. Not the sun. Anything but the sun.",p25:"Is that... blossom? Who ordered BLOSSOM? It's still JANUARY.",dead:"The storm... breaks... Tell the cherry trees... they win this one..."},
+    "Enjoys: lightning, the whole of January, being worse than the Fourth. Dislikes: February, blossom, sunshine, Hobbs's sandbags. Last seen: coiled round the lighthouse, sulking at Lenny."),
+];
+try{if(typeof ALL_BOSSES!=='undefined')FTH_STORM_BOSSES.forEach(b=>ALL_BOSSES[b.id]=b);}catch(e){}
+const FTH_STORM_DOW=['mondaymist','inboxhydra','lordghosting','drizzle','gatekeepergale','riffleviathan','grumble']; // Sunday first
+function fthStormBoss(date){if(!date||date<'2027-01-05'||date>'2027-01-31')return null;if(date==='2027-01-31')return ALL_BOSSES.thunderserpent;
+  const id=FTH_STORM_DOW[new Date(date+'T12:00:00Z').getUTCDay()];return ALL_BOSSES[id]||null;}
+{const _bfS=bossFor;bossFor=function(date){try{let d=date;if(FTH_PREV&&FTH_PDAY>FTH.day&&date===L().date)d=FTH_PDAY;
+  const sb=fthStormBoss(d);if(sb){const base=_bfS.call(this,d);if(base&&base.rare&&d!=='2027-01-31')return base;return sb;}}catch(e){}return _bfS.apply(this,arguments);};}
+
+/* ============================== STAGE 4: a month of storm dialogue ============================== */
+// Bill in the Anchor, all Storm Season (still crude, Forbidden Elegance still cropping up)
+const FTH_BILL_STORM=["Jukebox is on eleven. I don't know how. The dial only goes to six.","Storm took the pub sign. It's on the church now. Church is called the Rusty Anchor. Vicar's thrilled.",
+ "Headbanged to the jukebox earlier. Put my back out. Worth it.","Forbidden Elegance left us a review. Five stars. 'Very thorough.' I don't know what Gary did and I'm not asking.",
+ "Grog's watered down tonight. Not by me. By the roof.","If you're going to cry about the storm, cry into the grog. Saves me topping it up.",
+ "Someone asked for a cocktail. Gave them rain in a glass with a little umbrella. Six doubloons.","Gary's been in the bin again. Not hiding. Storm-proofing himself. Smells worse than the storm.",
+ "Forbidden Elegance asked about our 'after-dark rates'. I said love, after dark it's the same price, you just can't see Gary.","Heavy metal and a hurricane. Best month this pub's had since the Kraken's stag do.",
+ "My chest hair's standing up. That's either the lightning or the curry.","The storm's loud, but have you heard Hobbs snore? That's the real weather warning.",
+ "Somebody DM'd the Inbox Hydra. Now it's in my cellar asking for an update. Wants to 'circle back'.","Lord Ghosting sat in the corner all night. Read the whole menu. Ordered nothing. Classic.",
+ "Lost my eyebrows to a lightning bolt. Grew back a different colour. Distinguished, I'd call it.","The Gatekeeper Gale came in and wouldn't let anyone through to the toilets. Worst Thursday of my life.",
+ "The Riff Leviathan tipped a pint over the amp. Lights went out. Best gig I've ever heard.","I'm not saying I'm drunk. I'm saying the floor's doing the storm too.",
+ "Stormy nights I lock the till and open the rum. That's the business plan.","Forbidden Elegance sent a photographer round to 'capture the pub's character'. He captured Gary. Gary's still not right."];
+{const _nlS=tvNextLine;tvNextLine=function(){try{if(G&&fthSzn()&&fthT()>FTH.day&&Math.random()<.5)return tvPick(FTH_BILL_STORM);}catch(e){}return _nlS.apply(this,arguments);};}
+// Funnal Cove: word on the street turns stormy
+const FTH_TOWN_STORM={
+ crumb:["Bread won't rise in this weather. Neither will Bill. Not before noon, anyway.","Storm loaves. Heavy enough to anchor a dinghy. Delicious, mind.","I baked a cake shaped like the Thunder Serpent. It's in the bin. The real one looked at it funny.","Two buns: one for you and one for the gull that's about to take it.","Keep your strength up, captains. Extra butter in everything this month. For morale."],
+ hobbs:["Harbour's closed. Harbour's open. Harbour's closed. Make your mind up, sea.","I tied everything down. Then I tied myself down. Then I needed the loo.","Sandbag count this morning: four hundred and twelve. Sandbag count after lunch: Gary's sat on one.","Small craft warning. Large craft warning. Medium craft, you're on your own.","The tide came in sideways today. I've written it in the log. Nobody believes the log."],
+ nell:["These nets are more hole than net now. Like my patience.","Caught a lightning bolt in a net once. Never again. Hair stood up for a week.","The wind took my washing to the next cove. Somebody's wearing my cardigan. I want it back.","I told Lord Ghosting he could keep his letters. He read that and didn't reply. Of course.","Mending nets in a storm is like answering emails in January. There's always one more hole."],
+ lenny:["Light's on. Wind's on. My nerves are on.","Saw something huge with a guitar out by the rocks. Told myself it was a whale. A rocking whale.","I talk to the lamp in storms. It doesn't answer. Best listener in Funnal Cove.","Three hundred steps up, three hundred down, every hour. Best legs in the county.","If the light goes out, ring the bell. If the bell's gone, shout. If you're gone, I'll write it in the log."],
+ fergus:["Fresh fish! Some of it's still flying.","Storm cod, captain. Angrier than regular cod. Same price.","Haddock's off. Not bad, just off. Blew off the stall ten minutes ago.","Sold a mackerel to the Inbox Hydra. Every head wanted one. Best morning I've had.","The sea's giving everything back in this weather. I've had three boots and a bicycle."],
+ pike:["Class is cancelled. The class is in Norway. The wind took the classroom.","Lesson of the day: thunder is the sky disagreeing with itself.","Homework this month: survive January. Extra credit for doing it in style.","Someone's written METAL on the blackboard in lightning. I'll be having words.","Today we're learning about storms by standing in one. It's called fieldwork."],
+ oldtom:["Storm like this, the dead get chatty. Sit down, I've got stories.","Last storm this big we lost a mast, three hats and a man called Derek. Derek turned up in Cornwall.","I don't feel the cold. Perks of being dead. I do feel the damp. That's just Funnal Cove.","When the serpent comes on the last day, aim for the eyes. All three of them."],
+ crab:["(clacks at the rain)","(hides under a bucket, then decides the bucket is the enemy)","(holds up a tiny sign: NO)","(goes sideways, at speed, away from the thunder)"]};
+const FTH_PIER_STORM=["Is it me or is the sea louder this year?","I swear that cloud just headbanged.","Someone's left the jukebox on at the Anchor. You can hear it in the next town.","My umbrella's in the lighthouse. I am not.","They say the storm breaks on the last day of January. They say a lot of things.","Was that thunder or Bill laughing?"];
+const FTH_TOWN_WHO={crumb:'Mrs Crumb, the baker',hobbs:'Hobbs, the harbourmaster',nell:'Nell, who mends the nets',lenny:'Lenny, the lighthouse keeper',fergus:'Fergus, the fishmonger',pike:'Miss Pike, the schoolteacher',oldtom:"Old Tom's ghost",crab:'Crab'};
+{const _thS=townHtml;townHtml=function(){try{if(G&&fthSzn()){const d=fthT();const day=dlDay(d);const keys=Object.keys(FTH_TOWN_STORM);const who=dlPerm(keys.length,'fthtown'+day).slice(0,3).map(i=>keys[i]);
+  const quotes=[{n:'Overheard by the pier',q:dlPick(FTH_PIER_STORM,'fthpier',0,1,d)}].concat(who.map((k,i)=>({n:FTH_TOWN_WHO[k],q:dlPick(FTH_TOWN_STORM[k],'fthtown.'+k,i,1,d)})));
+  return `<div class="card townTalk"><h3>Word on the street <small class="fthTownTag">Storm Season</small></h3>${quotes.map((x,i)=>`<div class="ttRow" style="--d:${i*80}ms"><p>"${esc(x.q)}"</p><small>${esc(x.n)}</small></div>`).join('')}</div>`;}}catch(e){}return _thS.apply(this,arguments);};}
+// the fence at the Black Market
+const FTH_FENCE_STORM=["Stolen lightning, captain. Bottled it myself. Don't shake it.","Storm's good for business. Nobody can see what I'm carrying.","Waterproof map. Only slightly soggy. Shows the way to the Thunder Serpent. Or to Wales.","Got a Flying V off a very angry sea serpent. No refunds. It might want it back.","Keep your voice down. The Gatekeeper Gale's listening, and it doesn't put anyone through."];
+{const _bmS=bmSay;bmSay=function(salt){try{if(G&&fthSzn()&&S.bmSalt&&h32(String(salt)+'fth')%2===0)return FTH_FENCE_STORM[h32(String(salt))%FTH_FENCE_STORM.length];}catch(e){}return _bmS.apply(this,arguments);};}
+// one special line a day on the Harbour's Storm Season card, from whoever's turn it is
+const FTH_STORM_DAY={
+ '2027-01-05':['bill',"Day two. Still standing. Can't say the same for the shed. Or Hobbs."],
+ '2027-01-06':['hobbs',"I've ordered more sandbags. The sandbags have been delayed by the storm."],
+ '2027-01-07':['nell',"Mended forty nets this week. Thirty-nine of them were the same net. It keeps leaving."],
+ '2027-01-08':['lenny',"The Riff Leviathan's out there tonight. The light's flashing in time with the drums. I didn't set it to do that."],
+ '2027-01-09':['crumb',"Storm buns, half price. They're not stale, they're weatherproof."],
+ '2027-01-10':['oldtom',"Sundays in a storm are for sitting by the fire telling lies about the last storm. Pull up a chair."],
+ '2027-01-11':['gary',"The Inbox Hydra's back. I bit one of the heads. Two more grew. I've made it worse. I regret nothing."],
+ '2027-01-12':['pike',"Today's spelling test: H-Y-D-R-A. Bonus marks if you can spell it while it's chasing you."],
+ '2027-01-13':['fergus',"Fish of the day: whatever lands on the stall. Today that was a shoe. Two quid."],
+ '2027-01-14':['bill',"Halfway point this week. I'm marking it with a grog. I mark most things with a grog."],
+ '2027-01-15':['pell',"Storm-proof doubloon pouch, captain. Only leaks when it's raining."],
+ '2027-01-16':['crab',"(clicks angrily at the sky. Crab is done with the weather.)"],
+ '2027-01-17':['fence',"Got a crate of lightning rods. Don't ask where from. Don't stand near it."],
+ '2027-01-18':['hobbs',"Third Monday of the storm. I've stopped putting the barometer back up. It just falls off again."],
+ '2027-01-19':['nell',"Lord Ghosting read my letter. Two blue ticks. Nothing. Typical man. Typical ghost."],
+ '2027-01-20':['crumb',"If you need me, I'll be in the oven. It's the only dry place in Funnal Cove."],
+ '2027-01-21':['lenny',"The lighthouse has swayed so much it's pointing at France. The French have been very understanding."],
+ '2027-01-22':['bill',"Forbidden Elegance rang again. Asked if we do 'discreet'. I said love, I'm the least discreet man in Funnal Cove. Ask Hobbs."],
+ '2027-01-23':['oldtom',"Saturday storms are the best ones. Nobody's watching, so the sea really lets go."],
+ '2027-01-24':['fergus',"Week four. The fish are wearing coats now. I don't ask questions."],
+ '2027-01-25':['gary',"Final week. I can smell the end of it. It smells like chips. Everything smells like chips. That might be me."],
+ '2027-01-26':['pike',"The class wrote poems about the storm. Every one rhymes 'rain' with 'again'. Accurate."],
+ '2027-01-27':['crab',"(sidles up holding a tiny umbrella. Crab has adapted.)"],
+ '2027-01-28':['hobbs',"The barometer says the end is near. It said that on the 6th. I've stopped trusting it."],
+ '2027-01-29':['pell',"Last-chance storm sale! Everything must go. Mostly because the wind is taking it."],
+ '2027-01-30':['bill',"Thunder Serpent tomorrow. Biggest thing to hit this harbour since my bar tab."],
+ '2027-01-31':['lenny',"It's coiled round my lighthouse. It's sulking. Sink it and I'll make you all a cup of tea."]};
+{const _slC=slogCardHtml;slogCardHtml=function(){const h=_slC.apply(this,arguments);try{const x=FTH_STORM_DAY[fthT()];if(!x)return h;const k='<div class="slToday">';
+  const line=`<p class="fthSay slSay"><b>${esc(FTH_WHO[x[0]]||x[0])}:</b> ${x[1].startsWith('(')?esc(x[1]):'"'+esc(x[1])+'"'}</p>`;return h.replace(k,line+k);}catch(e){return h;}};}
+
+/* ============================== STAGE 4: the Salty Herald, a storm headline every day ============================== */
+Object.assign(FTH_HEAD,{
+ '2027-01-06':'STORM SEASON, DAY THREE: GULLS NOW FLYING BACKWARDS ON PURPOSE',
+ '2027-01-07':'LORD GHOSTING READ OUR LAST EDITION. HAS NOT REPLIED',
+ '2027-01-08':'HOBBS RUNS OUT OF SANDBAGS, STARTS SANDBAGGING THE SANDBAGS',
+ '2027-01-09':'RIFF LEVIATHAN PLAYS THE HARBOUR. NOISE COMPLAINTS RECEIVED FROM THE SEA',
+ '2027-01-10':'WEEKEND FORECAST: WET, WILD, THEN WETTER',
+ '2027-01-11':'WEEK TWO OF THE STORM: TOWN STOPS SAYING "IT CAN\'T LAST"',
+ '2027-01-12':'INBOX HYDRA NOW HAS MORE HEADS THAN THE TOWN COUNCIL',
+ '2027-01-13':'MRS CRUMB\'S BUNS DECLARED STRUCTURAL. USED TO HOLD DOWN ROOF',
+ '2027-01-14':'LENNY THE LIGHTHOUSE KEEPER: "I HAVE SEEN THINGS. MOSTLY RAIN"',
+ '2027-01-15':'GATEKEEPER GALE BLOWS CALENDARS INTO THE NEXT PARISH',
+ '2027-01-16':'HALFWAY THROUGH THE STORM. HALFWAY THROUGH THE GROG',
+ '2027-01-17':'FORBIDDEN ELEGANCE ENQUIRY RETURNS. BILL ASKED TO LEAVE THE ROOM',
+ '2027-01-18':'MONDAY. STORM. HYDRA. IN THAT ORDER',
+ '2027-01-19':'FERGUS SELLS FISH THAT FLEW IN THROUGH THE WINDOW. "FRESHEST YET"',
+ '2027-01-20':'MISS PIKE CANCELS GEOGRAPHY: "THE MAP KEEPS BLOWING AWAY"',
+ '2027-01-21':'MIDWEEK LULL LASTS FOUR MINUTES. TOWN ENJOYS ALL FOUR',
+ '2027-01-22':'OLD TOM\'S GHOST: "WORST STORM SINCE 1803. I SHOULD KNOW"',
+ '2027-01-23':'CRAB FILES COMPLAINT ABOUT BEING USED AS A PAPERWEIGHT',
+ '2027-01-24':'NELL\'S NETS CATCH TWO FISH, A DECKCHAIR AND A FOLLOW-UP',
+ '2027-01-25':'ONE WEEK OF STORM LEFT, SAYS BAROMETER. BAROMETER LIES',
+ '2027-01-26':'PELL OFFERS STORM INSURANCE ON A NAPKIN. NAPKIN BLOWS AWAY',
+ '2027-01-27':'GARY TRIES TO FLY TO WORK. ARRIVES ON THURSDAY',
+ '2027-01-28':'TODAY\'S HEADLINE BLEW AWAY BEFORE PRINTING. THIS IS A SPARE',
+ '2027-01-29':'THUNDER SERPENT SPOTTED COILED ROUND THE LIGHTHOUSE. LENNY "FINE"',
+ '2027-01-30':'LAST WEEKEND OF THE STORM: TOWN BRACES FOR THE BIG ONE',
+ '2027-01-31':'FINAL DAY OF THE STORM. THE SERPENT IS HERE. HOLD ON TO YOUR HATS'});

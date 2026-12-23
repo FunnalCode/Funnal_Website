@@ -2607,3 +2607,5 @@ html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[
 #fthSpot .fthJbNav span{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis}
 #fthSpot .fthJbNav small{color:#c9c1ae;font-size:10.5px}
 #fthSpot .fthJbNav button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(242,196,98,.5);background:rgba(242,196,98,.14);color:#F2C462;font-size:22px;line-height:1;cursor:pointer}
+.slCard .slSay{margin:6px 0 10px;font-size:14px}
+.townTalk .fthTownTag{font-size:11px;font-weight:600;color:#F2C462;margin-left:6px;letter-spacing:.02em}
