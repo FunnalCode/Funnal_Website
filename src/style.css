@@ -2609,3 +2609,12 @@ html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[
 #fthSpot .fthJbNav button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(242,196,98,.5);background:rgba(242,196,98,.14);color:#F2C462;font-size:22px;line-height:1;cursor:pointer}
 .slCard .slSay{margin:6px 0 10px;font-size:14px}
 .townTalk .fthTownTag{font-size:11px;font-weight:600;color:#F2C462;margin-left:6px;letter-spacing:.02em}
+#fthSpot .fthVol{display:flex;align-items:center;gap:6px;margin-top:6px;touch-action:none}
+#fthSpot .fthVol .fthMute{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:rgba(242,196,98,.14);color:#F2C462;display:grid;place-items:center;cursor:pointer}
+#fthSpot .fthVol .x{display:none}#fthSpot .fthVol.off .x{display:inline}#fthSpot .fthVol.off .w{display:none}
+#fthSpot .fthVol input[type=range]{flex:1;min-width:0;height:36px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+#fthSpot .fthVol input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#F2C462 var(--v,85%),rgba(246,240,225,.2) var(--v,85%))}
+#fthSpot .fthVol input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(246,240,225,.2)}
+#fthSpot .fthVol input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:#F2C462}
+#fthSpot .fthVol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#F6F0E1;border:3px solid #F2C462;margin-top:-8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#fthSpot .fthVol input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#F6F0E1;border:3px solid #F2C462}

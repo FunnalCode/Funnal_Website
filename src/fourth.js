@@ -238,7 +238,7 @@ let FTH_LAYER=null;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
     const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
-  else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthSzn()&&S.screen==='tavern'&&!document.hidden)fthStrikeTick(t);}
+  else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthSzn()&&!document.hidden&&(S.screen==='tavern'||((S.screen==='lockin'||S.focus)&&typeof VOY!=='undefined'&&VOY.lk&&performance.now()-VOY.last<1000)))fthStrikeTick(t);}
   if(FTHA.on&&G&&fthT()!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
 /* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
 const FTHA={on:false,timer:null,next:0,step:0,master:null};
@@ -266,7 +266,7 @@ function fthMusicStop(){FTHA.on=false;clearInterval(FTHA.timer);FTHA.timer=null;
 ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
 
 /* ---------- Bill's jukebox: Metallica's official YouTube video, docked so re-renders don't stop it ---------- */
-const FTH_TRACKS={'2027-01-04':{t:"Master of Puppets",a:"Metallica",yt:'6xjJ2XIbGRk'},'2027-01-05':{t:"Rasputin (Funk Overload)",a:"Vladimir Putin · Love the Way You Move",yt:'PuQD1jgG9oQ'},'2027-01-06':{t:"The Trooper",a:"Iron Maiden",yt:'X4bgXH3sJ2Q'},'2027-01-07':{t:"At Doom's Gate",a:"Andrew Hulshult",yt:'q657rEkgfKs'},'2027-01-08':{t:"Through the Fire and Flames",a:"DragonForce",yt:'XkFz_hi2tWY'},'2027-01-09':{t:"It's Raining Men",a:"The Weather Girls",yt:'l5aZJBLAu1E'},'2027-01-10':{t:"Layla (Live at the Royal Albert Hall, 1991)",a:"Eric Clapton",yt:'-KG2O5PSCSs'},'2027-01-11':{t:"Tornado of Souls",a:"Megadeth",yt:'L8HhOMNrulE'},'2027-01-12':{t:"Sharp Dressed Man",a:"ZZ Top",yt:'7wRHBLwpASw'},'2027-01-13':{t:"The Kids Aren't Alright",a:"The Offspring",yt:'-uQi0vJK9lk'},'2027-01-14':{t:"Gangsta's Paradise",a:"Coolio feat. L.V.",yt:'SQCSxqScSVQ'},'2027-01-15':{t:"Kick Start My Heart",a:"Great White",yt:'5liB1cj4N1c'},'2027-01-16':{t:"Heartbreaker",a:"Pat Benatar",yt:'nsSx6nXpBMg'},'2027-01-17':{t:"Pirates of the Caribbean Medley (Live)",a:"Hans Zimmer",yt:'NZWkUajiE5Q'},'2027-01-18':{t:"Holding Out for a Hero",a:"Bonnie Tyler",yt:'bWcASV2sey0'},'2027-01-19':{t:"For Whom the Bell Tolls",a:"Metallica",yt:'B_HSa1dEL9s'},'2027-01-20':{t:"Money for Nothing",a:"Dire Straits",yt:'_gBNB8nzFIg'},'2027-01-21':{t:"No Rules!",a:"Windows95man",yt:'aaIxsEPoS28'},'2027-01-22':{t:"Sultans of Swing (Alchemy Live)",a:"Dire Straits",yt:'_6DWKHLwOSA'},'2027-01-23':{t:"Paranoid",a:"Black Sabbath",yt:'m7nwbJLO9qo'},'2027-01-24':{t:"Flower in a Hurricane",a:"Justice",yt:'vUw0fWWWP1Y'},'2027-01-25':{t:"Natural Born Killer",a:"Avenged Sevenfold",yt:'hwy3W6Hf5rc'},'2027-01-26':{t:"Green Grass and High Tides",a:"The Outlaws",yt:'cz2CAtExXgQ'},'2027-01-27':{t:"Purple Rain (Live in Syracuse)",a:"Prince and The Revolution",yt:'XKihtVbZmds'},'2027-01-28':{t:"Fortunate Son",a:"Creedence Clearwater Revival",yt:'ZWijx_AgPiA'},'2027-01-29':{t:"Free Bird",a:"Lynyrd Skynyrd",yt:'CqnU_sJ8V-E'},'2027-01-30':{t:"Gimme Shelter",a:"The Rolling Stones",yt:'RbmS3tQJ7Os'},'2027-01-31':{t:"Stairway to Heaven",a:"Led Zeppelin",yt:'iXQUu5Dti4g'}};function fthTrack(){if(FTH_PREV&&FTH_JBI!=null)return FTH_JBL[FTH_JBI].tr;return FTH_TRACKS[fthT()]||FTH_TRACKS['2027-01-04'];}
+const FTH_TRACKS={'2027-01-04':{t:"Master of Puppets",a:"Metallica",yt:'6xjJ2XIbGRk'},'2027-01-05':{t:"Rasputin (Funk Overload)",a:"Vladimir Putin · Love the Way You Move",yt:'PuQD1jgG9oQ'},'2027-01-06':{t:"The Trooper",a:"Iron Maiden",yt:'X4bgXH3sJ2Q'},'2027-01-07':{t:"At Doom's Gate (DOOM, 1993)",a:"Bobby Prince",yt:'R3m4UHLmrHs'},'2027-01-08':{t:"Through the Fire and Flames",a:"DragonForce",yt:'XkFz_hi2tWY'},'2027-01-09':{t:"It's Raining Men",a:"The Weather Girls",yt:'l5aZJBLAu1E'},'2027-01-10':{t:"Layla (Live at the Royal Albert Hall, 1991)",a:"Eric Clapton",yt:'-KG2O5PSCSs'},'2027-01-11':{t:"Tornado of Souls",a:"Megadeth",yt:'L8HhOMNrulE'},'2027-01-12':{t:"Sharp Dressed Man",a:"ZZ Top",yt:'7wRHBLwpASw'},'2027-01-13':{t:"The Kids Aren't Alright",a:"The Offspring",yt:'-uQi0vJK9lk'},'2027-01-14':{t:"Gangsta's Paradise",a:"Coolio feat. L.V.",yt:'7DXlY8LhWnI'},'2027-01-15':{t:"Kick Start My Heart",a:"Great White",yt:'5liB1cj4N1c'},'2027-01-16':{t:"Heartbreaker",a:"Pat Benatar",yt:'nsSx6nXpBMg'},'2027-01-17':{t:"Pirates of the Caribbean Medley (Live)",a:"Hans Zimmer",yt:'NZWkUajiE5Q'},'2027-01-18':{t:"Holding Out for a Hero",a:"Bonnie Tyler",yt:'bWcASV2sey0'},'2027-01-19':{t:"For Whom the Bell Tolls",a:"Metallica",yt:'B_HSa1dEL9s'},'2027-01-20':{t:"Money for Nothing",a:"Dire Straits",yt:'_gBNB8nzFIg'},'2027-01-21':{t:"No Rules!",a:"Windows95man",yt:'PxDMW-wHwSw'},'2027-01-22':{t:"Sultans of Swing (Alchemy Live)",a:"Dire Straits",yt:'_6DWKHLwOSA'},'2027-01-23':{t:"Paranoid",a:"Black Sabbath",yt:'m7nwbJLO9qo'},'2027-01-24':{t:"Flower in a Hurricane",a:"Justice",yt:'vUw0fWWWP1Y'},'2027-01-25':{t:"Natural Born Killer",a:"Avenged Sevenfold",yt:'hwy3W6Hf5rc'},'2027-01-26':{t:"Green Grass and High Tides",a:"The Outlaws",yt:'cz2CAtExXgQ'},'2027-01-27':{t:"Purple Rain (Live in Syracuse)",a:"Prince and The Revolution",yt:'XKihtVbZmds'},'2027-01-28':{t:"Fortunate Son",a:"Creedence Clearwater Revival",yt:'ZWijx_AgPiA'},'2027-01-29':{t:"Free Bird",a:"Lynyrd Skynyrd",yt:'CqnU_sJ8V-E'},'2027-01-30':{t:"Gimme Shelter",a:"The Rolling Stones",yt:'RbmS3tQJ7Os'},'2027-01-31':{t:"Stairway to Heaven",a:"Led Zeppelin",yt:'iXQUu5Dti4g'}};function fthTrack(){if(FTH_PREV&&FTH_JBI!=null)return FTH_JBL[FTH_JBI].tr;return FTH_TRACKS[fthT()]||FTH_TRACKS['2027-01-04'];}
 /* preview only: step through every song on the Storm Season list (each song once, with the days it plays) */
 const FTH_JBL=(()=>{const m=new Map();Object.keys(FTH_TRACKS).sort().forEach(d=>{const tr=FTH_TRACKS[d];if(!m.has(tr.yt))m.set(tr.yt,{tr,days:[]});m.get(tr.yt).days.push(d);});return [...m.values()];})();
 let FTH_JBI=null;
@@ -275,13 +275,21 @@ function fthJbNavHtml(){if(!FTH_PREV)return '';const i=FTH_JBI??Math.max(0,FTH_J
   return `<div class="fthJbNav"><button type="button" class="fthJbP" aria-label="Previous song">‹</button><span><b>${i+1}/${FTH_JBL.length}</b> ${esc(e.tr.a)}<br><small>${esc(fthJbDays(e))}</small></span><button type="button" class="fthJbN" aria-label="Next song">›</button></div>`;}
 function fthJbStep(d,el){const cur=FTH_JBI??Math.max(0,FTH_JBL.findIndex(e=>e.tr.yt===fthTrack().yt));FTH_JBI=(cur+d+FTH_JBL.length)%FTH_JBL.length;const tr=FTH_JBL[FTH_JBI].tr;
   const t=el.querySelector('.fthTrack');if(t)t.textContent=tr.t;const f=el.querySelector('iframe');if(f)f.title=tr.a+': '+tr.t;
-  fthYT('loadVideoById',[tr.yt]);fthYT('unMute');fthYT('setVolume',[85]);el.classList.remove('muted');
+  fthYT('loadVideoById',[tr.yt]);fthYT('unMute');fthYT('setVolume',[fthJbVol()]);el.classList.remove('muted');
   const n=el.querySelector('.fthJbNav');if(n){n.outerHTML=fthJbNavHtml();fthJbNavWire(el);}}
 function fthJbNavWire(el){const n=el.querySelector('.fthJbNav');if(!n)return;n.addEventListener('pointerdown',e=>e.stopPropagation());
   n.querySelector('.fthJbP').onclick=e=>{e.stopPropagation();fthJbStep(-1,el);};n.querySelector('.fthJbN').onclick=e=>{e.stopPropagation();fthJbStep(1,el);};}
 const FTH_YT='6xjJ2XIbGRk',FTH_SPOTIFY='https://open.spotify.com/track/6NwbeybX6TDtXlpXvnUOZC';
 function fthYT(func,args){const f=document.querySelector('#fthSpot iframe');if(!f)return;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}catch(e){}}
 function fthSpotClose(user){const d=document.getElementById('fthSpot');if(d)d.remove();if(user)try{sessionStorage.setItem('fth_jb_closed','1');}catch(e){}fthJbBtn();}
+function fthJbVol(){try{const v=parseInt(localStorage.getItem('fth_jb_vol'),10);return isNaN(v)?85:Math.max(0,Math.min(100,v));}catch(e){return 85;}}
+// the jukebox's own volume slider and mute button (YouTube's slider is too fiddly in a small player)
+function fthJbVolWire(d){const v=d.querySelector('.fthVol');if(!v)return;const r=v.querySelector('input'),b=v.querySelector('.fthMute');
+  ['pointerdown','touchstart','mousedown'].forEach(k=>v.addEventListener(k,e=>e.stopPropagation()));
+  const paint=()=>{const n=+r.value;r.style.setProperty('--v',n+'%');v.classList.toggle('off',n===0||FTH_YTM===true);};
+  r.addEventListener('input',()=>{const n=+r.value;try{localStorage.setItem('fth_jb_vol',String(n));}catch(e){}fthYT('setVolume',[n]);if(n>0){fthYT('unMute');FTH_YTM=false;d.classList.remove('muted');}paint();});
+  b.addEventListener('click',e=>{e.stopPropagation();if(FTH_YTM===true||+r.value===0){if(+r.value===0){r.value=50;try{localStorage.setItem('fth_jb_vol','50');}catch(x){}}fthYT('unMute');fthYT('setVolume',[+r.value]);FTH_YTM=false;d.classList.remove('muted');}else{fthYT('mute');FTH_YTM=true;}paint();});
+  paint();}
 let FTH_YTS=null,FTH_YTM=null; // what the jukebox's YouTube player last reported: 1 = playing; muted or not
 addEventListener('message',e=>{try{if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname))return;const m=typeof e.data==='string'?JSON.parse(e.data):e.data;if(!m)return;
   if(m.event==='onStateChange')FTH_YTS=m.info;if(m.event==='infoDelivery'&&m.info){if(m.info.playerState!=null)FTH_YTS=m.info.playerState;if(m.info.muted!=null)FTH_YTM=m.info.muted;}}catch(err){}});
@@ -290,15 +298,16 @@ function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.
   const q=`playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`+(auto?'&autoplay=1':'');
   d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><small class="fthTrack">${esc(fthTrack().t)}</small><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
    <div class="fthVid"><iframe title="${esc(fthTrack().a+': '+fthTrack().t)}" src="https://www.youtube-nocookie.com/embed/${fthTrack().yt}?${q}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+   <div class="fthVol"><button type="button" class="fthMute" aria-label="Mute or unmute the jukebox"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input type="range" min="0" max="100" step="1" value="${fthJbVol()}" aria-label="Jukebox volume"></div>
    ${fthJbNavHtml()}<em class="fthTapHint">Tap anywhere for sound</em>`;
   d.querySelector('.fthX').onclick=e=>{e.stopPropagation();fthSpotClose(true);render();};
   const f=d.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'fthjb'}),'*');}catch(e){}});
-  document.body.appendChild(d);fthJbDrag(d);fthJbNavWire(d);
+  document.body.appendChild(d);fthJbDrag(d);fthJbNavWire(d);fthJbVolWire(d);
   if(auto){// try with sound first; if the browser blocks that, play muted and turn the sound on at the first tap
-    const wake=()=>{if(!document.getElementById('fthSpot'))return done();fthYT('seekTo',[0,true]);fthYT('unMute');fthYT('setVolume',[85]);fthYT('playVideo');d.classList.remove('muted');done();};
+    const wake=()=>{if(!document.getElementById('fthSpot'))return done();fthYT('seekTo',[0,true]);fthYT('unMute');fthYT('setVolume',[fthJbVol()]);fthYT('playVideo');d.classList.remove('muted');done();};
     const done=()=>{['pointerdown','touchstart','keydown'].forEach(k=>removeEventListener(k,wake,true));};
     const arm=()=>{if(d.classList.contains('muted'))return;d.classList.add('muted');['pointerdown','touchstart','keydown'].forEach(k=>addEventListener(k,wake,true));};
-    setTimeout(()=>{if(!document.getElementById('fthSpot'))return;if(FTH_YTS===1&&FTH_YTM!==true){fthYT('setVolume',[85]);return;}fthYT('mute');fthYT('playVideo');arm();},2200);
+    setTimeout(()=>{if(!document.getElementById('fthSpot'))return;if(FTH_YTS===1&&FTH_YTM!==true){fthYT('setVolume',[fthJbVol()]);return;}fthYT('mute');fthYT('playVideo');arm();},2200);
     setTimeout(()=>{if(document.getElementById('fthSpot')&&FTH_YTS!==1&&!d.classList.contains('muted')){fthYT('mute');fthYT('playVideo');arm();}},4500);}
   try{render();}catch(e){}}
 ACT.fthSpot=()=>{if(document.getElementById('fthSpot')){fthSpotClose(true);render();return;}fthSpotOpen(false);};
@@ -323,7 +332,7 @@ function fthGale(c,w,h,t,n){const gust=.55+Math.sin(t/1700)*.35+Math.sin(t/430)*
   setInterval(()=>{try{if(G&&fthSzn()&&THEME.weather!=='storm')THEME.weather='storm';}catch(e){}},1000);}
 addLayer('overlay','fthSceneBolt',(c,t)=>{const now=performance.now();const w=(typeof W!=='undefined'?W:300),h=(typeof H!=='undefined'?H:200);
   const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};c.translate(-ext.side,-ext.top);fthBolt(c,w+ext.side*2,h+ext.top+ext.bot,now,.5);},
-  {z:40,scenes:['harbour','ship','islet','focus'],when:()=>{try{return G&&fthSzn();}catch(e){return false;}}});
+  {z:40,scenes:['harbour','ship','islet','focus','voyage'],when:()=>{try{return G&&fthSzn();}catch(e){return false;}}});
 
 /* ---------- dark all day on the Fourth ---------- */
 {const _sp=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return 'night';}catch(e){}return _sp.apply(this,arguments);};}
@@ -905,3 +914,7 @@ Object.assign(FTH_HEAD,{
  '2027-01-29':'THUNDER SERPENT SPOTTED COILED ROUND THE LIGHTHOUSE. LENNY "FINE"',
  '2027-01-30':'LAST WEEKEND OF THE STORM: TOWN BRACES FOR THE BIG ONE',
  '2027-01-31':'FINAL DAY OF THE STORM. THE SERPENT IS HERE. HOLD ON TO YOUR HATS'});
+
+/* ---------- every voyage sails through the storm in Storm Season: Lock In voyages and monster hunts both go to the Thunder Coast ---------- */
+if(typeof envNow==='function'){const _enS=envNow;envNow=function(){const r=_enS.apply(this,arguments);try{if(r&&G&&fthSzn()&&ENV_BY.storm){ENVST.a=ENV_BY.storm;ENVST.b=ENV_BY.storm;ENVST.fade=0;
+  if(ENVST.shownId!=='storm'){ENVST.shownId='storm';ENVST.shownAt=performance.now();ENVST.rareNote=false;}}}catch(e){}return r;};}
