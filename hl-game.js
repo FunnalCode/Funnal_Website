@@ -12583,55 +12583,55 @@ const FTH_BILL_STORM=["Jukebox is on eleven. I don't know how. The dial only goe
  "Somebody DM'd the Inbox Hydra. Now it's in my cellar asking for an update. Wants to 'circle back'.","Lord Ghosting sat in the corner all night. Read the whole menu. Ordered nothing. Classic.",
  "Lost my eyebrows to a lightning bolt. Grew back a different colour. Distinguished, I'd call it.","The Gatekeeper Gale came in and wouldn't let anyone through to the toilets. Worst Thursday of my life.",
  "The Riff Leviathan tipped a pint over the amp. Lights went out. Best gig I've ever heard.","I'm not saying I'm drunk. I'm saying the floor's doing the storm too.",
- "Stormy nights I lock the till and open the rum. That's the business plan.","Forbidden Elegance sent a photographer round to 'capture the pub's character'. He captured Gary. Gary's still not right."];
+ "Stormy nights I lock the till and open the rum. That's the business plan.","Forbidden Elegance sent a photographer round to 'capture the pub's character'. He captured Gary. Gary's still not right.","Grog's free for anyone who sinks the boss before noon. War rations.","I've barricaded the bar with kegs. Nobody gets through. Except customers. And the storm. Mostly the storm.","Sharpened the bottle opener. Don't ask why. It's January.","Battle stations: me at the taps, Gary on the roof, Hobbs crying in the cellar.","This pub's survived nine storms, two fires and a hen do. It'll survive January.","Anyone who taps out before five buys a round. War tax.","Forbidden Elegance asked if we've got a 'war room'. I said love, we've got a back room, and it smells of war.","Painted my face for battle. It's mostly beetroot. Still terrifying.","The storm wants the harbour. It'll have to get through me first, and I've had six pints.","Put a cannon behind the bar. Not for the storm. For the next person who orders a mocktail.","Raise your tankards. Tonight we drink. Tomorrow we DM. Then we drink again."];
 {const _nlS=tvNextLine;tvNextLine=function(){try{if(G&&fthSzn()&&fthT()>FTH.day&&Math.random()<.5)return tvPick(FTH_BILL_STORM);}catch(e){}return _nlS.apply(this,arguments);};}
 // Funnal Cove: word on the street turns stormy
 const FTH_TOWN_STORM={
- crumb:["Bread won't rise in this weather. Neither will Bill. Not before noon, anyway.","Storm loaves. Heavy enough to anchor a dinghy. Delicious, mind.","I baked a cake shaped like the Thunder Serpent. It's in the bin. The real one looked at it funny.","Two buns: one for you and one for the gull that's about to take it.","Keep your strength up, captains. Extra butter in everything this month. For morale."],
- hobbs:["Harbour's closed. Harbour's open. Harbour's closed. Make your mind up, sea.","I tied everything down. Then I tied myself down. Then I needed the loo.","Sandbag count this morning: four hundred and twelve. Sandbag count after lunch: Gary's sat on one.","Small craft warning. Large craft warning. Medium craft, you're on your own.","The tide came in sideways today. I've written it in the log. Nobody believes the log."],
- nell:["These nets are more hole than net now. Like my patience.","Caught a lightning bolt in a net once. Never again. Hair stood up for a week.","The wind took my washing to the next cove. Somebody's wearing my cardigan. I want it back.","I told Lord Ghosting he could keep his letters. He read that and didn't reply. Of course.","Mending nets in a storm is like answering emails in January. There's always one more hole."],
- lenny:["Light's on. Wind's on. My nerves are on.","Saw something huge with a guitar out by the rocks. Told myself it was a whale. A rocking whale.","I talk to the lamp in storms. It doesn't answer. Best listener in Funnal Cove.","Three hundred steps up, three hundred down, every hour. Best legs in the county.","If the light goes out, ring the bell. If the bell's gone, shout. If you're gone, I'll write it in the log."],
- fergus:["Fresh fish! Some of it's still flying.","Storm cod, captain. Angrier than regular cod. Same price.","Haddock's off. Not bad, just off. Blew off the stall ten minutes ago.","Sold a mackerel to the Inbox Hydra. Every head wanted one. Best morning I've had.","The sea's giving everything back in this weather. I've had three boots and a bicycle."],
- pike:["Class is cancelled. The class is in Norway. The wind took the classroom.","Lesson of the day: thunder is the sky disagreeing with itself.","Homework this month: survive January. Extra credit for doing it in style.","Someone's written METAL on the blackboard in lightning. I'll be having words.","Today we're learning about storms by standing in one. It's called fieldwork."],
- oldtom:["Storm like this, the dead get chatty. Sit down, I've got stories.","Last storm this big we lost a mast, three hats and a man called Derek. Derek turned up in Cornwall.","I don't feel the cold. Perks of being dead. I do feel the damp. That's just Funnal Cove.","When the serpent comes on the last day, aim for the eyes. All three of them."],
- crab:["(clacks at the rain)","(hides under a bucket, then decides the bucket is the enemy)","(holds up a tiny sign: NO)","(goes sideways, at speed, away from the thunder)"]};
-const FTH_PIER_STORM=["Is it me or is the sea louder this year?","I swear that cloud just headbanged.","Someone's left the jukebox on at the Anchor. You can hear it in the next town.","My umbrella's in the lighthouse. I am not.","They say the storm breaks on the last day of January. They say a lot of things.","Was that thunder or Bill laughing?"];
+ crumb:["Bread won't rise in this weather. Neither will Bill. Not before noon, anyway.","Storm loaves. Heavy enough to anchor a dinghy. Delicious, mind.","I baked a cake shaped like the Thunder Serpent. It's in the bin. The real one looked at it funny.","Two buns: one for you and one for the gull that's about to take it.","Keep your strength up, captains. Extra butter in everything this month. For morale.","War bread. Dense enough to stop a cannonball. I've tested it on Bill.","A hundred buns for the troops. Ninety-nine for the captains, one for Gary, who'll steal the other ninety-nine.","Flour on my face like war paint. Let the storm come.","Rolling pin's by the door. Anything with tentacles gets it."],
+ hobbs:["Harbour's closed. Harbour's open. Harbour's closed. Make your mind up, sea.","I tied everything down. Then I tied myself down. Then I needed the loo.","Sandbag count this morning: four hundred and twelve. Sandbag count after lunch: Gary's sat on one.","Small craft warning. Large craft warning. Medium craft, you're on your own.","The tide came in sideways today. I've written it in the log. Nobody believes the log.","Harbour's on a war footing. Sandbags up, flags down, kettle on.","I've drawn a battle plan of the harbour. It's mostly arrows pointing at the Anchor.","Every rope tied twice. Every captain fed. We hold the line.","If the Thunder Serpent wants this harbour, it can book an appointment like everyone else."],
+ nell:["These nets are more hole than net now. Like my patience.","Caught a lightning bolt in a net once. Never again. Hair stood up for a week.","The wind took my washing to the next cove. Somebody's wearing my cardigan. I want it back.","I told Lord Ghosting he could keep his letters. He read that and didn't reply. Of course.","Mending nets in a storm is like answering emails in January. There's always one more hole.","Nets doubled. Hooks sharpened. If the Hydra comes close, it's getting mended. Permanently.","I've stitched NO SURRENDER into every net in the harbour.","My needle's seen more battles than the navy. Bring it on.","Knit one, purl one, fight everything."],
+ lenny:["Light's on. Wind's on. My nerves are on.","Saw something huge with a guitar out by the rocks. Told myself it was a whale. A rocking whale.","I talk to the lamp in storms. It doesn't answer. Best listener in Funnal Cove.","Three hundred steps up, three hundred down, every hour. Best legs in the county.","If the light goes out, ring the bell. If the bell's gone, shout. If you're gone, I'll write it in the log.","Light's on full beam. If it's a monster, it's getting blinded. If it's a ship, sorry.","Three hundred steps, and I run them now. Training for war.","Foghorn's set to 'battle'. It's just louder. Much louder.","The lighthouse is a watchtower now. I see everything. I fear nothing. Mostly."],
+ fergus:["Fresh fish! Some of it's still flying.","Storm cod, captain. Angrier than regular cod. Same price.","Haddock's off. Not bad, just off. Blew off the stall ten minutes ago.","Sold a mackerel to the Inbox Hydra. Every head wanted one. Best morning I've had.","The sea's giving everything back in this weather. I've had three boots and a bicycle.","Every fish on this stall went down fighting. Respect them. Buy them.","Gutting knife's sharp, captain. For the fish. Mostly for the fish.","Haddock for the troops! Free for anyone who's sunk a boss today.","I've armoured the stall. It's mostly crab shells. Crab's furious."],
+ pike:["Class is cancelled. The class is in Norway. The wind took the classroom.","Lesson of the day: thunder is the sky disagreeing with itself.","Homework this month: survive January. Extra credit for doing it in style.","Someone's written METAL on the blackboard in lightning. I'll be having words.","Today we're learning about storms by standing in one. It's called fieldwork.","Today's lesson: war. Homework: win it.","Spelling's cancelled. We're doing battle formations instead.","Sit up straight. Eyes forward. Send the DM. Dismissed.","The class has drawn up a war plan. It's in crayon, but it's thorough."],
+ oldtom:["Storm like this, the dead get chatty. Sit down, I've got stories.","Last storm this big we lost a mast, three hats and a man called Derek. Derek turned up in Cornwall.","I don't feel the cold. Perks of being dead. I do feel the damp. That's just Funnal Cove.","When the serpent comes on the last day, aim for the eyes. All three of them.","Dead two hundred years and still ready for a scrap.","Sharpen your cutlass, wet your whistle, send your DMs. That's how we did it in my day. Minus the DMs.","Ghosts don't flinch. Neither should you.","I've told the other ghosts. They're coming too."],
+ crab:["(clacks at the rain)","(hides under a bucket, then decides the bucket is the enemy)","(holds up a tiny sign: NO)","(goes sideways, at speed, away from the thunder)","(raises both claws. Ready.)","(has painted a skull on its shell)","(marches sideways, straight at the storm)","(snaps twice. That means war.)"]};
+const FTH_PIER_STORM=["Is it me or is the sea louder this year?","I swear that cloud just headbanged.","Someone's left the jukebox on at the Anchor. You can hear it in the next town.","My umbrella's in the lighthouse. I am not.","They say the storm breaks on the last day of January. They say a lot of things.","Was that thunder or Bill laughing?","Is it me, or is the whole town armed?","Someone's turned the bandstand into a cannon battery.","Mrs Crumb's got a rolling pin out and she isn't baking."];
 const FTH_TOWN_WHO={crumb:'Mrs Crumb, the baker',hobbs:'Hobbs, the harbourmaster',nell:'Nell, who mends the nets',lenny:'Lenny, the lighthouse keeper',fergus:'Fergus, the fishmonger',pike:'Miss Pike, the schoolteacher',oldtom:"Old Tom's ghost",crab:'Crab'};
 {const _thS=townHtml;townHtml=function(){try{if(G&&fthSzn()){const d=fthT();const day=dlDay(d);const keys=Object.keys(FTH_TOWN_STORM);const who=dlPerm(keys.length,'fthtown'+day).slice(0,3).map(i=>keys[i]);
   const quotes=[{n:'Overheard by the pier',q:dlPick(FTH_PIER_STORM,'fthpier',0,1,d)}].concat(who.map((k,i)=>({n:FTH_TOWN_WHO[k],q:dlPick(FTH_TOWN_STORM[k],'fthtown.'+k,i,1,d)})));
   return `<div class="card townTalk"><h3>Word on the street <small class="fthTownTag">Storm Season</small></h3>${quotes.map((x,i)=>`<div class="ttRow" style="--d:${i*80}ms"><p>"${esc(x.q)}"</p><small>${esc(x.n)}</small></div>`).join('')}</div>`;}}catch(e){}return _thS.apply(this,arguments);};}
 // the fence at the Black Market
-const FTH_FENCE_STORM=["Stolen lightning, captain. Bottled it myself. Don't shake it.","Storm's good for business. Nobody can see what I'm carrying.","Waterproof map. Only slightly soggy. Shows the way to the Thunder Serpent. Or to Wales.","Got a Flying V off a very angry sea serpent. No refunds. It might want it back.","Keep your voice down. The Gatekeeper Gale's listening, and it doesn't put anyone through."];
+const FTH_FENCE_STORM=["Stolen lightning, captain. Bottled it myself. Don't shake it.","Storm's good for business. Nobody can see what I'm carrying.","Waterproof map. Only slightly soggy. Shows the way to the Thunder Serpent. Or to Wales.","Got a Flying V off a very angry sea serpent. No refunds. It might want it back.","Keep your voice down. The Gatekeeper Gale's listening, and it doesn't put anyone through.","Battle-grade lightning rods. Ex-navy. Ex-very-angry-navy.","Cutlasses, half price. A bit bendy. Like your excuses.","War's good for business. Pick a side. Pick mine."];
 {const _bmS=bmSay;bmSay=function(salt){try{if(G&&fthSzn()&&S.bmSalt&&h32(String(salt)+'fth')%2===0)return FTH_FENCE_STORM[h32(String(salt))%FTH_FENCE_STORM.length];}catch(e){}return _bmS.apply(this,arguments);};}
 // one special line a day on the Harbour's Storm Season card, from whoever's turn it is
 const FTH_STORM_DAY={
- '2027-01-05':['bill',"Day two. Still standing. Can't say the same for the shed. Or Hobbs."],
- '2027-01-06':['hobbs',"I've ordered more sandbags. The sandbags have been delayed by the storm."],
- '2027-01-07':['nell',"Mended forty nets this week. Thirty-nine of them were the same net. It keeps leaving."],
- '2027-01-08':['lenny',"The Riff Leviathan's out there tonight. The light's flashing in time with the drums. I didn't set it to do that."],
- '2027-01-09':['crumb',"Storm buns, half price. They're not stale, they're weatherproof."],
- '2027-01-10':['oldtom',"Sundays in a storm are for sitting by the fire telling lies about the last storm. Pull up a chair."],
- '2027-01-11':['gary',"The Inbox Hydra's back. I bit one of the heads. Two more grew. I've made it worse. I regret nothing."],
- '2027-01-12':['pike',"Today's spelling test: H-Y-D-R-A. Bonus marks if you can spell it while it's chasing you."],
- '2027-01-13':['fergus',"Fish of the day: whatever lands on the stall. Today that was a shoe. Two quid."],
- '2027-01-14':['bill',"Halfway point this week. I'm marking it with a grog. I mark most things with a grog."],
- '2027-01-15':['pell',"Storm-proof doubloon pouch, captain. Only leaks when it's raining."],
- '2027-01-16':['crab',"(clicks angrily at the sky. Crab is done with the weather.)"],
- '2027-01-17':['fence',"Got a crate of lightning rods. Don't ask where from. Don't stand near it."],
- '2027-01-18':['hobbs',"Third Monday of the storm. I've stopped putting the barometer back up. It just falls off again."],
- '2027-01-19':['nell',"Lord Ghosting read my letter. Two blue ticks. Nothing. Typical man. Typical ghost."],
- '2027-01-20':['crumb',"If you need me, I'll be in the oven. It's the only dry place in Funnal Cove."],
- '2027-01-21':['lenny',"The lighthouse has swayed so much it's pointing at France. The French have been very understanding."],
- '2027-01-22':['bill',"Forbidden Elegance rang again. Asked if we do 'discreet'. I said love, I'm the least discreet man in Funnal Cove. Ask Hobbs."],
- '2027-01-23':['oldtom',"Saturday storms are the best ones. Nobody's watching, so the sea really lets go."],
- '2027-01-24':['fergus',"Week four. The fish are wearing coats now. I don't ask questions."],
- '2027-01-25':['gary',"Final week. I can smell the end of it. It smells like chips. Everything smells like chips. That might be me."],
- '2027-01-26':['pike',"The class wrote poems about the storm. Every one rhymes 'rain' with 'again'. Accurate."],
- '2027-01-27':['crab',"(sidles up holding a tiny umbrella. Crab has adapted.)"],
- '2027-01-28':['hobbs',"The barometer says the end is near. It said that on the 6th. I've stopped trusting it."],
- '2027-01-29':['pell',"Last-chance storm sale! Everything must go. Mostly because the wind is taking it."],
- '2027-01-30':['bill',"Thunder Serpent tomorrow. Biggest thing to hit this harbour since my bar tab."],
- '2027-01-31':['lenny',"It's coiled round my lighthouse. It's sulking. Sink it and I'll make you all a cup of tea."]};
+ '2027-01-10':["oldtom","Sunday. In my day we rested on Sundays, then went to war on Mondays. Sharpen up."],
+ '2027-01-11':["gary","The Inbox Hydra's back. I bit a head off. Two grew back. I'll bite those too. I'll bite them ALL."],
+ '2027-01-12':["pike","Today's spelling test: W-A-R. You'll be marked on how many DMs you send while spelling it."],
+ '2027-01-13':["fergus","Fish of the day: whatever I caught with my bare hands this morning. It put up a fight. So should you."],
+ '2027-01-14':["bill","Halfway through the week. I'm toasting it with a war cry. And a grog."],
+ '2027-01-15':["pell","Battle armour, captain. Made it from an old kettle. Stops nearly anything."],
+ '2027-01-16':["crab","(has sharpened both claws on the harbour wall. Crab is ready.)"],
+ '2027-01-17':["fence","Crate of lightning rods, ex-navy. Point them at the sky and dare it."],
+ '2027-01-18':["hobbs","Third Monday of the storm. The barometer's broken. I'm not. Hold the line."],
+ '2027-01-19':["nell","Lord Ghosting read my letter and didn't reply. So I'm going round. With my knitting needles."],
+ '2027-01-20':["crumb","The ovens are the front line. Nobody goes hungry in this war."],
+ '2027-01-21':["lenny","The lighthouse has swayed towards France. France has been warned."],
+ '2027-01-22':["bill","Forbidden Elegance rang asking if we do 'discreet'. I said love, there's a war on, nothing's discreet any more. Ask Hobbs."],
+ '2027-01-23':["oldtom","Saturday storms are the fiercest. Good. I've been bored for two hundred years."],
+ '2027-01-24':["fergus","Week four. The fish have joined our side. They're furious too."],
+ '2027-01-25':["gary","Final week. Smell that? That's victory. Or chips. Either way, we're having it."],
+ '2027-01-26':["pike","The class wrote war poems. Every one ends 'and then we sent the DM'. Correct."],
+ '2027-01-27':["crab","(holds up a tiny flag with a skull on it. Crab has chosen war.)"],
+ '2027-01-28':["hobbs","The barometer says the end is near. The barometer's a coward. We fight to the last day."],
+ '2027-01-29':["pell","Last-chance war sale! Everything must go. Mostly to the front line."],
+ '2027-01-30':["bill","Thunder Serpent tomorrow. Biggest fight this harbour's ever seen. Good grog's on ice for after."],
+ '2027-01-31':["lenny","It's coiled round my lighthouse. All hands. Sink it, and the sun comes back."],
+ '2027-01-05':["bill","Day two of the war. Bar's barricaded, grog's rationed, I've never been happier."],
+ '2027-01-06':["hobbs","The sandbags are late. Doesn't matter. I'll hold the harbour wall myself if I have to."],
+ '2027-01-07':["nell","Forty nets mended. Every one's a weapon now. Let the Hydra try us."],
+ '2027-01-08':["lenny","The Riff Leviathan's out there. I've aimed the lighthouse at it. Full beam. Let's see it headbang through that."],
+ '2027-01-09':["crumb","War buns, half price. Hard enough to sink a dinghy. Fuel for the fight."]};
 {const _slC=slogCardHtml;slogCardHtml=function(){const h=_slC.apply(this,arguments);try{const x=FTH_STORM_DAY[fthT()];if(!x)return h;const k='<div class="slToday">';
   const line=`<p class="fthSay slSay"><b>${esc(FTH_WHO[x[0]]||x[0])}:</b> ${x[1].startsWith('(')?esc(x[1]):'"'+esc(x[1])+'"'}</p>`;return h.replace(k,line+k);}catch(e){return h;}};}
 
@@ -12667,6 +12667,31 @@ Object.assign(FTH_HEAD,{
 /* ---------- every voyage sails through the storm in Storm Season: Lock In voyages and monster hunts both go to the Thunder Coast ---------- */
 if(typeof envNow==='function'){const _enS=envNow;envNow=function(){const r=_enS.apply(this,arguments);try{if(r&&G&&fthSzn()&&ENV_BY.storm){ENVST.a=ENV_BY.storm;ENVST.b=ENV_BY.storm;ENVST.fade=0;
   if(ENVST.shownId!=='storm'){ENVST.shownId='storm';ENVST.shownAt=performance.now();ENVST.rareNote=false;}}}catch(e){}return r;};}
+
+/* ---------- Storm Season ambience: soft rain and a slow, gusting wind under everything (game sound on; quieter while the jukebox plays) ---------- */
+const FTHAMB={on:false,g:null,nodes:[],stopAt:0};
+function fthAmbLevel(){const jb=document.getElementById('fthSpot');const jbOn=jb&&!jb.classList.contains('muted')&&FTH_YTM!==true;return jbOn?.07:.14;}
+function fthAmbStart(){const ac=fthAC();if(!ac||FTHAMB.on||ac.state!=='running')return;FTHAMB.on=true;
+  const master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  const len=Math.floor(ac.sampleRate*6),wb=ac.createBuffer(1,len,ac.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;
+  // rain: white noise, the harsh top and the boomy bottom taken out, with a slow wobble so it isn't a flat hiss
+  const rain=ac.createBufferSource();rain.buffer=wb;rain.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=1100;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
+  const rg=ac.createGain();rg.gain.value=.42;const rl=ac.createOscillator();rl.frequency.value=.05;const rlg=ac.createGain();rlg.gain.value=.12;rl.connect(rlg);rlg.connect(rg.gain);
+  rain.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(master);
+  // wind: the same noise slowed right down through a narrow band that drifts, with gusts
+  const wind=ac.createBufferSource();wind.buffer=wb;wind.loop=true;wind.playbackRate.value=.35;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=1.1;
+  const wg=ac.createGain();wg.gain.value=.9;const l1=ac.createOscillator();l1.frequency.value=.061;const l1g=ac.createGain();l1g.gain.value=170;l1.connect(l1g);l1g.connect(bp.frequency);
+  const l2=ac.createOscillator();l2.frequency.value=.097;const l2g=ac.createGain();l2g.gain.value=.5;l2.connect(l2g);l2g.connect(wg.gain);
+  wind.connect(bp);bp.connect(wg);wg.connect(master);
+  const t0=ac.currentTime;rain.start(t0);wind.start(t0,2.1);rl.start(t0);l1.start(t0);l2.start(t0);
+  FTHAMB.g=master;FTHAMB.nodes=[rain,wind,rl,l1,l2];master.gain.setTargetAtTime(fthAmbLevel(),t0,2.5);}
+function fthAmbStop(){if(!FTHAMB.on)return;FTHAMB.on=false;const ac=fthAC();const g=FTHAMB.g,nodes=FTHAMB.nodes;FTHAMB.g=null;FTHAMB.nodes=[];
+  try{g.gain.setTargetAtTime(0,ac.currentTime,.6);}catch(e){}setTimeout(()=>{nodes.forEach(n=>{try{n.stop();}catch(e){}});try{g.disconnect();}catch(e){}},3500);}
+setInterval(()=>{try{const want=G&&S.me&&fthSzn()&&S.sound!==false&&!document.hidden;
+  if(want&&!FTHAMB.on)fthAmbStart();else if(!want&&FTHAMB.on)fthAmbStop();
+  else if(FTHAMB.on&&FTHAMB.g){const ac=fthAC();FTHAMB.g.gain.setTargetAtTime(fthAmbLevel(),ac.currentTime,1.2);}}catch(e){}},1000);
+// browsers keep sound locked until the first tap; wake the audio then so the rain can start
+['pointerdown','keydown','touchstart'].forEach(k=>addEventListener(k,()=>{try{if(G&&fthSzn()&&S.sound!==false)fthAC();}catch(e){}},{capture:true,passive:true}));
 
 /* ============================== DARK MODE (21 Nov) ==============================
    A sun and moon button next to the sound button switches the whole game between light and dark, the way the Funnal
