@@ -303,10 +303,10 @@ addEventListener('message',e=>{try{if(!/youtube(-nocookie)?\.com$/.test(new URL(
 function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.on)fthMusicStop();
   const d=document.createElement('div');d.id='fthSpot';FTH_YTS=null;FTH_YTM=null;
   const q=`playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`+(auto?'&autoplay=1':'');
-  d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><small class="fthTrack">${esc(fthTrack().t)}</small><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
+  d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><small class="fthTrack">${esc(fthTrack().t)}</small><em class="fthTapHint">Tap for sound</em><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
    <div class="fthVid"><iframe title="${esc(fthTrack().a+': '+fthTrack().t)}" src="https://www.youtube-nocookie.com/embed/${fthTrack().yt}?${q}${fthTrack().st?'&start='+fthTrack().st:''}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
    <div class="fthVol"><button type="button" class="fthMute" aria-label="Mute or unmute the jukebox"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input type="range" min="0" max="100" step="1" value="${fthJbVol()}" aria-label="Jukebox volume"></div>
-   ${fthJbNavHtml()}<em class="fthTapHint">Tap anywhere for sound</em>`;
+   ${fthJbNavHtml()}`;
   d.querySelector('.fthX').onclick=e=>{e.stopPropagation();fthSpotClose(true);render();};
   const f=d.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'fthjb'}),'*');}catch(e){}});
   document.body.appendChild(d);fthJbDrag(d);fthJbNavWire(d);fthJbVolWire(d);
@@ -1015,9 +1015,11 @@ const FTH_WEEKLY={'2027-01-04':{id:'blackgale',name:'The Black Gale'},'2027-01-1
 /* ---------- Eye of the Storm Wednesday: 1pm to 2pm the storm stops, and that hour is the Golden Tide (double XP and doubloons) ---------- */
 {const _gF=goldenFor;goldenFor=function(date){try{if(date>='2027-01-05'&&date<='2027-01-31'&&new Date(date+'T12:00:00Z').getUTCDay()===3)return {start:780,end:840,eye:true};}catch(e){}return _gF.apply(this,arguments);};}
 let FTH_EYE_SHOWN=null;
-setInterval(()=>{try{if(!G||!S.me)return;if(fthEye()){S.goldenShown=G.today;const k=fthT()+(FTH_PREV?'p':'');if(FTH_EYE_SHOWN!==k){FTH_EYE_SHOWN=k;banner('EYE OF THE STORM','One calm hour. Double XP and doubloons until 2pm.');try{SND.horn&&SND.horn();}catch(e){}}}}catch(e){}},1000);
+// the game's own Golden Tide banner becomes the Eye's on those Wednesdays; previews show it themselves
+{const _bnE=banner;banner=function(title,sub){try{if(title==='GOLDEN TIDE'&&fthSzn()&&fthWday()===3){title='EYE OF THE STORM';sub='One calm hour. Double XP and doubloons until 2pm.';}}catch(e){}return _bnE.call(this,title,sub);};}
+setInterval(()=>{try{if(!G||!S.me||!FTH_PREV)return;if(fthEye()){const k=fthT();if(FTH_EYE_SHOWN!==k){FTH_EYE_SHOWN=k;banner('EYE OF THE STORM','One calm hour. Double XP and doubloons until 2pm.');try{SND.horn&&SND.horn();}catch(e){}}}}catch(e){}},1000);
 // on Eye days, the Harbour calls the Golden Tide by its storm name
-{const _hEye=SCREENS.harbour;SCREENS.harbour=function(){let h=_hEye.apply(this,arguments);try{if(fthSzn()&&fthWday()===3)h=h.replace(/Golden [Tt]ide/g,'Eye of the Storm');}catch(e){}return h;};}
+{const _hEye=SCREENS.harbour;SCREENS.harbour=function(){let h=_hEye.apply(this,arguments);try{if(fthSzn()&&fthWday()===3)h=h.replace(/A surprise 25 minutes of double XP and doubloons\.\s*/g,'One calm hour of double XP and doubloons, 1pm to 2pm. ').replace(/Time revealed at \d\d:\d\d\.?/g,'').replace(/GOLDEN TIDE: everything scores double!/g,'EYE OF THE STORM: everything scores double!').replace(/Golden [Tt]ide/g,'Eye of the Storm').replace(/Tide passed/g,'Eye passed');}catch(e){}return h;};}
 
 /* ---------- Thrash Friday: from 5pm on Fridays the Anchor turns metal ---------- */
 function fthThrash(){try{return fthSzn()&&fthWday()===5&&fthMin()>=1020&&!fthBroken();}catch(e){return false;}}

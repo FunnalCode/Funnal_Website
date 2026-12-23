@@ -2624,3 +2624,13 @@ html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[
 .slCard .slWeek{margin:2px 0 10px;font-size:13.5px;line-height:1.45;color:#D9D3C4}.slCard .slWeek b{color:#F6F0E1}
 .slCard.broken{background:linear-gradient(135deg,#2A2440,#5A3A5A 60%,#E8A0B8)}.slCard.broken h3{margin:4px 0}
 .fthRecap h2{margin:4px 0}.fthRecap .slKick{color:#B5761F}
+/* compact jukebox: the "tap for sound" hint sits in the title bar, slimmer volume and switcher rows */
+#fthSpot .fthSpotTop .fthTapHint{display:none;margin:0 0 0 auto;padding:3px 8px;font-size:11.5px;white-space:nowrap}
+#fthSpot.muted .fthSpotTop .fthTapHint{display:inline-block}
+#fthSpot.muted .fthSpotTop .fthTrack{display:none}
+#fthSpot .fthVol{margin-top:4px}
+#fthSpot .fthVol .fthMute{width:30px;height:30px;border-radius:8px}
+#fthSpot .fthVol input[type=range]{height:30px}
+#fthSpot .fthVol input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-6px}
+#fthSpot .fthJbNav{margin-top:4px;font-size:11px}
+#fthSpot .fthJbNav button{width:30px;height:30px;font-size:18px;border-radius:8px}
