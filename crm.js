@@ -66,7 +66,7 @@
     first.parentNode.insertBefore(sec, first.nextSibling);
     var st = sec.querySelector('.cx-st'), lv = sec.querySelector('.cx-live'), go = sec.querySelector('.cx-open'), sb = sec.querySelectorAll('.cx-sk button'), si = 0, vis = false, auto = !still, busy = false, tm = 0, n = 0;
     // the live preview tours its best screens until someone takes over
-    var TOUR = [[0, 'today', 5000], [0, 'tool', 5500], [0, 'pay', 4500], [0, 'cal', 4500], [1, 'today', 11500], [1, 'tool', 5500], [1, 'cal', 4500], [2, 'today', 5000], [2, 'tool', 6500]];
+    var TOUR = [[0, 'today', 5000], [0, 'cal', 5000], [0, 'tool', 5000], [1, 'today', 5500], [1, 'cal', 5000], [1, 'tool', 5000], [2, 'today', 5000], [2, 'cal', 5000]];
     var paint = function () { st.style.background = S[si][2]; go.firstChild.textContent = 'Open the ' + S[si][1].toLowerCase() + ' CRM'; Array.prototype.forEach.call(sb, function (b, i) { b.setAttribute('aria-pressed', i === si); }); };
     var start = function () { load().then(function () { if (busy || lv.firstChild) return; window.FnlCRM.preview(lv, { b: S[si][0] }); window.FnlCRM.onclose = function () { busy = false; if (vis) start(); }; next(); }, function () {}); };
     var next = function () { clearTimeout(tm); if (!auto) return; tm = setTimeout(function () { if (vis && !busy && !d.hidden) { n = (n + 1) % TOUR.length; si = TOUR[n][0]; paint(); window.FnlCRM.show(S[si][0], TOUR[n][1]); } next(); }, TOUR[n][2]); };
