@@ -2496,3 +2496,43 @@ html[data-hc-theme=dark] .scPlank{background:linear-gradient(#7A5634,#5E3F22);bo
 .scPlank{margin:8px -6px 0}
 .scSlot canvas.medalArt.scMedal{width:84px!important;height:84px!important;margin:0}
 .scSlot .scPlus{width:72px;height:72px;margin:6px 0}
+/* ---- The Fourth (23 Dec to 5 Jan) ---- */
+.fthCard{position:relative;overflow:hidden;color:#F6F0E1;background:linear-gradient(160deg,#2B3A55,#1C2438);border:0;padding:0}
+.fthCard.storm{background:linear-gradient(160deg,#1E2233,#2E2340 60%,#3A2235)}
+.fthCard.xmas{background:linear-gradient(160deg,#7A1F2B,#4B1420)}
+.fthCard.nye{background:linear-gradient(160deg,#141C33,#2A1F45)}
+.fthCard.nyfire{background:linear-gradient(160deg,#0F1530,#24183F)}
+.fthCard.calm{background:linear-gradient(160deg,#2F6A93,#1F4E73)}
+.fthCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fthIn{position:relative;padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.fthIn>small,.fthKick{font:800 11px var(--display);letter-spacing:.09em;text-transform:uppercase;color:#F2C462}
+.fthIn h3{margin:0;color:#fff;font:800 22px/1.1 var(--display)}
+.fthBig{font-size:32px!important;letter-spacing:.02em}
+.fthSub{margin:-6px 0 0;color:rgba(246,240,225,.75);font-size:13px}
+.fthHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fthHead>div:first-child{display:flex;align-items:center;gap:10px}
+.fthDays{font:800 46px/1 var(--display);color:#F2C462}
+.fthHead span{font:800 13px/1.15 var(--display);letter-spacing:.05em;color:#fff}
+.fthPanic{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:110px}
+.fthPanic small{font:700 11px var(--display);color:rgba(246,240,225,.75)}
+.fthPanic b{font:800 13px var(--display);color:#fff}
+.fthMeter{display:block;width:110px;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.fthMeter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F2C462,#E8604C)}
+.fthReal{margin:0;font-size:13.5px;color:rgba(246,240,225,.85)}.fthReal b{color:#fff}
+.fthSay{margin:0;font-size:14.5px;line-height:1.45;color:#F6F0E1}.fthSay b{color:#F2C462}
+.fthCard .btn{align-self:flex-start}
+.fthCard .btn:not(.primary){background:rgba(255,255,255,.14);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.fthGot{display:inline-block;font:700 13px var(--display);color:#BFF0D4;padding:8px 0}
+.fthTally{display:flex;gap:8px;flex-wrap:wrap}
+.fthTally span{background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px;font-size:13px;color:#F6F0E1}.fthTally b{font:800 18px var(--display);color:#F2C462;margin-right:3px}
+.fthPop{display:flex;flex-direction:column;gap:12px;text-align:left}
+.fthPop h2{margin:0}
+.fthPop .fthSay{color:var(--ink)}.fthPop .fthSay b{color:#B5761F}
+.fthSay.big{font-size:17px}
+.fthKick{color:#B5761F}
+.fthBang{font:900 40px var(--display);color:#E8604C;text-align:center;transform:rotate(-4deg);letter-spacing:.04em}
+.fthJoke{font:700 18px/1.35 var(--display);margin:0;text-align:center;color:var(--ink)}
+.fthPop .muted{text-align:center;margin:0}
+.fthResList{display:flex;flex-direction:column;gap:8px}.fthResList .btn{text-align:left}
+html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{color:#F2C462}
+.fthCard .tiny.muted{color:rgba(246,240,225,.78)!important;margin:0}
