@@ -3,4 +3,6 @@ Page for each: https://unsplash.com/photos/ID
 
 Venue: house BxrabfAu18Q, round tables iZit-SCQAdA, long tables O38Id_cyV4M, afternoon tea CxbUULrlY8U, Sunday roast VqTwBiaiSsk, sharing feast Y0wBbIgf9j4, pizza 40OJLYVWeeM, hog roast xKAzIHRbI4E
 Trades: extension uVIxwccUfHQ, loft vFXMsnuOMTg, kitchen YFzqRFFyauw, bathroom p9A8tpM93Hk, joinery GfYA6q5ESLI, house being worked on jtHyhNUef18
-Clinics: waiting room X8Y3CJA0aNs, physio pbUWW-CBoqY, massage hBLf2nvp-Yc, pilates 2sXYx7sd-kg
+Restaurant (inside Venues): table for two KfuBPFru1CQ
+Wellness: waiting room X8Y3CJA0aNs, massage hBLf2nvp-Yc, facial BJ7i-96glwM, pilates 2sXYx7sd-kg
+Shops: pots Uo2W75MB8uU, two-tone mugs NPavTQ47ETw, studio mug n42ogaQn32o, plates NK19f93xX88, vases R0qthXq3jec, linen ASB-wPXJFGE, candles u5P04faKosY

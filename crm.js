@@ -1,4 +1,4 @@
-// CRM Systems page: hero cards, the glass showroom (one system, three looks) and the parts grid. Loaded only on /crm-systems.
+// CRM Systems page: hero cards, the glass showroom (one system, four looks) and the parts grid. Loaded only on /crm-systems.
 (function () {
   var d = document, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ic = {
@@ -6,8 +6,8 @@
     ig: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[k] + '</svg>'; };
-  // the three example businesses; the CRMs themselves are in crm-app.js
-  var S = [['venues', 'Venues', '#0F0D0B'], ['trades', 'Trades', '#0B0E10'], ['clinics', 'Clinics', '#DCEEEC']], SILK = [[.03, .07, .12], [.10, .27, .42], [.45, .78, .90]];
+  // the four example businesses; the CRMs themselves are in crm-app.js
+  var S = [['venues', 'Venues', '#0F0D0B', 'Never double-book a Saturday. Or a table.', 'Weddings, parties and the restaurant, in one diary.'], ['trades', 'Trades', '#EEF0F1', 'Quoted before the van\u2019s unloaded.', 'Jobs, crews and quotes, from first call to final bill.'], ['wellness', 'Wellness', '#DCEEEC', 'Fill the gaps in your day.', 'Bookings, packages and a waiting list that fills itself.'], ['shops', 'Shops', '#FFDCD5', 'Every order out. Every regular remembered.', 'Packing, stock, trade orders and the dates that matter.']], SILK = [[.03, .07, .12], [.10, .27, .42], [.45, .78, .90]];
   var gbp = function (n) { return '\u00a3' + Math.round(n).toLocaleString('en-GB'); };
 
   function count(el, to, f, ms) {
@@ -60,19 +60,20 @@
   function room() {
     var how = d.getElementById('how') || null, first = d.querySelector('main section'); if (!first || d.getElementById('showroom')) return;
     var sec = d.createElement('section'); sec.className = 'fn-wrap fn-sec cx'; sec.id = 'showroom'; sec.setAttribute('aria-labelledby', 'cx-h');
-    sec.innerHTML = '<div class="cx-hdr"><h2 class="fn-sh" id="cx-h">One system <span>\u00b7 Dressed for your business.</span></h2><div class="cx-sk" role="group" aria-label="Choose a type of business">' + S.map(function (s, i) { return '<button type="button" aria-pressed="' + !i + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+    sec.innerHTML = '<div class="cx-hdr"><h2 class="fn-sh" id="cx-h">One system <span>\u00b7 Dressed for your business.</span></h2><div class="cx-sk" role="group" aria-label="Choose a type of business"><i aria-hidden="true"></i>' + S.map(function (s, i) { return '<button type="button" aria-pressed="' + !i + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="cx-st"><div class="cx-live"></div></div>' +
-      '<div class="cx-ft"><p>Three brands, one system underneath. Open one, send yourself an enquiry, price it and win it. The customers are made up.</p><button type="button" class="cx-open"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>';
+      '<div class="cx-ft"><div class="cx-hl" aria-live="polite"><h3></h3><p></p></div><button type="button" class="cx-open"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>';
     first.parentNode.insertBefore(sec, first.nextSibling);
     var st = sec.querySelector('.cx-st'), lv = sec.querySelector('.cx-live'), go = sec.querySelector('.cx-open'), sb = sec.querySelectorAll('.cx-sk button'), si = 0, vis = false, auto = !still, busy = false, tm = 0, n = 0;
     // the live preview tours its best screens until someone takes over
-    var TOUR = [[0, 'today', 5000], [0, 'cal', 5000], [0, 'tool', 5000], [1, 'today', 5500], [1, 'cal', 5000], [1, 'tool', 5000], [2, 'today', 5000], [2, 'cal', 5000]];
-    var paint = function () { st.style.background = S[si][2]; go.firstChild.textContent = 'Open the ' + S[si][1].toLowerCase() + ' CRM'; Array.prototype.forEach.call(sb, function (b, i) { b.setAttribute('aria-pressed', i === si); }); };
+    var TOUR = [[0, 'today', 4500], [0, 'tables', 5000], [0, 'cal', 4500], [1, 'today', 5000], [1, 'cal', 4500], [1, 'tool', 4500], [2, 'today', 4500], [2, 'cal', 4500], [3, 'today', 5000], [3, 'orders', 5000]];
+    var hl = sec.querySelector('.cx-hl'), pill = sec.querySelector('.cx-sk>i'), slide = function () { var b = sb[si]; pill.style.cssText = 'width:' + b.offsetWidth + 'px;height:' + b.offsetHeight + 'px;transform:translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)'; };
+    var paint = function () { if (hl.firstChild.textContent !== S[si][3]) { hl.firstChild.textContent = S[si][3]; hl.lastChild.textContent = S[si][4]; hl.classList.remove('go'); void hl.offsetWidth; hl.classList.add('go'); } slide(); st.style.background = S[si][2]; go.firstChild.textContent = 'Open the ' + S[si][1].toLowerCase() + ' CRM'; Array.prototype.forEach.call(sb, function (b, i) { b.setAttribute('aria-pressed', i === si); }); };
     var start = function () { load().then(function () { if (busy || lv.firstChild) return; window.FnlCRM.preview(lv, { b: S[si][0] }); window.FnlCRM.onclose = function () { busy = false; if (vis) start(); }; next(); }, function () {}); };
     var next = function () { clearTimeout(tm); if (!auto) return; tm = setTimeout(function () { if (vis && !busy && !d.hidden) { n = (n + 1) % TOUR.length; si = TOUR[n][0]; paint(); window.FnlCRM.show(S[si][0], TOUR[n][1]); } next(); }, TOUR[n][2]); };
     Array.prototype.forEach.call(sb, function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tm); si = i; paint(); if (window.FnlCRM) window.FnlCRM.show(S[i][0], 'today'); }); });
     var launch = function () { var r = st.getBoundingClientRect(); busy = true; app({ b: S[si][0], v: 'today', from: r }); };
-    go.addEventListener('click', launch); lv.addEventListener('click', launch); paint();
+    window.addEventListener('resize', slide); if (d.fonts && d.fonts.ready) d.fonts.ready.then(slide); go.addEventListener('click', launch); lv.addEventListener('click', launch); paint();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) start(); }, { rootMargin: '200px' }).observe(st); else { vis = true; start(); }
   }
 
