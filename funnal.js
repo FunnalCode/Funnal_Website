@@ -724,6 +724,38 @@
     const stage = st.closest('[role="img"]');
     if (stage) stage.setAttribute('aria-label', 'Animation: four clashing made-up logos are swept away by the S Walsh Illustrations monogram and her six-colour palette, which then appear on cards, social, signs and screens, ending as a consistent Instagram profile.');
   }
+  // Website story animation: the wireframe fills with real photos (cabin shots from our Cove Valley design)
+  wbStory() {
+    const d = document, st = d.querySelector('.fn-sx-wb');
+    if (!st || this.curPath() !== '/website' || st.classList.contains('fn-wb-ph')) return;
+    const U = BASE + 'assets/work/story/wb-', bg = (k) => 'background-image:url(' + U + k + '.webp)';
+    const pic = (k) => '<span class="fn-wbp" style="' + bg(k) + '"></span>';
+    st.classList.add('fn-wb-ph');
+    const f = st.querySelector('.fn-wb-f'), hr = f && f.querySelector('.fn-hr'), ph = st.querySelector('.fn-wb-p .fn-in');
+    if (!hr || !ph) return;
+    hr.insertAdjacentHTML('afterbegin', pic('hero'));
+    const hl = hr.querySelector('.fn-hl'); if (hl) hl.innerHTML = '<b>Your cabin<br>in the woods</b>';
+    const lg = f.querySelector('.fn-nv .fn-art-lg'); if (lg) lg.outerHTML = '<span class="fn-wbl">Your Business</span>';
+    Array.prototype.forEach.call(f.querySelectorAll('.fn-cd b'), (b, i) => { b.style.backgroundImage = 'url(' + U + (i + 1) + '.webp)'; });
+    ph.innerHTML = '<span class="fn-wbh" style="' + bg('hero') + '"><i></i><b>Your cabin<br>in the woods</b><u>Get in touch</u></span><span class="fn-wbr" style="' + bg('1') + '"></span><span class="fn-wbr" style="' + bg('2') + '"></span>';
+  }
+  // Website page: Greenhead Dental Practice. The drawn mock-up becomes their real site, scrolling on a laptop and a phone
+  ghMount() {
+    const d = document, sec = d.getElementById('example'), dev = sec && sec.querySelector('.fn-ex-dev');
+    if (!dev || this.curPath() !== '/website' || dev.classList.contains('fn-gh')) return;
+    const U = BASE + 'assets/work/greenhead/gh-', im = (k, w, h, c) => '<img class="' + c + '" src="' + U + k + '.webp" width="' + w + '" height="' + h + '" alt="" loading="lazy" decoding="async">';
+    dev.classList.add('fn-gh');
+    dev.innerHTML = '<div class="fn-gh-win" aria-hidden="true"><div class="fn-ex-bar"><i></i><i></i><i></i><span>greenheaddental.co.uk</span></div>' + im('nav', 1100, 50, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('strip', 1100, 2328, 'fn-gh-s') + '</div></div>' +
+      '<div class="fn-gh-ph" aria-hidden="true"><div>' + im('pnav', 440, 58, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('pstrip', 440, 1917, 'fn-gh-s') + '</div></div></div>';
+    const t = sec.querySelector('.fn-ex-t'), row = t && t.querySelector('.fn-chips-row'), live = t && t.querySelector('a.fn-cta');
+    if (row) row.insertAdjacentHTML('beforebegin', '<figure class="fn-gh-q"><blockquote>\u201CEveryone thinks the website is great.\u201D</blockquote><figcaption>Catharine Mather, Practice Manager</figcaption></figure>');
+    if (live) {
+      const w = d.createElement('div'); w.className = 'fn-gh-cta'; live.parentNode.insertBefore(w, live);
+      w.innerHTML = '<a class="fn-cta" href="/work/greenhead-dental-practice">See the case study</a>'; w.appendChild(live);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((e) => dev.classList.toggle('fn-gh-on', e.isIntersecting)), { threshold: 0.2 }).observe(dev);
+    else dev.classList.add('fn-gh-on');
+  }
   // Branding page brand kit: shown with a real brand we made, Lanson Moore, in their own logo and colours
   brKit() {
     const d = document, kit = d.getElementById('kit');
@@ -797,6 +829,8 @@
     this.svcTap();
     this.bwMount();
     this.brStory();
+    this.wbStory();
+    this.ghMount();
     this.qzIcons();
     { const t = document.querySelector('.fn-svc-tag'); if (t && t.firstChild && t.firstChild.nodeType === 3 && /Custom portfolio websites/.test(t.firstChild.nodeValue)) t.firstChild.nodeValue = 'Custom websites that '; }
     this.fxMount();
@@ -2448,15 +2482,14 @@
     this.workMount();
     this.tqMount();
   }
-  // Featured work: two older case studies share the last slot and take turns, one per visit (the other is removed
+  // Featured work: three case studies share the last slot and take turns, one per visit (the others are removed
   // before the pop-up reads the cards, so the grid, the chip colours and the pop-up all see five)
   wkRotate() {
-    const pool = ['woodlands', 'bionic-chef'];
-    const els = pool.map((s) => { const c = document.querySelector('#work .fn-work[data-slug="' + s + '"]'); return c ? (c.closest('.w-dyn-item') || c) : null; });
-    if (els.some((x) => !x)) return;
+    const els = ['woodlands', 'bionic-chef', 'greenhead-dental-practice'].map((s) => { const c = document.querySelector('#work .fn-work[data-slug="' + s + '"]'); return c ? (c.closest('.w-dyn-item') || c) : null; }).filter(Boolean);
+    if (els.length < 2) return;
     let n;
-    try { n = (parseInt(localStorage.getItem('fn-wk-rot') || '-1', 10) + 1) % pool.length; localStorage.setItem('fn-wk-rot', String(n)); }
-    catch (e) { n = Math.floor(Math.random() * pool.length); }
+    try { n = (parseInt(localStorage.getItem('fn-wk-rot') || '-1', 10) + 1) % els.length; localStorage.setItem('fn-wk-rot', String(n)); }
+    catch (e) { n = Math.floor(Math.random() * els.length); }
     els.forEach((el, i) => { if (i !== n && el.parentNode) el.parentNode.removeChild(el); });
   }
   heroMount() {
