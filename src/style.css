@@ -2576,3 +2576,6 @@ html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[
 #fthSpot.dragging{cursor:grabbing;transition:none}
 #fthSpot.dragging iframe{pointer-events:none}
 #fthSpot{transition:left .18s ease,top .18s ease}
+.fthBaro{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
+.fthBaro svg{width:92px;height:54px;flex:none}.fthBaro b{display:block;font-size:14px}.fthBaro span{font-size:12px;opacity:.8}
+.fthPartyCard{border-top-color:#F2C462}

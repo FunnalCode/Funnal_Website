@@ -10,7 +10,8 @@
      imagines it is she photographs. Kind, never crude.
    Everything switches itself off after 5 January. */
 const FTH={day:'2027-01-04',from:'2026-12-23',to:'2027-01-05',xmas:'2026-12-25',nye:'2026-12-31',ny:'2027-01-01'};
-const FTH_PV=(location.search.match(/[?&]fourth=(preview|\d{4}-\d\d-\d\d)\b/)||[])[1]||null;const FTH_PREV=!!FTH_PV;const FTH_PDAY=FTH_PV==='preview'?'2027-01-04':FTH_PV;const fthT=()=>FTH_PREV?FTH_PDAY:(G&&G.today);
+const FTH_PV=(location.search.match(/[?&]fourth=(preview|\d{4}-\d\d-\d\d)\b/)||[])[1]||null;const FTH_PREV=!!FTH_PV;const FTH_PDAY=FTH_PV==='preview'?'2027-01-04':FTH_PV;const FTH_PAT=(location.search.match(/[?&]at=(\d{1,2}):(\d\d)\b/)||null);const FTH_PMIN0=FTH_PAT?(+FTH_PAT[1])*60+(+FTH_PAT[2]):null;const FTH_PSTART=Date.now();
+const fthMin=()=>{try{return FTH_PREV&&FTH_PMIN0!=null?FTH_PMIN0+Math.floor((Date.now()-FTH_PSTART)/60000):L().min;}catch(e){return 0;}};const fthT=()=>FTH_PREV?FTH_PDAY:(G&&G.today);
 const fthOn=()=>!!(G&&fthT()>=FTH.from&&fthT()<=FTH.to);
 const fthLeft=()=>Math.max(0,Math.round((new Date(FTH.day+'T12:00:00Z')-new Date(fthT()+'T12:00:00Z'))/864e5));
 const FTH_WHO={bill:'Barnacle Bill',gary:'Gary',crumb:'Mrs Crumb',hobbs:'Hobbs',nell:'Nell',lenny:'Lenny',fergus:'Fergus',pike:'Miss Pike',oldtom:'Old Tom',crab:'Crab',pell:'Pell',fence:'The fence'};
@@ -120,7 +121,7 @@ ACT.fthResPick=()=>openModal(`<div class="fthPop"><h2>Your resolution for 2027</
   <div class="fthResList">${FTH_MYRES.map((r,i)=>`<button class="btn" data-act="fthResolve" data-i="${i}">${esc(r)}</button>`).join('')}</div></div>`);
 
 /* ---------- the Harbour card ---------- */
-function fthCard(){if(!fthOn())return '';const t=fthT(),me=G.players[S.me],m=L().min,c=fthCount();const left=fthLeft();
+function fthCard(){if(!fthOn())return '';const t=fthT(),me=G.players[S.me],m=fthMin(),c=fthCount();const left=fthLeft();
   const say=(who,line)=>`<p class="fthSay"><b>${FTH_WHO[who]||who}:</b> "${esc(fthFill(line))}"</p>`;
   if(t===FTH.xmas){const n=fthCrackers(),gk='xm26_town',got=me.claimed.has(gk);
     return `<div class="card fthCard xmas"><canvas class="fthCv" data-mode="snow" aria-hidden="true"></canvas><div class="fthIn"><small>The Rusty Anchor · Christmas Day</small><h3>Merry Christmas, captain</h3>
@@ -129,7 +130,7 @@ function fthCard(){if(!fthOn())return '';const t=fthT(),me=G.players[S.me],m=L()
   if(t===FTH.nye){const after=m>=1440;const gk='ny27_res';
     return `<div class="card fthCard ${after?'nyfire':'nye'}"><canvas class="fthCv" data-mode="${after?'fire':'stars'}" aria-hidden="true"></canvas><div class="fthIn"><small>New Year's Eve at the Rusty Anchor</small>
      ${after?`<h3>Happy New Year!</h3>${say('gary',"2027. Same gull. Bigger nest. Three days till the Fourth. I've told no one. I've told everyone.")}${me.claimed.has(gk)?`<p class="fthGot">Resolution: ${esc((()=>{try{return localStorage.getItem('fth_res_'+S.me)||'made';}catch(e){return 'made';}})())}</p>`:'<button class="btn primary" data-act="fthResPick">Make a resolution</button>'}`
-       :`<h3 class="fthBig"><span class="fthCount" data-to="${londonTs(t,1440)}">--:--:--</span></h3><p class="fthSub">until midnight</p>${say('bill',"Big party tonight. Fireworks at midnight. Then four days of everyone looking at the calendar.")}`}</div></div>`;}
+       :`<h3 class="fthBig"><span class="fthCount" data-to="${FTH_PREV?Date.now()+(1440-m)*60000:londonTs(t,1440)}">--:--:--</span></h3><p class="fthSub">until midnight</p>${say('bill',"Big party tonight. Fireworks at midnight. Then four days of everyone looking at the calendar.")}`}<button class="btn" data-act="fthParty">Talk to the party</button></div></div>`;}
   if(t===FTH.ny){const gk='ny27_gift',rk='ny27_res';const r=FTH_RES[(h32(S.me+t)>>>0)%FTH_RES.length];
     return `<div class="card fthCard nyfire"><canvas class="fthCv" data-mode="fire" aria-hidden="true"></canvas><div class="fthIn"><small>1 January 2027 · ${left} days until the Fourth</small><h3>Happy New Year</h3>
      ${say(r[0],'My resolution: '+r[1])}
@@ -145,7 +146,7 @@ function fthCard(){if(!fthOn())return '';const t=fthT(),me=G.players[S.me],m=L()
      ${say('nell',"I've told everyone you survived. I've told them you were magnificent. I've added a bit.")}${say('hobbs',"Sandbags can come down. Procedure complete. I'll write a report. Nobody will read it.")}</div></div>`;
   // the build-up
   const panic=Math.min(10,Math.max(1,11-Math.ceil(left*0.8)));const q=FTH_SAY[(h32(t+S.me)>>>0)%FTH_SAY.length];
-  return `<div class="card fthCard build"><canvas class="fthCv" data-mode="${left<=3?'storm':'clouds'}" aria-hidden="true"></canvas><div class="fthIn"><small>Monday 4 January · first day back</small>
+  return `<div class="card fthCard build"><canvas class="fthCv" data-mode="${left<=1&&m>=1080?'storm':left<=3?'snow':'clouds'}" aria-hidden="true"></canvas><div class="fthIn"><small>Monday 4 January · first day back</small>
     <div class="fthHead"><div><b class="fthDays">${left}</b><span>day${left===1?'':'s'} until<br>THE FOURTH</span></div><div class="fthPanic" aria-label="Town panic level ${panic} of 10"><small>Town panic</small><span class="fthMeter"><i style="width:${panic*10}%"></i></span><b>${panic}/10</b></div></div>
     <p class="fthReal">Waiting on the day: <b>${c.n}</b> things (${c.fu} follow-ups, ${c.q} quote${c.q===1?'':'s'}, ${c.m} meeting${c.m===1?'':'s'}).</p>
     ${say(q[0],q[1])}<button class="btn" data-act="fthAsk">Ask around the harbour</button></div></div>`;}
@@ -487,3 +488,102 @@ const FTH_GARY_STORM=[
     if(typeof garyUrgent==='function'&&garyUrgent()&&base)return base;const seed=fthT()+'r'+(S.reminderIdx||0)+'_'+Math.floor(L().min/20);if((S.reminderIdx||0)%4===3&&base)return base;
     return fthGaryToday((S.reminderIdx||0)+Math.floor(L().min/20));}catch(e){}return base;};}
 function fthGaryToday(k){const d=fthT();const di=Math.round((new Date(d+'T12:00:00Z')-new Date(FTH_SS.from+'T12:00:00Z'))/864e5);const n=FTH_GARY_STORM.length,start=(di*9)%n;return fill(FTH_GARY_STORM[(start+(((k%12)+12)%12))%n],garyVars());}
+
+/* ============================== STAGE 2: BETWEEN THE YEARS, NEW YEAR'S EVE, THE CALM BEFORE THE STORM ============================== */
+const FTH_GARY_HOL=[
+ "Holiday mode. I've been in the same spot for six hours. It's warm. It's mine. Go away. Lovingly.",
+ "Leftover turkey for breakfast. Leftover turkey for lunch. I am turkey now.",
+ "No targets, no bosses, no DMs. I don't know who I am. I'm thriving.",
+ "Bill's doing a stocktake. He's counted the same barrel four times. It's a big barrel.",
+ "I've been told not to mention the Fourth. I'm not mentioning it. I'm just thinking it. Loudly.",
+ "Snowing again. I made a snow gull. It was better looking than me. I pushed it in the sea.",
+ "Hammock weather. Indoors. By the fire. With someone else's mince pie.",
+ "Pell lent me a pen for my thank-you notes. I wrote one. It says 'thanks'. He wants the pen back.",
+ "Rest up, {me}. You'll need it. That's all I'm saying. I've said too much.",
+ "The harbour's so quiet I can hear Fergus thinking. He's thinking about soup.",
+ "Day off. Feathers fluffed. Maximum fluff. Do not disturb the fluff.",
+ "Nell's printing a holiday edition. It's just a photo of me asleep. Sold out."];
+const FTH_GARY_NYE=[
+ "Tonight I party. Tomorrow I regret. Monday I fight. That's the plan.",
+ "Bill says no gulls on the bar tonight. Bill can't count gulls. I'll be three gulls.",
+ "I've got a party hat. It's also a cone. It's a party cone.",
+ "Fireworks at midnight. I've been asked to stand well back. I've been asked that my whole life.",
+ "Last day of the year. I achieved everything I set out to. I set out to eat a chip.",
+ "New year, new gull. Same gull. Slightly louder."];
+const FTH_GARY_CALM=[
+ "...",
+ "Shh. Listen. Hear that? No? Neither do I. That's the problem.",
+ "The sea's gone flat. Flat sea's never a good sign. Ask any gull.",
+ "Not talking much today. Saving my voice. For screaming. On Monday.",
+ "Barometer's dropping. I tapped it. It dropped more. I've stopped tapping it.",
+ "Hobbs is filling sandbags. I offered to help. I sat in one.",
+ "Very calm. Very still. Very suspicious.",
+ "Enjoy the quiet, {me}. Bank it. Every bit of it.",
+ "Even the crab's gone quiet. The crab is never quiet.",
+ "Clouds on the horizon. Just a few. Big ones. Angry ones. It's fine. It's fine."];
+const FTH_BILL_HOL=[
+ "Stocktake. One barrel of grog, two barrels of 'grog', and a barrel I don't open. We don't talk about that barrel.",
+ "Leftovers special: turkey pie, turkey soup, turkey grog. Don't ask about the grog.",
+ "Quiet week. I've polished the same glass since Boxing Day. It's never been cleaner. It's lost weight.",
+ "You're on holiday? Lovely. Your tab isn't. Your tab never rests.",
+ "Forbidden Elegance sent a New Year card early. It's laminated. Why is it laminated."];
+const FTH_BILL_CALM=[
+ "Batten everything down. Then batten the battens. I've ordered extra battens.",
+ "I'm hiding the good glasses in the cellar. Next to the other thing in the cellar.",
+ "Quiet in here. Too quiet. Somebody say something crude. ...Fine. Forbidden Elegance. There. Better.",
+ "Last calm days. Drink your grog slowly. From Monday you'll be drinking it fast."];
+const FTH_PARTY=[
+ ['bill',"Bar's open till the year ends. Then it's open again, because it's a new year. Loophole."],
+ ['nell',"I'm writing the first headline of 2027 now. It's about Gary falling off the bar. He hasn't yet. He will."],
+ ['gary',"Three gulls tonight. All of them me. One's wearing a hat."],
+ ['hobbs',"Fireworks permit: approved. Fire safety officer: me. Lighting the fireworks: also me. I'm very tired."],
+ ['crumb',"I've baked a cake shaped like the harbour. Gary's already eaten the lighthouse."],
+ ['pike',"Resolutions on my desk by midnight, please. Neatly. In ink."],
+ ['oldtom',"Sixty New Years, and every one I open the door at midnight to let the old year out. It's cold. It's tradition."],
+ ['lenny',"Brought my rope. It's a party rope tonight. Same rope."],
+ ['fergus',"I'll be up the lighthouse at midnight, flashing it. Festively. It's the same flash."],
+ ['crab',"Out from under the jetty. One night only. Don't get used to it."],
+ ['pell',"I've lent out forty party poppers. I want them all back. Popped or not."],
+ ['fence',"The fizz is on me. Don't ask where it's from. It's from France. Probably."],
+ ['bill',"Somebody's invited Forbidden Elegance. If she brings a camera, I'm hiding under the bar. With Gary."]];
+ACT.fthParty=()=>{const nm=w=>FTH_WHO[w]||w;openModal(`<h2>The New Year's Eve party</h2><p class="muted">Everyone's at the Rusty Anchor.</p><div class="fthCards">${FTH_PARTY.map(([w,l],i)=>`<div class="fthXCard fthPartyCard" style="--r:${(i%2?1:-1)*(.5+(i%3)*.4)}deg"><b>${esc(nm(w))}</b><p>${esc(l)}</p></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="closeModal">Happy New Year</button></div>`);try{SND.pop();}catch(e){}};
+// which era is it?
+const fthEra=()=>{const d=fthT();if(!d)return null;if(d>='2026-12-27'&&d<='2026-12-30')return 'hol';if(d==='2026-12-31')return 'nye';if(d>='2027-01-01'&&d<='2027-01-03')return 'calm';return null;};
+{const _remE=reminder;reminder=function(){const base=_remE.apply(this,arguments);try{const era=fthEra();if(!era||!G||!S.me)return base;if(S.garyPoke&&Date.now()<S.garyPoke.until)return base;if((S.reminderIdx||0)%4===3&&base)return base;
+    const pool=era==='hol'?FTH_GARY_HOL:era==='nye'?FTH_GARY_NYE:FTH_GARY_CALM;const k=(S.reminderIdx||0)+Math.floor(fthMin()/20)+(h32(fthT())>>>0)%pool.length;return fill(pool[k%pool.length],garyVars());}catch(e){}return base;};}
+{const _nlE=tvNextLine;tvNextLine=function(){try{const era=fthEra();if((era==='hol'||era==='calm')&&Math.random()<.4)return tvPick(era==='hol'?FTH_BILL_HOL:FTH_BILL_CALM);}catch(e){}return _nlE.apply(this,arguments);};}
+// the barometer on the card, 1 to 3 January: falling
+function fthBaroHtml(){const d=fthT();const m=fthMin();const v=Math.min(.98,d==='2027-01-01'?.18:d==='2027-01-02'?.45:.66+.3*Math.min(1,m/1440));const th=Math.PI*(1-v);const nx=50-Math.cos(th)*34,ny=50-Math.sin(th)*34;
+  return `<div class="fthBaro" aria-label="Barometer falling"><svg viewBox="0 0 100 58" aria-hidden="true"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6" stroke-linecap="round"/><path d="M10 50 A40 40 0 0 1 30 15.4" fill="none" stroke="#E8604C" stroke-width="6" stroke-linecap="round"/><path d="M70 15.4 A40 40 0 0 1 90 50" fill="none" stroke="#7FD1C7" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#F6F0E1" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#F2C462"/></svg><div><b>Barometer: falling</b><span>Stormy · Change · Fair</span></div></div>`;}
+{const _cB=fthCard;fthCard=function(){const h=_cB.apply(this,arguments);try{if(h&&fthEra()==='calm'){const i=h.lastIndexOf('</div></div>');return h.slice(0,i)+fthBaroHtml()+h.slice(i);}}catch(e){}return h;};}
+// New Year's Eve in the harbour: bunting and lanterns along the quay, fireworks at midnight
+const FTH_FW=[];let FTH_FWT=0,FTH_FWL=0;
+addLayer('world','fthNyeBunting',(c,t)=>{const cols=['#E8604C','#F2C462','#7FD1C7','#C59BEA','#3FA34D'];const y0=88,sag=6;
+  c.strokeStyle='rgba(60,40,30,.7)';c.lineWidth=.4;for(let seg=0;seg<3;seg++){const xa=14+seg*100,xb=xa+96;c.beginPath();for(let k=0;k<=24;k++){const u=k/24,x=xa+(xb-xa)*u,y=y0+Math.sin(u*Math.PI)*sag;k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+    for(let k=1;k<12;k++){const u=k/12,x=xa+(xb-xa)*u,y=y0+Math.sin(u*Math.PI)*sag;poly(c,[[x-2,y],[x+2,y],[x,y+3.6]],cols[(k+seg)%cols.length]);}}
+  const tw=(Math.sin(t/400)+1)/2;for(let k=0;k<7;k++){const x=30+k*42,y=y0-6;disc(c,x,y,1.3,`rgba(255,214,120,${.55+.45*((k%2?tw:1-tw))})`);}},
+  {z:7,scenes:['harbour'],when:()=>{try{return G&&fthT()===FTH.nye;}catch(e){return false;}}});
+addLayer('fx','fthFireworks',(c,t)=>{const m=fthMin();const midnight=m>=1440,early=m>=1260&&!midnight;const dt=Math.min(60,t-(FTH_FWL||t));FTH_FWL=t;
+  const gap=midnight?(fthCalm()?1400:520):4200;if((midnight||early)&&t-FTH_FWT>gap*(0.6+Math.random()*.8)){FTH_FWT=t;const x=40+Math.random()*240,y=14+Math.random()*44,col=['#F2C462','#E8604C','#7FD1C7','#C59BEA','#FFFFFF','#8FE36A'][Math.floor(Math.random()*6)];
+    const n=midnight?52:28;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,sp=.026+Math.random()*.03;FTH_FW.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col,big:1});}for(let i=0;i<10;i++)FTH_FW.push({x:x+(Math.random()-.5)*2,y:y+20+i*3,vx:0,vy:-.002,life:.35-i*.03,col:'#FFE7A0'});if(FTH_FW.length>600)FTH_FW.splice(0,FTH_FW.length-600);}
+  c.save();c.globalCompositeOperation='lighter';for(let i=FTH_FW.length-1;i>=0;i--){const p=FTH_FW[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.000035*dt;p.life-=dt/1500;if(p.life<=0){FTH_FW.splice(i,1);continue;}c.globalAlpha=Math.max(0,p.life);disc(c,p.x,p.y,p.big?(1+p.life*.9):.6,p.col);if(p.big&&p.life>.5){c.globalAlpha=(p.life-.5)*.5;disc(c,p.x,p.y,3.2,p.col);}}c.restore();c.globalAlpha=1;},
+  {z:25,scenes:['harbour','ship'],when:()=>{try{return G&&fthT()===FTH.nye;}catch(e){return false;}}});
+// the calm: a pale still haze 1 to 3 January, then clouds roll in on the evening of the 3rd
+addLayer('overlay','fthCalmSky',(c,t)=>{const d=fthT(),m=fthMin();const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};const x0=-ext.side,y0=-ext.top,w=W+ext.side*2;
+  c.fillStyle='rgba(225,232,245,.10)';c.fillRect(x0,y0,w,H+ext.top+ext.bot);
+  if(d==='2027-01-03'&&m>=900){const k=Math.min(1,(m-900)/480);const g=c.createLinearGradient(0,y0,0,90);g.addColorStop(0,`rgba(20,22,40,${.65*k})`);g.addColorStop(1,'rgba(20,22,40,0)');c.fillStyle=g;c.fillRect(x0,y0,w,90-y0);
+    for(let i=0;i<8;i++){const cx=((i*61+t/900*(1+i%3))%(w+80))+x0-40,cy=8+(i%3)*9;for(let j=0;j<4;j++){const px=cx+(j-1.5)*11,py=cy+(j%2?-3:2),r=9+((i+j)%3)*3;const g=c.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,`rgba(44,48,72,${.7*k})`);g.addColorStop(1,'rgba(44,48,72,0)');c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2);}}
+    if(m>=1260&&Math.sin(t/170)+Math.sin(t/73)>1.85){c.fillStyle='rgba(220,228,255,.12)';c.fillRect(x0,y0,w,60);}}},
+  {z:30,scenes:['harbour','ship'],when:()=>{try{return G&&fthEra()==='calm';}catch(e){return false;}}});
+// the Rusty Anchor's New Year's Eve party
+if(typeof drawTavern==='function'){const _dtN=drawTavern;drawTavern=function(cv,t){_dtN.apply(this,arguments);try{if(!G||fthT()!==FTH.nye)return;const c=cv.getContext('2d');c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);const now=performance.now(),m=fthMin(),after=m>=1440;
+    const cols=['#E8604C','#F2C462','#7FD1C7','#C59BEA','#3FA34D'];c.strokeStyle='rgba(40,24,16,.8)';c.lineWidth=.4;
+    [[4,100],[110,210],[216,318]].forEach(([xa,xb],si)=>{c.beginPath();for(let k=0;k<=20;k++){const u=k/20;const x=xa+(xb-xa)*u,y=16+Math.sin(u*Math.PI)*7;k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();for(let k=1;k<10;k++){const u=k/10,x=xa+(xb-xa)*u,y=16+Math.sin(u*Math.PI)*7;poly(c,[[x-2.2,y],[x+2.2,y],[x,y+4]],cols[(k+si)%5]);}});
+    [[16,40,'#E8604C'],[24,46,'#C59BEA'],[300,38,'#7FD1C7'],[292,46,'#F2C462']].forEach(([x,y,col],i)=>{const b=Math.sin(now/700+i)*1.4;line(c,x,y+b+6,x+(i%2?2:-2),y+30,'rgba(240,230,210,.6)',.3);ell(c,x,y+b,4.6,5.6,col);disc(c,x-1.4,y+b-2,1.1,'rgba(255,255,255,.55)');});
+    R(c,186,26,96,12,'#2E1C12');R(c,187,27,94,10,'#4A2E1E');txt(c,after?'HAPPY NEW YEAR!':"NEW YEAR'S EVE",234,34.5,after?'#FFE7A0':'#F2C462',6.4,'center');
+    c.save();c.globalCompositeOperation='lighter';const hue=(now/30)%360;c.fillStyle=`hsla(${hue},80%,60%,.07)`;c.fillRect(0,0,TVW,TVH);c.restore();
+    if(after){for(let i=0;i<60;i++){const r=h32('cf'+i)>>>0;const q=((now/(3200+(r%1800)))+(r%1000)/1000)%1;const x=(r>>>8)%TVW+Math.sin(now/400+i)*4,y=q*TVH;R(c,x,y,1.6,1,cols[i%5]);}}
+    c.restore();}catch(e){}};}
+
+// previews with a time (&at=HH:MM) light the sky for that time too
+if(FTH_PREV&&FTH_PMIN0!=null&&typeof skyPhase==='function'){const _spP=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return _spP.apply(this,arguments);const m=fthMin(),s=sunTimes();return m<s.rise-35||m>=s.set+40?'night':m<s.rise+55?'dawn':m<s.set-55?'day':'sunset';}catch(e){return _spP.apply(this,arguments);}};}
