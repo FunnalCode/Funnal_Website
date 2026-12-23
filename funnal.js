@@ -750,7 +750,8 @@
     dev.innerHTML = '<div class="fn-gh-win" aria-hidden="true"><div class="fn-ex-bar"><i></i><i></i><i></i><span>greenheaddental.co.uk</span></div>' + im('nav', 1100, 50, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('strip', 1100, 2328, 'fn-gh-s') + '</div></div>' +
       '<div class="fn-gh-ph" aria-hidden="true"><div>' + im('pnav', 440, 58, 'fn-gh-nav') + '<div class="fn-gh-v">' + im('pstrip', 440, 1917, 'fn-gh-s') + '</div></div></div>';
     const t = sec.querySelector('.fn-ex-t'), row = t && t.querySelector('.fn-chips-row'), live = t && t.querySelector('a.fn-cta');
-    if (row) row.insertAdjacentHTML('beforebegin', '<figure class="fn-gh-q"><blockquote>\u201CEveryone thinks the website is great.\u201D</blockquote><figcaption>Catharine Mather, Practice Manager</figcaption></figure>');
+    const quoteOk = false; // Catharine's quote: set to true once she has agreed to it being used
+    if (quoteOk && row) row.insertAdjacentHTML('beforebegin', '<figure class="fn-gh-q"><blockquote>\u201CEveryone thinks the website is great.\u201D</blockquote><figcaption>Catharine Mather, Practice Manager</figcaption></figure>');
     if (live) {
       const w = d.createElement('div'); w.className = 'fn-gh-cta'; live.parentNode.insertBefore(w, live);
       w.innerHTML = '<a class="fn-cta" href="/work/greenhead-dental-practice">See the case study</a>'; w.appendChild(live);
