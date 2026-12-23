@@ -2481,3 +2481,4 @@ html.fn-cc-lock{overflow:hidden}
 .fn-hp-wrap{max-width:1280px!important}
 #investment p.fn-pd-l{font-size:12px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--mu)!important;margin:0!important;white-space:nowrap}
 @media (min-width:640px){.fn-bp-grid:not(.fn-bp-adds){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#investment .fn-pd-row{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important}

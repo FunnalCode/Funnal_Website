@@ -1213,7 +1213,7 @@
   // Social Media: package cards switch the calendar and scroll to it; each card has a "what's included" drop-down
   socMount() {
     // the "Price depends on:" line reads as a small label above its chips, not a headline
-    Array.prototype.forEach.call(document.querySelectorAll('#investment p'), (x) => { if (/^Price depends on:?$/.test((x.textContent || '').trim())) x.classList.add('fn-pd-l'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#investment p'), (x) => { if (/^Price depends on:?$/.test((x.textContent || '').trim())) { x.classList.add('fn-pd-l'); if (x.parentElement) x.parentElement.classList.add('fn-pd-row'); } });
     // the hero line ends with a full stop, like the other service pages
     { const t = document.querySelector('.fn-svc-tag'); if (t && /into\s*sales$/.test((t.textContent || '').trim())) t.appendChild(document.createTextNode('.')); }
     const seg = document.querySelector('[data-tabs="pk"]'); if (!seg) return;
