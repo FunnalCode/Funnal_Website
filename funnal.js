@@ -2581,6 +2581,7 @@
     sec.className = 'fn-wrap fn-sec fn-cc'; sec.id = 'designs'; sec.setAttribute('aria-labelledby', 'cc-h');
     sec.innerHTML = '<h2 class="fn-sh" id="cc-h">Latest designs <span>\u00B7 Fresh off the drawing board.</span></h2><div class="fn-cc-grid"></div>';
     const grid = sec.querySelector('.fn-cc-grid');
+    grid.classList.add('fn-cc-' + C.length);
     C.forEach((c) => {
       const a = d.createElement('a');
       a.className = 'fn-cc-card'; a.href = '/' + c.k + '-concept'; a.target = '_blank'; a.rel = 'noopener';
