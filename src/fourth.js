@@ -13,6 +13,13 @@ const FTH={day:'2027-01-04',from:'2026-12-23',to:'2027-01-05',xmas:'2026-12-25',
 const FTH_PV=(location.search.match(/[?&]fourth=(preview|\d{4}-\d\d-\d\d)\b/)||[])[1]||null;const FTH_PREV=!!FTH_PV;const FTH_PDAY=FTH_PV==='preview'?'2027-01-04':FTH_PV;const FTH_PAT=(location.search.match(/[?&]at=(\d{1,2}):(\d\d)\b/)||null);const FTH_PMIN0=FTH_PAT?(+FTH_PAT[1])*60+(+FTH_PAT[2]):null;const FTH_PSTART=Date.now();
 const fthMin=()=>{try{return FTH_PREV&&FTH_PMIN0!=null?FTH_PMIN0+Math.floor((Date.now()-FTH_PSTART)/60000):L().min;}catch(e){return 0;}};const fthT=()=>FTH_PREV?FTH_PDAY:(G&&G.today);
 function fthSzn(){try{const d=fthT();return !!d&&d>='2027-01-04'&&d<='2027-01-31';}catch(e){return false;}}
+const FTH_PBROKE=/[?&]broken=1\b/.test(location.search);
+function fthWday(){try{return new Date(fthT()+'T12:00:00Z').getUTCDay();}catch(e){return -1;}}
+// Eye of the Storm: Wednesdays 1pm to 2pm the storm stops (and the Golden Tide becomes that hour)
+function fthEye(){try{if(!fthSzn()||fthWday()!==3)return false;const m=fthMin();return m>=780&&m<840;}catch(e){return false;}}
+// 31 January, once the Thunder Serpent is sunk: the storm breaks
+function fthBroken(){try{if(fthT()!=='2027-01-31')return false;if(FTH_PREV&&FTH_PBROKE)return true;const D=G&&G.days[G.today];return !!(D&&D.target>0&&D.team>=D.target);}catch(e){return false;}}
+function fthWild(){return fthSzn()&&!fthEye()&&!fthBroken();}
 function fthIsDay(){try{return fthT()===FTH.day;}catch(e){return false;}}
 const fthOn=()=>!!(G&&fthT()>=FTH.from&&fthT()<=FTH.to);
 const fthLeft=()=>Math.max(0,Math.round((new Date(FTH.day+'T12:00:00Z')-new Date(fthT()+'T12:00:00Z'))/864e5));
@@ -214,7 +221,7 @@ const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","N
 /* ---------- the storm on the Fourth: lightning across the whole Harbour, rain, thunder ---------- */
 const FTHS={strikes:[],next:0};const fthCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 function fthRain(c,w,h,s,n,a){c.strokeStyle=`rgba(205,215,240,${a})`;c.lineWidth=1.1;c.beginPath();for(let i=0;i<n;i++){const x=((i*53.7+s*140)%(w+40))-20,y=((i*37.3+s*520+i*i)%(h+20))-10;c.moveTo(x,y);c.lineTo(x-5,y+14);}c.stroke();}
-function fthStrikeTick(t){if(!fthSzn())return;if(!FTHS.next)FTHS.next=t+600;if(t<FTHS.next)return;
+function fthStrikeTick(t){if(!fthWild())return;if(!FTHS.next)FTHS.next=t+600;if(t<FTHS.next)return;
   const seed=Math.random(),x=.08+Math.random()*.84,big=Math.random()<.55;FTHS.strikes.push({t0:t,seed,x,big});
   const echoes=big?(Math.random()<.6?2:1):(Math.random()<.4?1:0);for(let e=1;e<=echoes;e++)FTHS.strikes.push({t0:t+90*e+Math.random()*80,seed:seed+.13*e,x:x+(Math.random()-.5)*.08,big:false,echo:true});
   if(Math.random()<.25)FTHS.strikes.push({t0:t+250+Math.random()*400,seed:Math.random(),x:.1+Math.random()*.8,big:false});
@@ -234,7 +241,7 @@ function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if
   }}
 // the whole Harbour gets the storm on the Fourth
 let FTH_LAYER=null;
-(function fthStormLoop(){const run=t=>{try{const on=G&&fthSzn()&&S.screen==='harbour'&&!document.hidden;
+(function fthStormLoop(){const run=t=>{try{const on=G&&fthWild()&&S.screen==='harbour'&&!document.hidden;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
     const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
@@ -328,11 +335,11 @@ function fthGale(c,w,h,t,n){const gust=.55+Math.sin(t/1700)*.35+Math.sin(t/430)*
       c.moveTo(x,y);c.lineTo(x-len*gust*.9,y-len);}c.stroke();});
   if(!fthCalm()){c.strokeStyle='rgba(225,232,250,.12)';c.lineWidth=1;c.beginPath();for(let i=0;i<14;i++){const r=h32('sp'+i)>>>0;const p=((s*(1.4+(r%10)/10))+(r%997)/997)%1;const y=((r>>>8)%1000)/1000*h;const x=p*(w+300)-150;c.moveTo(x,y);c.lineTo(x-60-(r%60),y+6);}c.stroke();}}
 /* ---------- the Harbour scene itself turns to storm on the Fourth: dark sky, lit windows, rain, and lightning in the scene ---------- */
-{const _tn=themeNow;themeNow=function(){const r=_tn.apply(this,arguments);try{if(G&&fthSzn())THEME.weather='storm';}catch(e){}return r;};
-  setInterval(()=>{try{if(G&&fthSzn()&&THEME.weather!=='storm')THEME.weather='storm';}catch(e){}},1000);}
+{const _tn=themeNow;themeNow=function(){const r=_tn.apply(this,arguments);try{if(G&&fthWild())THEME.weather='storm';}catch(e){}return r;};
+  setInterval(()=>{try{if(G&&fthWild()&&THEME.weather!=='storm')THEME.weather='storm';else if(G&&fthSzn()&&!fthWild()&&THEME.weather==='storm')THEME.weather='clear';}catch(e){}},1000);}
 addLayer('overlay','fthSceneBolt',(c,t)=>{const now=performance.now();const w=(typeof W!=='undefined'?W:300),h=(typeof H!=='undefined'?H:200);
   const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};c.translate(-ext.side,-ext.top);fthBolt(c,w+ext.side*2,h+ext.top+ext.bot,now,.5);},
-  {z:40,scenes:['harbour','ship','islet','focus','voyage'],when:()=>{try{return G&&fthSzn();}catch(e){return false;}}});
+  {z:40,scenes:['harbour','ship','islet','focus','voyage'],when:()=>{try{return G&&fthWild();}catch(e){return false;}}});
 
 /* ---------- dark all day on the Fourth ---------- */
 {const _sp=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return 'night';}catch(e){}return _sp.apply(this,arguments);};}
@@ -346,7 +353,7 @@ function fthStrikeNow(power){try{const now=performance.now();let sx=.5,sy=.6,vx=
   while(FTHS.strikes.length>12)FTHS.strikes.shift();FTHS.next=Math.max(FTHS.next,now+900);
   if(FTHA.on||S.sound)setTimeout(()=>fthThunder(true),140);
   if(!fthCalm())document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}catch(e){}}
-{const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthSzn()&&patch&&patch.ev){
+{const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthWild()&&patch&&patch.ev){
   const evs=Object.values(patch.ev).filter(e=>e&&e.k&&!e.u&&!e.x);if(evs.length){const big=evs.some(e=>e.k!=='d');setTimeout(()=>fthStrikeNow(big?3:1),60);}}}catch(e){}return r;};}
 /* ---------- the boss of the Fourth: the Follow-Upocalypse ---------- */
 if(typeof BK_ACC!=='undefined'){BK_ACC.bolts=(c,a)=>{const n=4;for(let i=0;i<n;i++){const on=Math.sin(a.t/90+i*2.1)+Math.sin(a.t/37+i)>1.1;if(!on)continue;
@@ -363,12 +370,12 @@ try{if(typeof ALL_BOSSES!=='undefined')ALL_BOSSES[FTH_BOSS.id]=FTH_BOSS;}catch(e
 {const _bfF=bossFor;bossFor=function(date){try{if(date===FTH.day||(FTH_PREV&&FTH_PDAY===FTH.day&&date===L().date))return FTH_BOSS;}catch(e){}return _bfF.apply(this,arguments);};}
 
 /* ---------- the whole game goes dark on the Fourth (your saved light/dark choice is left alone and comes back on the 5th) ---------- */
-if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthSzn();}catch(e){return false;}};
+if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthSzn()&&!fthBroken();}catch(e){return false;}};
   hcTheme=function(){return isF()?'dark':_hcT.apply(this,arguments);};
   setInterval(()=>{try{const want=hcTheme();if(document.documentElement.getAttribute('data-hc-theme')!==want)hcApply(want);}catch(e){}},1000);}
 
 /* ---------- the Rusty Anchor in the storm: lightning in the window, the room lit cold white, flickering lamps, a leak into a bucket ---------- */
-if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,t){_dtF.apply(this,arguments);try{if(!G||!fthSzn())return;const c=cv.getContext('2d');
+if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,t){_dtF.apply(this,arguments);try{if(!G||!fthWild())return;const c=cv.getContext('2d');
     c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);const now=performance.now();const wx=108,wy=28,ww=42,wh=56;
     // gloom, and the lamps fighting it
     const fl=(Math.sin(now/53)+Math.sin(now/131)+Math.sin(now/17))>2.2?.22:0;c.fillStyle=`rgba(8,8,22,${.22+fl})`;c.fillRect(0,0,TVW,TVH);
@@ -815,8 +822,8 @@ function fthNoLight(){const now=Date.now();if(now-FTH_NLT>60000)FTH_NL=0;FTH_NLT
   toast(`<b>${esc(FTH_WHO[who]||who)}:</b> ${esc(line)}`,'joke',4200);try{VOX.say(who,line);}catch(e){}
   const b=document.getElementById('themeBtn');if(b){b.classList.remove('fthNo');void b.offsetWidth;b.classList.add('fthNo');}
   if(FTH_NL>=3)try{fthStrikeNow(FTH_NL>=5?3:1);}catch(e){}}
-if(typeof hcSwitch==='function'){const _hcS=hcSwitch;hcSwitch=function(){try{if(G&&fthSzn())return fthNoLight();}catch(e){}return _hcS.apply(this,arguments);};}
-{const _hcSet=ACT.hcSet;if(_hcSet)ACT.hcSet=d=>{try{if(G&&fthSzn()&&d&&d.v==='light')return fthNoLight();}catch(e){}return _hcSet(d);};}
+if(typeof hcSwitch==='function'){const _hcS=hcSwitch;hcSwitch=function(){try{if(G&&fthSzn()&&!fthBroken())return fthNoLight();}catch(e){}return _hcS.apply(this,arguments);};}
+{const _hcSet=ACT.hcSet;if(_hcSet)ACT.hcSet=d=>{try{if(G&&fthSzn()&&!fthBroken()&&d&&d.v==='light')return fthNoLight();}catch(e){}return _hcSet(d);};}
 
 /* ============================== STAGE 4: storm bosses through January ==============================
    Mon the Inbox Hydra, Tue Lord Ghosting, Wed Lady Drizzle, Thu the Gatekeeper Gale, Fri the Riff Leviathan,
@@ -971,7 +978,7 @@ Object.assign(FTH_HEAD,{
  '2027-01-31':'FINAL DAY OF THE STORM. THE SERPENT IS HERE. HOLD ON TO YOUR HATS'});
 
 /* ---------- every voyage sails through the storm in Storm Season: Lock In voyages and monster hunts both go to the Thunder Coast ---------- */
-if(typeof envNow==='function'){const _enS=envNow;envNow=function(){const r=_enS.apply(this,arguments);try{if(r&&G&&fthSzn()&&ENV_BY.storm){ENVST.a=ENV_BY.storm;ENVST.b=ENV_BY.storm;ENVST.fade=0;
+if(typeof envNow==='function'){const _enS=envNow;envNow=function(){const r=_enS.apply(this,arguments);try{if(r&&G&&fthWild()&&ENV_BY.storm){ENVST.a=ENV_BY.storm;ENVST.b=ENV_BY.storm;ENVST.fade=0;
   if(ENVST.shownId!=='storm'){ENVST.shownId='storm';ENVST.shownAt=performance.now();ENVST.rareNote=false;}}}catch(e){}return r;};}
 
 /* ---------- Storm Season ambience: soft rain and a slow, gusting wind under everything (game sound on; quieter while the jukebox plays) ---------- */
@@ -993,8 +1000,88 @@ function fthAmbStart(){const ac=fthAC();if(!ac||FTHAMB.on||ac.state!=='running')
   FTHAMB.g=master;FTHAMB.nodes=[rain,wind,rl,l1,l2];master.gain.setTargetAtTime(fthAmbLevel(),t0,2.5);}
 function fthAmbStop(){if(!FTHAMB.on)return;FTHAMB.on=false;const ac=fthAC();const g=FTHAMB.g,nodes=FTHAMB.nodes;FTHAMB.g=null;FTHAMB.nodes=[];
   try{g.gain.setTargetAtTime(0,ac.currentTime,.6);}catch(e){}setTimeout(()=>{nodes.forEach(n=>{try{n.stop();}catch(e){}});try{g.disconnect();}catch(e){}},3500);}
-setInterval(()=>{try{const want=G&&S.me&&fthSzn()&&S.sound!==false&&!document.hidden;
+setInterval(()=>{try{const want=G&&S.me&&fthWild()&&S.sound!==false&&!document.hidden;
   if(want&&!FTHAMB.on)fthAmbStart();else if(!want&&FTHAMB.on)fthAmbStop();
   else if(FTHAMB.on&&FTHAMB.g){const ac=fthAC();FTHAMB.g.gain.setTargetAtTime(fthAmbLevel(),ac.currentTime,1.2);}}catch(e){}},1000);
 // browsers keep sound locked until the first tap; wake the audio then so the rain can start
 ['pointerdown','keydown','touchstart'].forEach(k=>addEventListener(k,()=>{try{if(G&&fthSzn()&&S.sound!==false)fthAC();}catch(e){}},{capture:true,passive:true}));
+
+/* ============================== STAGE 5: weekly events and riding out the storm ============================== */
+/* ---------- the weekly storm boss: one for each week of Storm Season ---------- */
+const FTH_WEEKLY={'2027-01-04':{id:'blackgale',name:'The Black Gale'},'2027-01-11':{id:'hailarmada',name:'The Hailstorm Armada'},'2027-01-18':{id:'maelstrom',name:'The Maelstrom'},'2027-01-25':{id:'eyewall',name:'The Eye Wall'}};
+{const _dWk=derive;derive=function(){const g=_dWk.apply(this,arguments);try{const W=g&&g.weeks;if(W){for(const k in W)if(FTH_WEEKLY[k])W[k].boss=FTH_WEEKLY[k];
+  if(FTH_PREV&&fthSzn()){const real=W[weekStart(g.today||G.today)];const pk=weekStart(FTH_PDAY);if(real&&FTH_WEEKLY[pk])real.boss=FTH_WEEKLY[pk];}}}catch(e){}return g;};}
+
+/* ---------- Eye of the Storm Wednesday: 1pm to 2pm the storm stops, and that hour is the Golden Tide (double XP and doubloons) ---------- */
+{const _gF=goldenFor;goldenFor=function(date){try{if(date>='2027-01-05'&&date<='2027-01-31'&&new Date(date+'T12:00:00Z').getUTCDay()===3)return {start:780,end:840,eye:true};}catch(e){}return _gF.apply(this,arguments);};}
+let FTH_EYE_SHOWN=null;
+setInterval(()=>{try{if(!G||!S.me)return;if(fthEye()){S.goldenShown=G.today;const k=fthT()+(FTH_PREV?'p':'');if(FTH_EYE_SHOWN!==k){FTH_EYE_SHOWN=k;banner('EYE OF THE STORM','One calm hour. Double XP and doubloons until 2pm.');try{SND.horn&&SND.horn();}catch(e){}}}}catch(e){}},1000);
+// on Eye days, the Harbour calls the Golden Tide by its storm name
+{const _hEye=SCREENS.harbour;SCREENS.harbour=function(){let h=_hEye.apply(this,arguments);try{if(fthSzn()&&fthWday()===3)h=h.replace(/Golden [Tt]ide/g,'Eye of the Storm');}catch(e){}return h;};}
+
+/* ---------- Thrash Friday: from 5pm on Fridays the Anchor turns metal ---------- */
+function fthThrash(){try{return fthSzn()&&fthWday()===5&&fthMin()>=1020&&!fthBroken();}catch(e){return false;}}
+if(typeof DRINKS!=='undefined'&&!DRINK_BY.dk_stormgrog){DRINKS.push({id:'dk_stormgrog',name:'Storm Grog',kind:'party',price:0,glass:'mug',col:'#3E4F72',desc:'Poured on Thrash Friday. Black rum, rainwater and a bad decision. On the house.'});DRINK_BY.dk_stormgrog=DRINKS[DRINKS.length-1];}
+const fthGrogTaken=()=>{try{return tvDayHas(S.me,x=>x.onhouse==='thrash_'+fthT());}catch(e){return false;}};
+ACT.fthGrog=async()=>{if(!fthThrash()||fthGrogTaken())return;if(FTH_PREV){toast('Preview of Thrash Friday: the real Storm Grog is poured on Friday nights in January.','',3800);tvSetLine("One Storm Grog. Pretend. It's a preview.",'');return;}
+  try{await writeDay(S.me,G.today,{spend:{[uid()]:{item:'tv_dk_stormgrog',cost:0,onhouse:'thrash_'+fthT(),ts:Date.now()}}});tvSpends._c={};SND.coin();
+    tvSetLine(tvPick(["One Storm Grog, on the house. Drink it before it drinks you.","Storm Grog! Black rum, rainwater and a bad decision. Cheers, captain.","On me. Thrash Friday rules. Don't spill it on the cat."]),'');TVS.next=Date.now()+20000;TVS.cheerT=Date.now();render();}catch(e){writeFail(e);}};
+ACT.fthThrashJb=()=>{if(!document.getElementById('fthSpot'))fthSpotOpen(false);setTimeout(()=>{fthYT('seekTo',[fthTrack().st||0,true]);fthYT('unMute');fthYT('setVolume',[Math.max(70,fthJbVol())]);fthYT('playVideo');const d=document.getElementById('fthSpot');if(d)d.classList.remove('muted');FTH_YTM=false;},400);
+  tvSetLine(tvPick(["LOUDER!","That's it! Crank it! Somebody hold Hobbs's hat!","Now THAT'S a Friday."]),'');};
+function fthThrashCard(){const tr=fthTrack();if(!fthThrash()){if(!(fthSzn()&&fthWday()===5&&!fthBroken()))return '';
+    return `<div class="card fthThrash soon"><small>Tonight at the Anchor</small><h3>Thrash Friday, from 5pm</h3><p>The Anchor turns metal tonight. ${esc(tr.t)} on the jukebox, everyone headbanging and one Storm Grog on the house.</p></div>`;}
+  return `<div class="card fthThrash"><small>Tonight at the Anchor</small><h3>THRASH FRIDAY</h3><p>The Anchor's turned metal. Tonight's track is ${esc(tr.t)} by ${esc(tr.a)}. Everyone's headbanging. Even the cat.</p>
+   <div class="row">${fthGrogTaken()?`<span class="okTag">You're holding a Storm Grog</span>`:`<button class="btn primary" data-act="fthGrog">Pour my free Storm Grog</button>`}<button class="btn" data-act="fthThrashJb">Crank the jukebox</button></div></div>`;}
+{const _tvT=SCREENS.tavern;SCREENS.tavern=function(){let h=_tvT.apply(this,arguments);try{const c=fthThrashCard();if(c){const k='<div class="card tvGames">';h=h.includes(k)?h.replace(k,c+k):h;}}catch(e){}return h;};}
+// everyone headbangs: Bill, the captains, the cat
+let FTH_TVDRAW=false;
+const fthBang=t=>{const ph=(t/420)%1;return ph<.2?ph/.2:1-(ph-.2)/.8;};
+{const _dtT=drawTavern;drawTavern=function(cv,t){FTH_TVDRAW=true;try{_dtT.apply(this,arguments);}finally{FTH_TVDRAW=false;}
+  try{if(!G||!fthThrash()||typeof TVXF==='undefined')return;const c=cv.getContext('2d');c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);c.globalCompositeOperation='lighter';
+    // stage lights sweeping from the ceiling, and a strobe on the beat
+    [['255,60,70',60],['140,90,255',160],['255,200,80',260]].forEach(([col,x0],i)=>{const a=Math.sin(t/(900+i*230)+i*2)*.6;const g=c.createLinearGradient(x0,0,x0+Math.sin(a)*140,170);g.addColorStop(0,`rgba(${col},.32)`);g.addColorStop(1,`rgba(${col},0)`);
+      c.fillStyle=g;c.beginPath();c.moveTo(x0-3,0);c.lineTo(x0+3,0);c.lineTo(x0+Math.sin(a)*150+30,175);c.lineTo(x0+Math.sin(a)*150-30,175);c.closePath();c.fill();});
+    const b=fthBang(t);if(b>.92&&!fthCalm()){c.fillStyle='rgba(255,255,255,.07)';c.fillRect(0,0,320,180);}c.restore();}catch(e){}};}
+const fthBangWrap=(fn,pivotY)=>function(c,x,y,...rest){if(!FTH_TVDRAW||!fthThrash()||fthCalm())return fn.apply(this,arguments);const t=performance.now();const a=fthBang(t)*.22;
+  c.save();c.translate(x,y+pivotY);c.rotate(a);c.translate(-x,-(y+pivotY));try{return fn.apply(this,arguments);}finally{c.restore();}};
+if(typeof drawBill==='function')drawBill=fthBangWrap(drawBill,40);
+if(typeof drawCat==='function')drawCat=fthBangWrap(drawCat,0);
+if(typeof drawKeeper==='function')drawKeeper=fthBangWrap(drawKeeper,0);
+const FTH_BILL_THRASH=["THRASH FRIDAY! If your neck doesn't hurt tomorrow, you did it wrong.","I've taken the darts down. Too dangerous with all the headbanging. Hobbs nearly lost an ear.","No requests. The jukebox plays what the storm wants.","Storm Grog's on me. Your hearing's on you.","Forbidden Elegance rang to book a table for Thrash Friday. I said love, we don't do tables, we do mosh pits.","The cat's been headbanging since five. Somebody check on the cat.","Gary's crowd-surfing. Nobody's catching him. He's fine. He's a bird."];
+{const _nlT=tvNextLine;tvNextLine=function(){try{if(G&&fthThrash()&&Math.random()<.6)return tvPick(FTH_BILL_THRASH);}catch(e){}return _nlT.apply(this,arguments);};}
+
+/* ---------- the Harbour's Storm Season card says what this week has in store ---------- */
+{const _slW=slogCardHtml;slogCardHtml=function(){let h=_slW.apply(this,arguments);try{const wd=fthWday(),m=fthMin();let x='';
+  if(wd===3)x=fthEye()?'<b>The eye is overhead.</b> Double XP and doubloons until 2pm. Make it count.':m<780?'<b>Eye of the Storm today, 1pm to 2pm:</b> one calm hour of double XP and doubloons.':'The eye has passed. The storm is back.';
+  else if(wd===5)x=fthThrash()?'<b>Thrash Friday is on at the Anchor.</b> Free Storm Grog.':'<b>Thrash Friday tonight</b> at the Anchor from 5pm. Free Storm Grog.';
+  const W=G.weeks&&G.weeks[weekStart(G.today)];if(W&&W.boss&&FTH_WEEKLY[weekStart(fthT())])x+=(x?'<br>':'')+`This week's storm boss: <b>${esc(W.boss.name)}</b>${W.done?', sunk.':`, ${fmtN(Math.max(0,W.hp-W.dmg))} HP to go.`}`;
+  if(x){const k='<button class="btn" data-act="slogOpen">';h=h.replace(k,`<p class="slWeek">${x}</p>`+k);}}catch(e){}return h;};}
+
+/* ---------- 31 January: sink the Thunder Serpent and the storm breaks ---------- */
+const FTH_GARY_BROKE=["We did it. We rode out the storm. I'm not crying, it's rain. There's no rain. I'm crying.","The sun's out. I'd forgotten what it looked like. It's very bright. I don't like it. I love it.","Blossom? In January? We earned that blossom.","Thunder Serpent: sunk. Storm: broken. Gary: emotional.","Thirty days of war, and we're still here. Now. February. Same again, but prettier."];
+{const _glB=garyLine;garyLine=function(cat,seed,extra){try{if(G&&fthBroken())return fill(FTH_GARY_BROKE[(h32(String(seed))>>>0)%FTH_GARY_BROKE.length],garyVars(extra));}catch(e){}return _glB.apply(this,arguments);};}
+{const _rmB=reminder;reminder=function(){const base=_rmB.apply(this,arguments);try{if(G&&S.me&&fthBroken()&&!(S.garyPoke&&Date.now()<S.garyPoke.until))return FTH_GARY_BROKE[((S.reminderIdx||0)+Math.floor(L().min/20))%FTH_GARY_BROKE.length];}catch(e){}return base;};}
+// cherry blossom drifting over the harbour once the storm breaks
+addLayer('overlay','fthBlossom',(c,t)=>{const w=(typeof W!=='undefined'?W:300),h=(typeof H!=='undefined'?H:200);const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};
+  const n=fthCalm()?10:34;for(let i=0;i<n;i++){const r=h32('bl'+i)>>>0;const sp=.012+(r%100)/9000;const q=((t*sp/100)+(r%1000)/1000)%1;const x=((r>>>8)%1000)/1000*(w+ext.side*2)-ext.side+Math.sin(t/900+i)*12+q*40;const y=q*(h+ext.top+ext.bot)-ext.top;
+    c.save();c.translate(x,y);c.rotate(t/700+i);c.globalAlpha=.85;ell(c,0,0,2.2,1.3,i%3?'#F7B6CF':'#FFD6E4');c.restore();}},
+  {z:41,scenes:['harbour','ship','islet','focus','voyage'],when:()=>{try{return G&&fthBroken();}catch(e){return false;}}});
+function fthStormRecapHtml(){const from='2027-01-04',to='2027-01-31';const ds=[];for(let d=from;d<=to&&d<=G.today;d=addDays(d,1))if(G.days[d])ds.push(G.days[d]);
+  const team=ds.reduce((a,D)=>a+(D.team||0),0),sunk=ds.filter(D=>D.target>0&&D.team>=D.target).length;const kinds=k=>(G.evs||[]).filter(e=>e.k===k&&e.date>=from&&e.date<=to).length;
+  let tiles=0;try{for(let d=from;d<=to;d=addDays(d,1))if(slogState(d)==='claimed')tiles++;}catch(e){}
+  let kit=0;try{const pl=G.players[S.me];kit=SLOG_ITEMS.filter(i=>pl&&pl.owned&&pl.owned[i.id]).length;}catch(e){}
+  const per=G.P.map(p=>{const dm=ds.reduce((a,D)=>a+(D.p[p]?.d||0),0);const best=ds.reduce((a,D)=>Math.max(a,D.p[p]?.d||0),0);return{p,dm,best};});
+  return `<div class="fthRecap"><small class="slKick">Storm Season · 4 to 31 January</small><h2>You rode out the storm</h2><p class="muted">The Thunder Serpent is sunk, the clouds have broken and there's blossom on the wind. February is Cherry Blossom.</p>
+   <div class="recapGrid"><div><b class="num">${fmtN(team)}</b><small>crew DMs</small></div><div><b class="num">${sunk}</b><small>storm bosses sunk</small></div><div><b class="num">${tiles}/28</b><small>Storm Log tiles</small></div><div><b class="num">${kinds('r')}</b><small>responses</small></div><div><b class="num">${kinds('m')}</b><small>meetings</small></div><div><b class="num">${kinds('c')}</b><small>clients</small></div></div>
+   <div class="recapPlayers">${per.map(x=>`<div><b>${esc(pname(x.p))}</b><small>${fmtN(x.dm)} DMs · best day ${x.best}</small></div>`).join('')}</div>
+   <p class="tiny muted">${kit} of ${SLOG_ITEMS.length} storm cosmetics in your locker.${FTH_PREV?' (Preview: these are your real numbers so far, not January\'s.)':''}</p>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="closeModal">Onwards to the blossom</button></div></div>`;}
+ACT.fthRecap=()=>openModal(fthStormRecapHtml());
+let FTH_BROKE_SHOWN=false;
+setInterval(()=>{try{if(!G||!S.me||!fthBroken()||FTH_BROKE_SHOWN)return;const k='fth_broke_'+S.me+(FTH_PREV?'_prev':'');FTH_BROKE_SHOWN=true;if(!FTH_PREV&&localStorage.getItem(k))return;
+  try{localStorage.setItem(k,'1');if(!FTH_PREV)localStorage.setItem('hl_recap_storm','1');}catch(e){}
+  banner('THE STORM BREAKS','The Thunder Serpent is sunk. Blossom on the wind.');try{fthAmbStop();}catch(e){}setTimeout(()=>{try{if(!$('#modal')||$('#modal').hidden)openModal(fthStormRecapHtml());}catch(e){}},3200);}catch(e){}},1500);
+// once it's broken, the Storm Season card becomes the recap card
+{const _slB=slogCardHtml;slogCardHtml=function(){const h=_slB.apply(this,arguments);try{if(!fthBroken())return h;
+  return `<div class="card slCard broken"><div class="slCardIn"><small class="slKick">Storm Season · over</small><p class="fthSay slSay"><b>Lenny:</b> "Kettle's on. You did it."</p><h3>The storm has broken</h3><p>The Thunder Serpent is sunk. Cherry Blossom starts tomorrow.</p><div class="row"><button class="btn primary" data-act="fthRecap">See the Storm Season recap</button><button class="btn" data-act="slogOpen">Open the Storm Log</button></div></div></div>`;}catch(e){return h;}};}
+Object.assign(FTH_HEAD,{'2027-02-01':'THE STORM IS OVER. BLOSSOM SPOTTED ON THE PIER. GARY "NOT CRYING"'});
