@@ -2557,3 +2557,4 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 @media (prefers-reduced-motion:reduce){#fthSpot.muted .fthTapHint{animation:none}}
 .fthPrevBar{background:#F2C462;color:#1c1a2e;font-weight:700;font-size:13px;text-align:center;border-radius:12px;padding:8px 12px;margin:0 0 8px}
 #scene.fthShake{animation:fthShake .45s cubic-bezier(.36,.07,.19,.97)}
+#tvCv.fthShake{animation:fthShake .45s cubic-bezier(.36,.07,.19,.97)}

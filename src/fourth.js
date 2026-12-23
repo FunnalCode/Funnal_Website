@@ -218,7 +218,7 @@ function fthStrikeTick(t){if(fthT()!==FTH.day)return;if(!FTHS.next)FTHS.next=t+6
   while(FTHS.strikes.length>10)FTHS.strikes.shift();
   FTHS.next=t+(big?1300:650)+Math.random()*(big?2200:1400);
   if((FTHA.on||S.sound)&&(big||Math.random()<.4))setTimeout(()=>fthThunder(big),120+Math.random()*700);
-  if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm,#scene').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
+  if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
 function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>460)continue;const fade=(1-age/460)*(age<60||age>110?1:.35);
     if(!fthCalm()){if(!k.echo||age<50){c.fillStyle=`rgba(235,240,255,${(k.big?.62:.32)*fade*fade})`;c.fillRect(0,0,w,h);}}
     let r=Math.floor(k.seed*233280)%233280;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
@@ -235,7 +235,7 @@ let FTH_LAYER=null;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
     const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
-  else if(FTH_LAYER)FTH_LAYER.hidden=true;
+  else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthT()===FTH.day&&S.screen==='tavern'&&!document.hidden)fthStrikeTick(t);}
   if(FTHA.on&&G&&fthT()!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
 /* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
 const FTHA={on:false,timer:null,next:0,step:0,master:null};
@@ -315,7 +315,7 @@ function fthStrikeNow(power){try{const now=performance.now();let sx=.5,sy=.6,vx=
   FTHS.strikes.push({t0:now+90,seed:Math.random(),x:vx,sx,sy,big:false,echo:true,aim:true});
   while(FTHS.strikes.length>12)FTHS.strikes.shift();FTHS.next=Math.max(FTHS.next,now+900);
   if(FTHA.on||S.sound)setTimeout(()=>fthThunder(true),140);
-  if(!fthCalm())document.querySelectorAll('.fthCard.storm,#scene').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}catch(e){}}
+  if(!fthCalm())document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}catch(e){}}
 {const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthT()===FTH.day&&patch&&patch.ev){
   const evs=Object.values(patch.ev).filter(e=>e&&e.k&&!e.u&&!e.x);if(evs.length){const big=evs.some(e=>e.k!=='d');setTimeout(()=>fthStrikeNow(big?3:1),60);}}}catch(e){}return r;};}
 /* ---------- the boss of the Fourth: the Follow-Upocalypse ---------- */
@@ -336,3 +336,20 @@ try{if(typeof ALL_BOSSES!=='undefined')ALL_BOSSES[FTH_BOSS.id]=FTH_BOSS;}catch(e
 if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;const isF=()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}};
   hcTheme=function(){return isF()?'dark':_hcT.apply(this,arguments);};
   setInterval(()=>{try{const want=hcTheme();if(document.documentElement.getAttribute('data-hc-theme')!==want)hcApply(want);}catch(e){}},1000);}
+
+/* ---------- the Rusty Anchor in the storm: lightning in the window, the room lit cold white, flickering lamps, a leak into a bucket ---------- */
+if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,t){_dtF.apply(this,arguments);try{if(!G||fthT()!==FTH.day)return;const c=cv.getContext('2d');
+    c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);const now=performance.now();const wx=108,wy=28,ww=42,wh=56;
+    // gloom, and the lamps fighting it
+    const fl=(Math.sin(now/53)+Math.sin(now/131)+Math.sin(now/17))>2.2?.22:0;c.fillStyle=`rgba(8,8,22,${.22+fl})`;c.fillRect(0,0,TVW,TVH);
+    // the leak: drips from the beam into Bill's bucket
+    const bx=185,by=178;rr(c,bx-7,by-9,14,10,2,'#6E7A84');rr(c,bx-7,by-10,14,2.4,1,'#8C98A2');ell(c,bx,by-8.4,5.6,1.2,'rgba(150,180,210,.8)');
+    for(let i=0;i<3;i++){const q=((now/900)+i/3)%1;const y=14+q*(by-24);disc(c,bx,y,.9,'rgba(170,200,235,.9)');}const sp=((now/900)%1);if(sp<.15){const u=sp/.15;for(let k=-1;k<=1;k+=2)disc(c,bx+k*u*4,by-10-Math.sin(u*Math.PI)*3,.6,'rgba(190,215,240,.9)');}
+    // lightning: the window goes white, a bolt crosses it, cold light falls across the room
+    let flash=0,bolt=null;for(const k of FTHS.strikes){const age=now-k.t0;if(age<0||age>460)continue;const f=(1-age/460)*(age<60||age>110?1:.35)*(k.big?1:.6);if(f>flash){flash=f;bolt=k;}}
+    if(flash>0){c.save();c.beginPath();c.rect(wx,wy,ww,wh);c.clip();c.fillStyle=`rgba(235,240,255,${.85*flash})`;c.fillRect(wx,wy,ww,wh);
+      let r=Math.floor(bolt.seed*233280)%233280;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};let x=wx+ww*(.2+rnd()*.6),y=wy-2;c.strokeStyle=`rgba(255,255,255,${flash})`;c.lineWidth=1.1;c.shadowColor='rgba(180,200,255,.9)';c.shadowBlur=4;c.beginPath();c.moveTo(x,y);
+      for(let i=0;i<7;i++){x+=(rnd()-.5)*10;y+=wh/7;c.lineTo(x,y);}c.stroke();c.restore();
+      c.save();c.globalCompositeOperation='lighter';const sh=c.createLinearGradient(wx,wy,wx-30,TVH);sh.addColorStop(0,`rgba(200,215,255,${.35*flash})`);sh.addColorStop(1,'rgba(200,215,255,0)');c.fillStyle=sh;
+      c.beginPath();c.moveTo(wx,wy+wh);c.lineTo(wx+ww,wy+wh);c.lineTo(wx+ww+40,TVH);c.lineTo(wx-60,TVH);c.closePath();c.fill();c.fillStyle=`rgba(210,220,255,${.22*flash})`;c.fillRect(0,0,TVW,TVH);c.restore();}
+    c.restore();}catch(e){}};}
