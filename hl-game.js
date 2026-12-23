@@ -12203,7 +12203,50 @@ const FTH_GARY_STORM=[
  "Easy days make soft captains. This is not an easy day. Congratulations.",
  "Stop refreshing. Start sending. The refresh button never closed a client.",
  "You're one DM away from a better story. Go write it. I'll edit. Badly."
+,
+ "You're not tired. You're out of excuses. Refill and fire.",
+ "Your comfort zone just sank. I sank it. Swim, {me}.",
+ "Every unsent DM is a coward hiding in your drafts. Free them.",
+ "I've seen seagulls with more hunger than you. I AM the seagull. Feed the inbox.",
+ "Doubt is a leak. Plug it with output.",
+ "Thunder is the sky clapping for people who send DMs. Earn the applause.",
+ "You want a break? The storm doesn't take breaks. The storm IS the break. Of your excuses.",
+ "I don't want your best. I want your next. Go.",
+ "{boss} has been grinding since dawn. You've been grinding since never. Fix it.",
+ "Pain fades. A full pipeline is forever. Well, until February.",
+ "Warm tea is for captains who've hit target. Cold rain is for you.",
+ "The inbox smells fear. Mostly it smells chips. But also fear.",
+ "Stop polishing the message. Fire it. Polish is for boots.",
+ "Champions are made at quarter to four on a wet Tuesday. It's always quarter to four somewhere.",
+ "Get angry at the target. Destroy it. Then be nice to everyone. In that order.",
+ "The weak wait for sunshine. We brought our own lightning.",
+ "Your excuses have been logged, reviewed and thrown in the sea.",
+ "I've eaten chips out of a bin in a hurricane. You can send one message.",
+ "There is no plan B. Plan B drowned. Execute plan A.",
+ "Today's forecast: a hundred percent chance of you not quitting.",
+ "Every 'seen' with no reply is fuel. Burn it.",
+ "The sea doesn't hand out participation medals. Neither do I. I hand out stares.",
+ "Lean into the wind. If you fall, fall forwards. Into the inbox.",
+ "Somebody out there needs a website and doesn't know it yet. Go and ruin their ignorance.",
+ "Hit the target. Then hit it again so it remembers you.",
+ "Rest is earned. You've earned about four seconds. Use them wisely.",
+ "I'm not shouting. The storm's shouting. I'm SCREAMING.",
+ "The Thunder Serpent did push-ups this morning. In the sea. With no arms. What's your excuse?",
+ "Doubloons don't fall from the sky. Only rain does. And me. Get to work.",
+ "You were built for this weather. Badly built, maybe, but built.",
+ "Stop asking if it's a good time to message. There's no good time. There's only now.",
+ "Grind now. Gloat later. I'll do the gloating. I'm better at it.",
+ "Mercy is for February. January gets nothing.",
+ "If your thumb isn't sore by lunch, you've been on holiday. You're not on holiday. Not any more.",
+ "The storm is hunting weak captains. Don't be on the menu.",
+ "Ten DMs before your coffee. Ten more before it goes cold. That's the rule. I just made it.",
+ "Winners don't check the weather. Winners ARE the weather.",
+ "You think this is hard? I fly into this. Face first. Every day. Send the DM.",
+ "Quiet inbox? Make it loud. Loud inbox? Make it louder.",
+ "No retreat. No surrender. No 'I'll do it after lunch'."
 ];
+// the harder lines (the last 40) are mixed in with the first ones, so every day's batch has plenty of them
+(function(){const old=FTH_GARY_STORM.slice(0,58).map((l,i)=>[(i+.5)/58,l]),nw=FTH_GARY_STORM.slice(58).map((l,i)=>[(i+.2)/40,l]);const out=old.concat(nw).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);FTH_GARY_STORM.splice(0,FTH_GARY_STORM.length,...out);})();
 {const _glS=garyLine;const OK=new Set(['morning','fast','slow','hit','miss','boss','poke','any','storm','weekend','fish']);
   garyLine=function(cat,seed,extra){try{if(fthStormSeason()&&OK.has(cat)&&(h32(String(seed)+'stg')>>>0)%10<7){const d=fthT();const di=Math.round((new Date(d+'T12:00:00Z')-new Date(FTH_SS.from+'T12:00:00Z'))/864e5);
       const n=FTH_GARY_STORM.length,start=(di*9)%n;const today=Array.from({length:12},(_,i)=>FTH_GARY_STORM[(start+i)%n]);return fill(today[(h32(String(seed)+d)>>>0)%today.length],garyVars(extra));}}catch(e){}return _glS.apply(this,arguments);};}
@@ -12434,21 +12477,33 @@ if(typeof CP_HAT!=='undefined'&&CP_HAT.tricorn){const _ct=CP_HAT.tricorn;CP_HAT.
 /* ---------- THERE IS NO LIGHT: light mode is refused all Storm Season, with escalating heckles ---------- */
 const FTH_NOLIGHT=[
  ['gary',"THERE IS NO LIGHT. THERE IS ONLY THE GRIND."],
- ['bill',"Light mode? The storm ate the sun. I watched it. It didn't even chew."],
- ['hobbs',"Light is a weakness. The storm has removed it. You're welcome."],
- ['pike',"You don't need light. You need forty more DMs. Sit down."],
- ['oldtom',"I've sailed through hurricanes with my eyes shut. You can send a DM in the dark."],
- ['fergus',"The lighthouse is off. Even the lighthouse is grinding."],
- ['gary',"The sun's been sunk. Same as that boss will be. Back to work."],
- ['bill',"Darkness is free. Light costs a client. Go and get one."],
- ['crab',"No light under the jetty either. We don't need it. We have rage."],
- ['gary',"Light is for February. January is for war."],
- ['hobbs',"Every time someone presses that button, a follow-up goes overdue. Stop it."],
- ['fence',"I can get you light. It's stolen. From the sun. The sun wants it back."],
- ['nell',"I asked the sky for light. It threw lightning at me. I respect it."],
- ['oldtom',"The dark doesn't care if you're scared. Neither does the pipeline. Send it."]];
-const FTH_NOLIGHT_MAD=["STOP. TOUCHING. THE SUN BUTTON.","You woke the storm. Hope you're happy.","THE STORM DOES NOT NEGOTIATE.","Fine. Here's your light. (It's lightning.)"];
-let FTH_NL=0,FTH_NLT=0,FTH_NLI=Math.floor(Math.random()*14);
+ ['bill',"Light mode? The storm ate the sun. I watched. It didn't even chew."],
+ ['hobbs',"Harbour regulation thirteen: no light until the target's sunk. I wrote it this morning."],
+ ['nell',"I mend nets in the dark. You can type in the dark. Stop whining."],
+ ['lenny',"I control the only light in Funnal Cove. I've switched it off. On purpose. For you."],
+ ['fergus',"Fish don't need light. Fish just bite. Be the fish. Bite the inbox."],
+ ['crumb',"I've turned the bakery lights off. Out of solidarity. And spite."],
+ ['pike',"Detention. Dark detention. Write 'I will not ask for light' a hundred times. In DMs."],
+ ['oldtom',"I died in a storm like this. Didn't ask for light then either."],
+ ['crab',"(snaps the light switch clean in half)"],
+ ['pell',"Light mode's sold out. Had one. Somebody bought it in 1987."],
+ ['fence',"Light's contraband this month. I'm not even dealing it. Too hot to handle."],
+ ['gary',"The sun didn't set. I took it out. With my bare wings."],
+ ['bill',"You want light? Set fire to your excuses. That'll glow for days."],
+ ['hobbs',"Every press of that button costs a sandbag. I'm out of sandbags. I'll use you."],
+ ['nell',"The light's gone. Like my patience. Like my cardigan."],
+ ['lenny',"Lighthouse is dark. Captains don't need it. Captains ARE the light."],
+ ['fergus',"No light. No mercy. No refunds."],
+ ['crumb',"No light means the ovens glow brighter. So should your work rate."],
+ ['pike',"Light is a privilege. Earn it back one DM at a time."],
+ ['oldtom',"The dark is where the deals are. Ask any ghost."],
+ ['crab',"(clicks in the dark. Menacingly.)"],
+ ['pell',"I can do you a candle. Forty doubloons. It's already gone out."],
+ ['fence',"I can get you light. Stolen. From the sun. It wants it back."],
+ ['gary',"Light mode is surrender. We do not surrender. Back to the inbox."],
+ ['bill',"Press that again and I'm switching your grog to milk. Warm milk."]];
+const FTH_NOLIGHT_MAD=["STOP. TOUCHING. THE SUN BUTTON.","You woke the storm. Hope you're happy.","THE STORM DOES NOT NEGOTIATE.","I WILL PERSONALLY EAT THAT BUTTON.","Fine. Here's your light. (It's lightning.)"];
+let FTH_NL=0,FTH_NLT=0,FTH_NLI=Math.floor(Math.random()*26);
 function fthNoLight(){const now=Date.now();if(now-FTH_NLT>60000)FTH_NL=0;FTH_NLT=now;FTH_NL++;
   let who,line;if(FTH_NL>=3){who='gary';line=FTH_NOLIGHT_MAD[Math.min(FTH_NOLIGHT_MAD.length-1,FTH_NL-3)];}else{const q=FTH_NOLIGHT[(FTH_NLI++)%FTH_NOLIGHT.length];who=q[0];line=q[1];}
   toast(`<b>${esc(FTH_WHO[who]||who)}:</b> ${esc(line)}`,'joke',4200);try{VOX.say(who,line);}catch(e){}
