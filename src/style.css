@@ -2571,3 +2571,8 @@ html[data-hc-theme=dark] .fthPop .fthSay b,html[data-hc-theme=dark] .fthKick{col
 .fthXCard:nth-child(3n+2){border-top-color:#3FA34D}.fthXCard:nth-child(3n){border-top-color:#C59BEA}
 .fthXCard b{display:block;color:#7A2E2A;font-size:13px;margin-bottom:4px}.fthXCard p{margin:0;font-size:13px;line-height:1.4;color:#3A2E24}
 html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[data-hc-theme=dark] .fthXCard p{color:#E8E2D4}html[data-hc-theme=dark] .fthXCard b{color:#F2C462}
+#fthSpot .fthSpotTop{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#fthSpot .fthSpotTop b::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:radial-gradient(circle,rgba(242,196,98,.9) 1.2px,transparent 1.6px) 0 0/5px 5px}
+#fthSpot.dragging{cursor:grabbing;transition:none}
+#fthSpot.dragging iframe{pointer-events:none}
+#fthSpot{transition:left .18s ease,top .18s ease}
