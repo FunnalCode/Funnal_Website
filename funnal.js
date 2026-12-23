@@ -943,6 +943,7 @@
     this.bpTplMount();
     this.csTplMount();
     this.tqMount();
+    this.ccMount();
     this.rwMount();
     this.vizMount();
   }
@@ -2561,6 +2562,62 @@
     });
     anchor.parentNode.insertBefore(sec, anchor);
   }
+  // Website page: "Website concepts" - homepages we designed for prospects, each in a browser frame that steps through
+  // screens of the real concept (captured from the noindex concept pages), with a link to the live concept
+  ccMount() {
+    const d = document;
+    if (this.curPath() !== '/website' || d.getElementById('concepts')) return;
+    const anchor = d.querySelector('section#investment') || d.querySelector('section[aria-labelledby="terms-h"]');
+    if (!anchor || !anchor.parentNode) return;
+    const C = [
+      { k: 'cove-valley', n: 'Cove Valley', t: 'Cabins in the wild \u00B7 Devon', l: 'A booking bar up front, a field guide to the valley and a hand-drawn map.', bg: '#1f2a22' },
+      { k: 'scarlett-strings', n: 'Scarlett Strings', t: 'Wedding violinist \u00B7 North East', l: 'Hear her play in the listening room, then check your date in under a minute.', bg: '#3a0b15' },
+      { k: 'louise-walsh', n: 'Louise Walsh', t: 'Interior designer \u00B7 Australia', l: 'Projects that glide sideways and a floor plan that draws itself as you scroll.', bg: '#e9e5de' },
+      { k: 'aurora-valley', n: 'Aurora Valley', t: 'Wedding venue \u00B7 Canada', l: 'The wedding day hour by hour, and a bloom calendar for every month.', bg: '#e8e1d6' }
+    ];
+    const sec = d.createElement('section');
+    sec.className = 'fn-wrap fn-sec fn-cc'; sec.id = 'concepts'; sec.setAttribute('aria-labelledby', 'cc-h');
+    sec.innerHTML = '<h2 class="fn-sh" id="cc-h">Website concepts <span>\u00B7 Designed before the first meeting.</span></h2><p class="fn-lede">We often design a homepage for a brand before we have even met. A few favourites.</p><div class="fn-cc-grid"></div>';
+    const grid = sec.querySelector('.fn-cc-grid');
+    C.forEach((c) => {
+      const a = d.createElement('a');
+      a.className = 'fn-cc-card'; a.href = '/' + c.k + '-concept'; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', c.n + ' website concept, opens in a new tab');
+      let shots = '';
+      for (let i = 1; i <= 4; i++) shots += '<img class="fn-cc-img' + (i === 1 ? ' on' : '') + '" alt="" width="1100" height="688" decoding="async" loading="lazy" data-src="' + BASE + 'assets/work/concepts/' + c.k + '-' + i + '.webp">';
+      a.innerHTML = '<div class="fn-cc-win" style="--cc-bg:' + c.bg + '"><div class="fn-cc-bar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><div class="fn-cc-scr">' + shots + '<span class="fn-cc-prog" aria-hidden="true"><b></b><b></b><b></b><b></b></span></div></div>' +
+        '<div class="fn-cc-txt"><span class="fn-cc-chip">Concept</span><h3 class="fn-cc-n"></h3><p class="fn-cc-t"></p><p class="fn-cc-l"></p><span class="fn-cc-go">View concept <span aria-hidden="true">\u2197</span></span></div>';
+      a.querySelector('.fn-cc-bar span').textContent = c.n;
+      a.querySelector('.fn-cc-n').textContent = c.n;
+      a.querySelector('.fn-cc-t').textContent = c.t;
+      a.querySelector('.fn-cc-l').textContent = c.l;
+      grid.appendChild(a);
+    });
+    anchor.parentNode.insertBefore(sec, anchor);
+    const cards = Array.prototype.slice.call(grid.children);
+    const load = (card) => { Array.prototype.forEach.call(card.querySelectorAll('img[data-src]'), (im) => { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); };
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (card) => {
+      const ims = card.querySelectorAll('.fn-cc-img'), bs = card.querySelectorAll('.fn-cc-prog b');
+      let i = 0; for (; i < ims.length; i++) if (ims[i].classList.contains('on')) break;
+      const n = (i + 1) % ims.length;
+      if (!ims[n].complete) return;
+      ims[i].classList.remove('on'); ims[n].classList.add('on');
+      Array.prototype.forEach.call(bs, (b, j) => b.classList.toggle('on', j === n));
+    };
+    cards.forEach((card) => { const b = card.querySelector('.fn-cc-prog b'); if (b) b.classList.add('on'); });
+    if (!('IntersectionObserver' in window)) { cards.forEach(load); return; }
+    const live = new Set();
+    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { load(e.target); live.add(e.target); } else live.delete(e.target); }); }, { rootMargin: '200px 0px' });
+    cards.forEach((c) => io.observe(c));
+    if (still) return;
+    let tick = 0;
+    setInterval(() => {
+      if (d.hidden) return;
+      tick++;
+      cards.forEach((c, i) => { if (live.has(c) && !c.matches(':hover') && (tick + i) % 2 === 0) step(c); });
+    }, 1600);
+  }
   rwMount() {
     const MAP = {
       '/website': { s: ['occurelle', 'bionic-chef'], tag: { 'bionic-chef': 'Brand & Website' }, l: 'Websites we have designed and built, from the first brief to launch.' },
@@ -2590,7 +2647,7 @@
         grid.appendChild(n);
         return n;
       });
-      const tq = d.getElementById('kind-words'), at = (tq && tq.parentNode === anchor.parentNode) ? tq : anchor;
+      const tq = d.getElementById('concepts') || d.getElementById('kind-words'), at = (tq && tq.parentNode === anchor.parentNode) ? tq : anchor;
       at.parentNode.insertBefore(sec, at);
       this.wkBind(cards, sec);
     }).catch(() => {});
