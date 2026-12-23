@@ -12,6 +12,8 @@
 const FTH={day:'2027-01-04',from:'2026-12-23',to:'2027-01-05',xmas:'2026-12-25',nye:'2026-12-31',ny:'2027-01-01'};
 const FTH_PV=(location.search.match(/[?&]fourth=(preview|\d{4}-\d\d-\d\d)\b/)||[])[1]||null;const FTH_PREV=!!FTH_PV;const FTH_PDAY=FTH_PV==='preview'?'2027-01-04':FTH_PV;const FTH_PAT=(location.search.match(/[?&]at=(\d{1,2}):(\d\d)\b/)||null);const FTH_PMIN0=FTH_PAT?(+FTH_PAT[1])*60+(+FTH_PAT[2]):null;const FTH_PSTART=Date.now();
 const fthMin=()=>{try{return FTH_PREV&&FTH_PMIN0!=null?FTH_PMIN0+Math.floor((Date.now()-FTH_PSTART)/60000):L().min;}catch(e){return 0;}};const fthT=()=>FTH_PREV?FTH_PDAY:(G&&G.today);
+function fthSzn(){try{const d=fthT();return !!d&&d>='2027-01-04'&&d<='2027-01-31';}catch(e){return false;}}
+function fthIsDay(){try{return fthT()===FTH.day;}catch(e){return false;}}
 const fthOn=()=>!!(G&&fthT()>=FTH.from&&fthT()<=FTH.to);
 const fthLeft=()=>Math.max(0,Math.round((new Date(FTH.day+'T12:00:00Z')-new Date(fthT()+'T12:00:00Z'))/864e5));
 const FTH_WHO={bill:'Barnacle Bill',gary:'Gary',crumb:'Mrs Crumb',hobbs:'Hobbs',nell:'Nell',lenny:'Lenny',fergus:'Fergus',pike:'Miss Pike',oldtom:'Old Tom',crab:'Crab',pell:'Pell',fence:'The fence'};
@@ -212,12 +214,12 @@ const FTH_BILL=["Big day coming. The Fourth. I've put the good glasses away.","N
 /* ---------- the storm on the Fourth: lightning across the whole Harbour, rain, thunder ---------- */
 const FTHS={strikes:[],next:0};const fthCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 function fthRain(c,w,h,s,n,a){c.strokeStyle=`rgba(205,215,240,${a})`;c.lineWidth=1.1;c.beginPath();for(let i=0;i<n;i++){const x=((i*53.7+s*140)%(w+40))-20,y=((i*37.3+s*520+i*i)%(h+20))-10;c.moveTo(x,y);c.lineTo(x-5,y+14);}c.stroke();}
-function fthStrikeTick(t){if(fthT()!==FTH.day)return;if(!FTHS.next)FTHS.next=t+600;if(t<FTHS.next)return;
+function fthStrikeTick(t){if(!fthSzn())return;if(!FTHS.next)FTHS.next=t+600;if(t<FTHS.next)return;
   const seed=Math.random(),x=.08+Math.random()*.84,big=Math.random()<.55;FTHS.strikes.push({t0:t,seed,x,big});
   const echoes=big?(Math.random()<.6?2:1):(Math.random()<.4?1:0);for(let e=1;e<=echoes;e++)FTHS.strikes.push({t0:t+90*e+Math.random()*80,seed:seed+.13*e,x:x+(Math.random()-.5)*.08,big:false,echo:true});
   if(Math.random()<.25)FTHS.strikes.push({t0:t+250+Math.random()*400,seed:Math.random(),x:.1+Math.random()*.8,big:false});
   while(FTHS.strikes.length>10)FTHS.strikes.shift();
-  FTHS.next=t+(big?1300:650)+Math.random()*(big?2200:1400);
+  FTHS.next=t+((big?1300:650)+Math.random()*(big?2200:1400))*(fthIsDay()?1:2.2);
   if((FTHA.on||S.sound)&&(big||Math.random()<.4))setTimeout(()=>fthThunder(big),120+Math.random()*700);
   if(big&&!fthCalm()){document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}}
 function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if(age<0||age>460)continue;const fade=(1-age/460)*(age<60||age>110?1:.35);
@@ -232,11 +234,11 @@ function fthBolt(c,w,h,t,scale){for(const k of FTHS.strikes){const age=t-k.t0;if
   }}
 // the whole Harbour gets the storm on the Fourth
 let FTH_LAYER=null;
-(function fthStormLoop(){const run=t=>{try{const on=G&&fthT()===FTH.day&&S.screen==='harbour'&&!document.hidden;
+(function fthStormLoop(){const run=t=>{try{const on=G&&fthSzn()&&S.screen==='harbour'&&!document.hidden;
   if(on){if(!FTH_LAYER){FTH_LAYER=document.createElement('canvas');FTH_LAYER.id='fthStorm';FTH_LAYER.setAttribute('aria-hidden','true');document.body.appendChild(FTH_LAYER);}
     fthStrikeTick(t);const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(FTH_LAYER.width!==W||FTH_LAYER.height!==H){FTH_LAYER.width=W;FTH_LAYER.height=H;}
-    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=.13+.04*Math.sin(t/900)+.03*Math.sin(t/230);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:260);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
-  else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthT()===FTH.day&&S.screen==='tavern'&&!document.hidden)fthStrikeTick(t);}
+    const c=FTH_LAYER.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const gl=(.13+.04*Math.sin(t/900)+.03*Math.sin(t/230))*(fthIsDay()?1:.55);c.fillStyle=`rgba(12,15,30,${gl})`;c.fillRect(0,0,w,h);const tg=c.createLinearGradient(0,0,0,h*.35);tg.addColorStop(0,'rgba(8,10,22,.32)');tg.addColorStop(1,'rgba(8,10,22,0)');c.fillStyle=tg;c.fillRect(0,0,w,h*.35);fthGale(c,w,h,t,fthCalm()?50:fthIsDay()?260:150);fthBolt(c,w,h,t,1.4);FTH_LAYER.hidden=false;}
+  else{if(FTH_LAYER)FTH_LAYER.hidden=true;if(G&&fthSzn()&&S.screen==='tavern'&&!document.hidden)fthStrikeTick(t);}
   if(FTHA.on&&G&&fthT()!==FTH.day)fthMusicStop();}catch(e){}requestAnimationFrame(run);};requestAnimationFrame(run);})();
 /* ---------- sound: thunder, and an original storm track (switched on with the button) ---------- */
 const FTHA={on:false,timer:null,next:0,step:0,master:null};
@@ -264,14 +266,15 @@ function fthMusicStop(){FTHA.on=false;clearInterval(FTHA.timer);FTHA.timer=null;
 ACT.fthMusic=()=>{if(FTHA.on)fthMusicStop();else fthMusicStart();render();};
 
 /* ---------- Bill's jukebox: Metallica's official YouTube video, docked so re-renders don't stop it ---------- */
+const FTH_TRACKS={'2027-01-04':{t:'Master of Puppets',a:'Metallica',yt:'6xjJ2XIbGRk'}};function fthTrack(){return FTH_TRACKS[fthT()]||FTH_TRACKS['2027-01-04'];}
 const FTH_YT='6xjJ2XIbGRk',FTH_SPOTIFY='https://open.spotify.com/track/6NwbeybX6TDtXlpXvnUOZC';
 function fthYT(func,args){const f=document.querySelector('#fthSpot iframe');if(!f)return;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}catch(e){}}
 function fthSpotClose(user){const d=document.getElementById('fthSpot');if(d)d.remove();if(user)try{sessionStorage.setItem('fth_jb_closed','1');}catch(e){}fthJbBtn();}
 function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.on)fthMusicStop();
   const d=document.createElement('div');d.id='fthSpot';if(auto)d.classList.add('muted');
   const q=`playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`+(auto?'&autoplay=1&mute=1':'');
-  d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
-   <div class="fthVid"><iframe title="Metallica: Master of Puppets (official video)" src="https://www.youtube-nocookie.com/embed/${FTH_YT}?${q}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  d.innerHTML=`<div class="fthSpotTop"><b>Bill's jukebox</b><small class="fthTrack">${esc(fthTrack().t)}</small><span><button type="button" class="fthX" aria-label="Close the jukebox">×</button></span></div>
+   <div class="fthVid"><iframe title="${esc(fthTrack().a+': '+fthTrack().t)} (official video)" src="https://www.youtube-nocookie.com/embed/${fthTrack().yt}?${q}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
    <em class="fthTapHint">Tap anywhere for sound</em>`;
   d.querySelector('.fthX').onclick=e=>{e.stopPropagation();fthSpotClose(true);render();};
   const f=d.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'fthjb'}),'*');}catch(e){}});
@@ -283,9 +286,9 @@ function fthSpotOpen(auto){if(document.getElementById('fthSpot'))return;if(FTHA.
 ACT.fthSpot=()=>{if(document.getElementById('fthSpot')){fthSpotClose(true);render();return;}fthSpotOpen(false);};
 // on the Fourth the jukebox opens by itself when the game loads (once per visit, not if closed, not if sound is off)
 (function fthAutoJukebox(){let n=0;const iv=setInterval(()=>{n++;try{if(!G||!S.me){if(n>60)clearInterval(iv);return;}clearInterval(iv);
-  if(fthT()!==FTH.day||S.sound===false)return;let closed=false;try{closed=sessionStorage.getItem('fth_jb_closed')==='1';}catch(e){}if(closed)return;fthSpotOpen(true);}catch(e){clearInterval(iv);}},1000);})();
+  if(!fthSzn()||S.sound===false)return;let closed=false;try{closed=sessionStorage.getItem('fth_jb_closed')==='1';}catch(e){}if(closed)return;fthSpotOpen(true);}catch(e){clearInterval(iv);}},1000);})();
 // off the Fourth, the jukebox packs itself away
-setInterval(()=>{try{if(G&&fthT()!==FTH.day)fthSpotClose();}catch(e){}},5000);
+setInterval(()=>{try{if(G&&!fthSzn())fthSpotClose();}catch(e){}},5000);
 
 /* ---------- preview mode (?fourth=preview): shows 4 Jan today, pays nothing, saves nothing ---------- */
 if(FTH_PREV){['fthGift','fthCracker','fthResolve'].forEach(k=>{const f=ACT[k];if(f)ACT[k]=function(){toast('Preview of the Fourth: no doubloons in a preview. The real ones arrive on 4 January.');};});
@@ -298,11 +301,11 @@ function fthGale(c,w,h,t,n){const gust=.55+Math.sin(t/1700)*.35+Math.sin(t/430)*
       c.moveTo(x,y);c.lineTo(x-len*gust*.9,y-len);}c.stroke();});
   if(!fthCalm()){c.strokeStyle='rgba(225,232,250,.12)';c.lineWidth=1;c.beginPath();for(let i=0;i<14;i++){const r=h32('sp'+i)>>>0;const p=((s*(1.4+(r%10)/10))+(r%997)/997)%1;const y=((r>>>8)%1000)/1000*h;const x=p*(w+300)-150;c.moveTo(x,y);c.lineTo(x-60-(r%60),y+6);}c.stroke();}}
 /* ---------- the Harbour scene itself turns to storm on the Fourth: dark sky, lit windows, rain, and lightning in the scene ---------- */
-{const _tn=themeNow;themeNow=function(){const r=_tn.apply(this,arguments);try{if(G&&fthT()===FTH.day)THEME.weather='storm';}catch(e){}return r;};
-  setInterval(()=>{try{if(G&&fthT()===FTH.day&&THEME.weather!=='storm')THEME.weather='storm';}catch(e){}},1000);}
+{const _tn=themeNow;themeNow=function(){const r=_tn.apply(this,arguments);try{if(G&&fthSzn())THEME.weather='storm';}catch(e){}return r;};
+  setInterval(()=>{try{if(G&&fthSzn()&&THEME.weather!=='storm')THEME.weather='storm';}catch(e){}},1000);}
 addLayer('overlay','fthSceneBolt',(c,t)=>{const now=performance.now();const w=(typeof W!=='undefined'?W:300),h=(typeof H!=='undefined'?H:200);
   const ext=(typeof VIEW_EXT!=='undefined')?VIEW_EXT:{top:0,bot:0,side:0};c.translate(-ext.side,-ext.top);fthBolt(c,w+ext.side*2,h+ext.top+ext.bot,now,.5);},
-  {z:40,scenes:['harbour','ship','islet','focus'],when:()=>{try{return G&&fthT()===FTH.day;}catch(e){return false;}}});
+  {z:40,scenes:['harbour','ship','islet','focus'],when:()=>{try{return G&&fthSzn();}catch(e){return false;}}});
 
 /* ---------- dark all day on the Fourth ---------- */
 {const _sp=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return 'night';}catch(e){}return _sp.apply(this,arguments);};}
@@ -316,7 +319,7 @@ function fthStrikeNow(power){try{const now=performance.now();let sx=.5,sy=.6,vx=
   while(FTHS.strikes.length>12)FTHS.strikes.shift();FTHS.next=Math.max(FTHS.next,now+900);
   if(FTHA.on||S.sound)setTimeout(()=>fthThunder(true),140);
   if(!fthCalm())document.querySelectorAll('.fthCard.storm,#scene,#tvCv').forEach(el=>{el.classList.remove('fthShake');void el.offsetWidth;el.classList.add('fthShake');});}catch(e){}}
-{const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthT()===FTH.day&&patch&&patch.ev){
+{const _wdF=writeDay;writeDay=function(pid,date,patch){const r=_wdF.apply(this,arguments);try{if(G&&pid===S.me&&fthSzn()&&patch&&patch.ev){
   const evs=Object.values(patch.ev).filter(e=>e&&e.k&&!e.u&&!e.x);if(evs.length){const big=evs.some(e=>e.k!=='d');setTimeout(()=>fthStrikeNow(big?3:1),60);}}}catch(e){}return r;};}
 /* ---------- the boss of the Fourth: the Follow-Upocalypse ---------- */
 if(typeof BK_ACC!=='undefined'){BK_ACC.bolts=(c,a)=>{const n=4;for(let i=0;i<n;i++){const on=Math.sin(a.t/90+i*2.1)+Math.sin(a.t/37+i)>1.1;if(!on)continue;
@@ -338,7 +341,7 @@ if(typeof hcTheme==='function'&&typeof hcApply==='function'){const _hcT=hcTheme;
   setInterval(()=>{try{const want=hcTheme();if(document.documentElement.getAttribute('data-hc-theme')!==want)hcApply(want);}catch(e){}},1000);}
 
 /* ---------- the Rusty Anchor in the storm: lightning in the window, the room lit cold white, flickering lamps, a leak into a bucket ---------- */
-if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,t){_dtF.apply(this,arguments);try{if(!G||fthT()!==FTH.day)return;const c=cv.getContext('2d');
+if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,t){_dtF.apply(this,arguments);try{if(!G||!fthSzn())return;const c=cv.getContext('2d');
     c.save();c.setTransform(TVXF.s,0,0,TVXF.s,TVXF.ox,TVXF.oy);const now=performance.now();const wx=108,wy=28,ww=42,wh=56;
     // gloom, and the lamps fighting it
     const fl=(Math.sin(now/53)+Math.sin(now/131)+Math.sin(now/17))>2.2?.22:0;c.fillStyle=`rgba(8,8,22,${.22+fl})`;c.fillRect(0,0,TVW,TVH);
@@ -355,7 +358,7 @@ if(typeof drawTavern==='function'){const _dtF=drawTavern;drawTavern=function(cv,
     c.restore();}catch(e){}};}
 
 /* ---------- a small jukebox button brings it back after you close it (storm days only) ---------- */
-function fthJbBtn(){try{const want=G&&fthT()===FTH.day&&!document.getElementById('fthSpot')&&(S.screen==='harbour'||S.screen==='tavern');let b=document.getElementById('fthJbBtn');
+function fthJbBtn(){try{const want=G&&fthSzn()&&!document.getElementById('fthSpot')&&(S.screen==='harbour'||S.screen==='tavern');let b=document.getElementById('fthJbBtn');
   if(!want){if(b)b.remove();return;}if(b)return;b=document.createElement('button');b.id='fthJbBtn';b.type='button';b.setAttribute('aria-label','Open the jukebox');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>';
   b.onclick=()=>{try{sessionStorage.removeItem('fth_jb_closed');}catch(e){}b.remove();fthSpotOpen(false);};document.body.appendChild(b);}catch(e){}}
@@ -405,7 +408,7 @@ if(typeof drawTavern==='function'){const _dtX=drawTavern;drawTavern=function(cv,
 /* previews follow the preview date for Christmas decorations and snow too */
 if(FTH_PREV){if(typeof festiveFor==='function'){const _ff=festiveFor;festiveFor=function(){return _ff.call(this,FTH_PDAY);};}
   if(typeof xmasNowSafe==='function'){xmasNowSafe=function(){try{return inXmas(FTH_PDAY);}catch(e){return false;}};}
-  {const _tnP=themeNow;themeNow=function(){const r=_tnP.apply(this,arguments);try{THEME.festive=festiveFor(FTH_PDAY);THEME.snow=THEME.festive==='christmas'||(FTH_PDAY>='2026-12-27'&&FTH_PDAY<='2027-01-03');if(FTH_PDAY===FTH.day)THEME.weather='storm';}catch(e){}return r;};}
+  {const _tnP=themeNow;themeNow=function(){const r=_tnP.apply(this,arguments);try{THEME.festive=festiveFor(FTH_PDAY);THEME.snow=THEME.festive==='christmas'||(FTH_PDAY>='2026-12-27'&&FTH_PDAY<='2027-01-03');if(fthSzn())THEME.weather='storm';}catch(e){}return r;};}
   try{themeNow();}catch(e){}}
 
 /* ---------- drag the jukebox by its title bar; it snaps to the nearest side and remembers where you left it ---------- */
@@ -587,3 +590,73 @@ if(typeof drawTavern==='function'){const _dtN=drawTavern;drawTavern=function(cv,
 
 // previews with a time (&at=HH:MM) light the sky for that time too
 if(FTH_PREV&&FTH_PMIN0!=null&&typeof skyPhase==='function'){const _spP=skyPhase;skyPhase=function(){try{if(G&&fthT()===FTH.day)return _spP.apply(this,arguments);const m=fthMin(),s=sunTimes();return m<s.rise-35||m>=s.set+40?'night':m<s.rise+55?'dawn':m<s.set-55?'day':'sunset';}catch(e){return _spP.apply(this,arguments);}};}
+/* ============================== STAGE 3: STORM SEASON CORE (4 to 31 January) ============================== */
+// the season runs 4 to 31 January; Cherry Blossom follows on 1 February
+try{const se=GSEASONS.find(x=>x.id==='storm');if(se){se.start='2027-01-04';se.end='2027-01-31';se.log=true;se.name='Storm Season';se.blurb="Dark skies, lightning, heavy metal and the big grind. Beat each day's boss to unlock that day's tile in the Storm Log.";}
+  const bl=GSEASONS.find(x=>x.id==='blossom');if(bl){bl.start='2027-02-01';bl.name='Cherry Blossom';bl.blurb='The storm clears. Blossom on the water and a pastel sky.';}}catch(e){}
+// the storm cosmetics, won through the Storm Log
+const SLOG_FROM='2027-01-04',SLOG_DAYS=28;
+const slogDate=i=>{const d=new Date(SLOG_FROM+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);};
+const slogIdx=d=>Math.round((new Date(d+'T12:00:00Z')-new Date(SLOG_FROM+'T12:00:00Z'))/864e5);
+const SLOG_ITEMS=[
+ {id:'flag_skullbolt',name:'Skull and Bolt',cat:'flag',col:'#16171D',sym:'bolt',sc:'#F2C462',day:'2027-01-04',blurb:'A skull, a thunderbolt and no apologies. For surviving the Fourth.'},
+ {id:'sail_thunderhead',name:'Thunderhead Sails',cat:'sail',col:'#4A4F60',col2:'#F2C462',pat:'skull',day:'2027-01-10',blurb:'Storm-grey canvas with a gold skull. The end of week one.'},
+ {id:'coat_battlejacket',name:'The Battle Jacket',cat:'coat',st:'vest',col:'#1A1B20',col2:'#5E6372',day:'2027-01-14',blurb:'Sleeveless, black and covered in patches. Headbanging recommended.'},
+ {id:'fig_stormcrow',name:'Storm Crow',cat:'figure',st:'stormcrow',day:'2027-01-17',blurb:'A black crow with lightning in its eyes. The end of week two.'},
+ {id:'hat_lightningrod',name:'Lightning-Rod Tricorn',cat:'hat',st:'tricorn',col:'#1E2028',day:'2027-01-21',blurb:'A black tricorn. Do not stand on the bowsprit in it.'},
+ {id:'fx_stormcloud',name:'Personal Storm Cloud',cat:'effect',day:'2027-01-24',blurb:'Your own little thundercloud over your ship. The end of week three.'},
+ {id:'hull_stormbreaker',name:'The Stormbreaker',cat:'hull',col:'#23262F',col2:'#3A3F52',storm:true,day:'2027-01-31',blurb:'Black timbers with lightning crackling along the rail. For riding out the storm.'}];
+SLOG_ITEMS.forEach(i=>{i.desc=i.blurb;i.season=2;i.earn=['slog',1,`Beat the boss on ${fmtDateLong(i.day)} to unlock it in the Storm Log`,'tile'];if(!ALL_ITEMS[i.id]){ITEMS.push(i);ALL_ITEMS[i.id]=i;}});
+const SLOG_ITEM_BY_DAY=Object.fromEntries(SLOG_ITEMS.map(i=>[i.day,i]));
+function slogReward(d){const i=slogIdx(d),it=SLOG_ITEM_BY_DAY[d];const sun=i%7===6;return{g:d==='2027-01-31'?1000:sun?200:60+i*5,xp:sun?300:100,item:it?it.id:null};}
+const slogKey=d=>'sl27_'+d.slice(5).replace('-','');
+function slogState(d){const D=G&&G.days[d];const unl=!!(D&&D.hit);const me=G.players[S.me];const today=(FTH_PREV?fthT():G.today);
+  if(unl)return me&&me.claimed.has(slogKey(d))?'claimed':'ready';if(d<today)return 'lost';if(d===today)return 'today';return 'future';}
+// storm cosmetics are yours once their day's boss is sunk
+{const _dSL=derive;derive=function(){const g=_dSL.apply(this,arguments);try{SLOG_ITEMS.forEach(i=>{const D=g.days[i.day];const won=!!(D&&D.hit);g.P.forEach(p=>{const pl=g.players[p];if(!pl)return;if(pl.earnP)pl.earnP[i.id]=won?1:0;if(won)pl.owned[i.id]=pl.owned[i.id]||1;});});}catch(e){console.warn('slog derive',e);}return g;};}
+// the Storm Log
+function slogHtml(inModal){const me=G.players[S.me];let unl=0,ready=0;const tiles=[];
+  for(let i=0;i<SLOG_DAYS;i++){const d=slogDate(i),st=slogState(d),rw=slogReward(d);if(st==='ready'||st==='claimed')unl++;if(st==='ready')ready++;
+    const dt=new Date(d+'T12:00:00Z');const wd=dt.toLocaleDateString('en-GB',{weekday:'short'});
+    const inner=rw.item?`<canvas class="icon" data-id="${rw.item}"></canvas>`:`<b>${rw.g}</b><small>${CN}</small>`;
+    const boss=G.days[d]&&G.days[d].boss?G.days[d].boss.name:'';
+    tiles.push(`<button type="button" class="slT ${st} ${rw.item?'cos':''} ${d==='2027-01-31'?'final':''}" data-act="slogTile" data-d="${d}" aria-label="${esc(wd+' '+dt.getUTCDate()+' January: '+({ready:'unlocked, tap to claim',claimed:'claimed',lost:'lost to the storm',today:'beat today\'s boss to unlock',future:'not yet'}[st]))}"><em>${wd} ${dt.getUTCDate()}</em>${inner}${st==='lost'?'<i class="slX" aria-hidden="true"></i>':''}${st==='claimed'?'<i class="slTick" aria-hidden="true">✓</i>':''}</button>`);}
+  return `<div class="${inModal?'':'pad'}"><div class="card slog"><small class="slKick">Storm Season · 4 to 31 January</small><h2>The Storm Log</h2>
+    <p class="slLead">Sink each day's boss to unlock that day's tile. Miss a day and the storm takes it.</p>
+    <div class="slStat"><b>${unl}</b><span>of ${SLOG_DAYS} unlocked</span>${ready?`<button class="btn primary" data-act="slogClaimAll">Claim ${ready}</button>`:''}</div>
+    <div class="slGrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="slWd">${w}</span>`).join('')}${tiles.join('')}</div>
+    <p class="tiny muted slFoot">Storm cosmetics land on the 4th, 10th, 14th, 17th, 21st and 24th. The Stormbreaker hull and 1,000 doubloons are on the 31st, for riding out the storm.</p></div></div>`;}
+async function slogClaim(ds){const me=G.players[S.me];const bonus={};let g=0,xp=0;ds.forEach(d=>{if(slogState(d)!=='ready')return;const rw=slogReward(d);bonus[slogKey(d)]={xp:rw.xp,g:rw.g,ts:Date.now()};g+=rw.g;xp+=rw.xp;});
+  if(!Object.keys(bonus).length)return;if(FTH_PREV){toast('Preview: Storm Log rewards are only paid on the real days.');return;}
+  try{await writeDay(S.me,G.today,{bonus});}catch(e){return writeFail(e);}try{SND.chest();}catch(e){}toast(`<b>Storm Log:</b> +${g} doubloons, +${xp} XP.`,'',4000);render();if(!document.getElementById('modal').hidden)ACT.slogOpen();}
+ACT.slogClaimAll=()=>{const ds=[];for(let i=0;i<SLOG_DAYS;i++)ds.push(slogDate(i));slogClaim(ds);};
+ACT.slogTile=d=>{const st=slogState(d.d),rw=slogReward(d.d);if(st==='ready')return slogClaim([d.d]);const it=rw.item?ALL_ITEMS[rw.item]:null;const boss=G.days[d.d]&&G.days[d.d].boss?G.days[d.d].boss.name:'that day\'s boss';
+  toast(`<b>${esc(fmtDateLong(d.d))}</b> · ${it?esc(it.name)+' + ':''}${rw.g} doubloons, ${rw.xp} XP. ${st==='claimed'?'Claimed.':st==='lost'?'Lost to the storm.':st==='today'?'Sink '+esc(boss)+' today to unlock it.':'Not yet.'}`,'',4200);};
+ACT.slogOpen=()=>{openModal(slogHtml(true)+`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="closeModal">Close</button></div>`);setTimeout(()=>document.querySelectorAll('#modal canvas.icon').forEach(cv=>{try{drawItemIcon(cv,cv.dataset.id);}catch(e){}}),0);};
+// Quests: the Storm Season tab shows the Storm Log instead of a 40-tier pass
+{const _stH=seasonTabHtml;seasonTabHtml=function(){try{const se=seasonAt(FTH_PREV?fthT():G.today);if(se&&se.log)return slogHtml(false);}catch(e){}return _stH.apply(this,arguments);};}
+{const _unT=unclaimedTiers;unclaimedTiers=function(p,st){try{if(st&&st.se&&st.se.log)return [];}catch(e){}return _unT.apply(this,arguments);};}
+// the Harbour: a Storm Season card from 5 to 31 January, and the Log on the Fourth's card
+function slogCardHtml(){const d=fthT();const i=slogIdx(d);const rw=slogReward(d);const it=rw.item?ALL_ITEMS[rw.item]:null;const st=slogState(d);const boss=G.days[G.today]&&G.days[G.today].boss?G.days[G.today].boss.name:"today's boss";
+  return `<div class="card slCard"><div class="slCardIn"><small class="slKick">Storm Season · day ${i+1} of ${SLOG_DAYS}</small>
+    <div class="slToday">${rw.item?`<canvas class="icon" data-id="${rw.item}"></canvas>`:`<b class="slCoin">${rw.g}</b>`}<div><b>Today's tile: ${it?esc(it.name)+' + ':''}${rw.g} doubloons</b><span>${st==='ready'?'Unlocked. Claim it in the Storm Log.':st==='claimed'?'Claimed. Nice work.':'Sink '+esc(boss)+' to unlock it.'}</span></div></div>
+    <button class="btn" data-act="slogOpen">Open the Storm Log</button></div></div>`;}
+{const _hSL=SCREENS.harbour;SCREENS.harbour=function(){const h=_hSL.apply(this,arguments);try{const d=fthT();if(!fthSzn()||d===FTH.day)return h;const k='<div class="card today">';return h.includes(k)?h.replace(k,slogCardHtml()+k):h;}catch(e){return h;}};}
+{const _cSL=fthCard;fthCard=function(){const h=_cSL.apply(this,arguments);try{if(h&&fthIsDay()){const st=slogState(FTH.day);const line=st==='ready'?'<button class="btn primary" data-act="slogOpen">Storm Log: tile 1 unlocked</button>':st==='claimed'?'<p class="fthGot">Storm Log tile 1 claimed</p>':'<p class="tiny fthLogHint">Storm Log: sink the Follow-Upocalypse to unlock tile 1, the Skull and Bolt flag.</p>';const i=h.lastIndexOf('</div></div>');return h.slice(0,i)+line+h.slice(i);}}catch(e){}return h;};}
+// art: the Skull and Bolt, the Storm Crow, the Stormbreaker's lightning rail, a personal storm cloud
+{const _dsB=drawSymbol;drawSymbol=function(c,sym,cx,cy,s,col){if(sym!=='bolt')return _dsB.apply(this,arguments);
+  c.save();c.translate(cx,cy);c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(1.2,-3.4);c.lineTo(-1.6,.6);c.lineTo(.1,.6);c.lineTo(-1.2,3.8);c.lineTo(2,-.6);c.lineTo(.3,-.6);c.lineTo(1.8,-3.4);c.closePath();c.fill();c.restore();
+  _dsB.call(this,c,'skull',cx-1.4*s,cy-.6*s,s*.62,col);};}
+{const _dfSC=drawFigure;drawFigure=function(c,x,y,fid){const f=it(fid);if(!f||f.st!=='stormcrow')return _dfSC.apply(this,arguments);
+  ell(c,x+2,y-2.6,2.7,3,'#2A2C36');disc(c,x+3,y-4.4,2.1,'#3A3D4C');poly(c,[[x+4.6,y-4.9],[x+7.4,y-4.1],[x+4.6,y-3.3]],'#C9A23A');const on=Math.sin(performance.now()/180)>.2;disc(c,x+3.7,y-4.9,.55,on?'#FFE27A':'#C9A23A');poly(c,[[x,y-3],[x-2.8,y-6.8],[x+1.4,y-4.6]],'#2A2C36');line(c,x-2.2,y-6.4,x-.8,y-5,'#F2C462',.35);};}
+{const _dsH=drawShip;drawShip=function(c,x,y,s,pl,t,opts={}){const r=_dsH.apply(this,arguments);try{const h=pl&&pl.hull&&it(pl.hull);if(!h||!h.storm)return r;const tt=performance.now();
+  c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=`rgba(255,226,120,${.55+.45*Math.max(0,Math.sin(tt/120))})`;c.lineWidth=.7;c.shadowColor='rgba(255,220,120,.9)';c.shadowBlur=3;c.beginPath();
+  let px=-27,py=-10.5;c.moveTo(px,py);for(let k=0;k<11;k++){px+=5;py=-10.5+((k+Math.floor(tt/140))%2?-1.3:1.1);c.lineTo(px,py);}c.stroke();c.restore();}catch(e){}return r;};}
+addLayer('fx','fthStormFx',(c,t,ctx)=>{try{const pid=(ctx&&ctx.args&&ctx.args[0])||S.me;const pl=Object.assign({},(G&&G.players[pid])||{},(S.players&&S.players[pid])||{});if(pl.effect!=='fx_stormcloud')return;const x=140+Math.sin(t/2200)*6,y=34;
+  c.strokeStyle='rgba(190,205,235,.6)';c.lineWidth=.5;c.beginPath();for(let i=0;i<18;i++){const q=((t/420)+i*.37)%1;const rx=x-18+(i*2.1),ry=y+6+q*70;c.moveTo(rx,ry);c.lineTo(rx-1,ry+4);}c.stroke();
+  [[-12,2,9],[-3,-2,11],[8,1,9],[15,4,7]].forEach(([dx,dy,r])=>disc(c,x+dx,y+dy,r,'#3B3F50'));[[-6,-4,6],[5,-3,6]].forEach(([dx,dy,r])=>disc(c,x+dx,y+dy,r,'#4A4F63'));
+  if(Math.sin(t/260)+Math.sin(t/97)>1.7){c.strokeStyle='#FFF4C0';c.lineWidth=1;c.beginPath();c.moveTo(x+2,y+8);c.lineTo(x-2,y+20);c.lineTo(x+3,y+22);c.lineTo(x-1,y+36);c.stroke();}}catch(e){}},{z:18,scenes:['ship']});
+{const _diSC=drawItemIcon;drawItemIcon=function(cv,id){if(id!=='fx_stormcloud')return _diSC.apply(this,arguments);cv.width=120;cv.height=120;const c=cv.getContext('2d');c.setTransform(3,0,0,3,0,0);
+  const g=c.createLinearGradient(0,0,0,40);g.addColorStop(0,'#1B1E2C');g.addColorStop(1,'#2E3346');c.fillStyle=g;c.fillRect(0,0,40,40);
+  [[12,15,7],[20,12,8],[28,15,6]].forEach(([x,y,r])=>disc(c,x,y,r,'#4A4F63'));c.strokeStyle='#FFE27A';c.lineWidth=1.4;c.beginPath();c.moveTo(21,18);c.lineTo(17,26);c.lineTo(22,26);c.lineTo(18,35);c.stroke();
+  c.strokeStyle='rgba(190,205,235,.7)';c.lineWidth=.6;for(let i=0;i<6;i++){c.beginPath();c.moveTo(9+i*4,22);c.lineTo(8+i*4,26);c.stroke();}};}
