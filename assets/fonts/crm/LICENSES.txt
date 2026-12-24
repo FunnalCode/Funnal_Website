@@ -1,4 +1,4 @@
-Libre Caslon Display (caslon.woff2): Copyright 2012 The Libre Caslon Display Authors (https://github.com/impallari/Libre-Caslon-Display). SIL Open Font License 1.1, text below.
+DM Sans (dmsans.woff2): Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts). SIL Open Font License 1.1, text below.
 Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage), SIL Open Font License 1.1
 Geist: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), SIL Open Font License 1.1
 Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni) BodoniModa-Italic[opsz,wght].ttf: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)

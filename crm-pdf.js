@@ -2,7 +2,7 @@
    business) and the same page as a picture to preview. Nothing is uploaded. Loaded only when somebody opens a quote. */
 (function () {
   var d = document, me = d.currentScript && d.currentScript.src, BASE = me ? me.replace(/[^/]*$/, '') : '/';
-  var FAM = { venues: ['Ca Caslon', 400, 'Ca Geist'], trades: ['Ca Mona', 600, 'Ca Mona'], wellness: ['Ca Figtree', 500, 'Ca Figtree'], shops: ['Ca Cormorant', 500, 'Ca Instrument'], solo: ['Ca Urbanist', 300, 'Ca Urbanist'] };
+  var FAM = { venues: ['Ca Cormorant', 500, 'Ca DM Sans'], trades: ['Ca Mona', 600, 'Ca Mona'], wellness: ['Ca Figtree', 500, 'Ca Figtree'], shops: ['Ca Cormorant', 500, 'Ca Instrument'], solo: ['Ca Urbanist', 300, 'Ca Urbanist'] };
   var W = 595.28, H = 841.89, M = 48, fonts = {}, pics = {};
 
   /* ---------- colour ---------- */
@@ -121,9 +121,9 @@
   /* ---------- five businesses, five looks ---------- */
   var LOOK = {
     venues: function (P, q) { // the house at dusk across the top, the couple's names over it
-      var o = { ink: '#1f1b16', soft: '#6e665b', rule: '#e4ded4', top: mix(q.acc, '#3a2208', .62), z: 34, pz: 24 }, h = 326;
-      return load(q.pic(1600, 880)).then(function (im) { return jpeg(1600, Math.round(1600 * h / W), function (x, w, hh) { cover(x, im, 0, 0, w, hh); x.fillStyle = 'rgba(15,12,8,.2)'; x.fillRect(0, 0, w, hh); x.fillStyle = fade(x, 0, 0, 0, hh, [[0, 'rgba(15,12,8,.72)'], [.36, 'rgba(15,12,8,.08)'], [.5, 'rgba(15,12,8,.12)'], [1, 'rgba(15,12,8,.86)']]); x.fillRect(0, 0, w, hh); }); }).then(function (im) {
-        P.pic(im, 0, 0, W, h); head(P, q, M, 40, W - M, '#ffffff', '#ece6dc', 34); var z = fit(P, q.title, 50, W - 2 * M); P.t(M, h - 56, q.title, 'd', z, '#ffffff'); P.t(M, h - 32, q.sub, 'r', 11.4, '#f3eee5');
+      var o = { ink: mix(q.bg, '#000000', .1), soft: mix(q.bg, '#ffffff', .42), rule: mix(q.bg, '#ffffff', .86), z: 38, pz: 27, tr: -.01 }, dk = function (a) { return 'rgba(' + rgb(q.bg).join() + ',' + a + ')'; }, h = 326;
+      return load(q.pic(1600, 880)).then(function (im) { return jpeg(1600, Math.round(1600 * h / W), function (x, w, hh) { cover(x, im, 0, 0, w, hh); x.globalCompositeOperation = 'color'; x.globalAlpha = .55; x.fillStyle = mix(q.bg, q.acc, .4); x.fillRect(0, 0, w, hh); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = dk(.24); x.fillRect(0, 0, w, hh); x.fillStyle = fade(x, 0, 0, 0, hh, [[0, dk(.8)], [.36, dk(.1)], [.5, dk(.14)], [1, dk(.94)]]); x.fillRect(0, 0, w, hh); }); }).then(function (im) {
+        P.pic(im, 0, 0, W, h); head(P, q, M, 40, W - M, '#f8f6ef', mix(q.acc, '#ffffff', .4), 38); var z = fit(P, q.title, 56, W - 2 * M); P.t(M, h - 62, q.title, 'd', z, '#f8f6ef', 0, -.015); P.t(M, h - 30, q.sub, 'r', 11.4, mix(q.acc, '#ffffff', .5));
         var y = rows(P, q, h + 22, o); y = room(P, q, y, 150, o); y = sum(P, q, y + 34, o); y = pays(P, q, y + 32, o); P.t(M, y + 14, q.valid, 'r', 9.4, o.soft); sign(P, q, y + 14, o); foot(P, q, o);
       });
     },
