@@ -1113,3 +1113,6 @@ function fthStormReport(){const day=fthT();if(!fthSzn()||fthWday()!==0||day===FT
    ${wb?`<p class="hStormBoss">Weekly storm boss: <b>${esc(wb.name)}</b>${W?(W.done?', sunk.':`, ${fmtN(Math.max(0,W.hp-W.dmg))} HP left standing.`):''}</p>`:''}
    <blockquote class="hStormRev"><p>"${esc(rev)}"</p><small>Barnacle Bill, landlord, the Rusty Anchor</small></blockquote>${FTH_PREV?'<p class="tiny hStormNote">Preview: these are this week\'s real numbers so far.</p>':''}</section>`;}
 {const _hrS=SCREENS.herald;SCREENS.herald=function(){const h=_hrS.apply(this,arguments);try{const r=fthStormReport();if(!r)return h;const k='<div class="cols">';return h.includes(k)?h.replace(k,r+k):h;}catch(e){return h;}};}
+
+/* ---------- a screen left open over midnight moves on to the new day by itself ---------- */
+setInterval(()=>{try{if(G&&S.me&&L(Date.now()).date!==G.today)refresh();}catch(e){}},20000);

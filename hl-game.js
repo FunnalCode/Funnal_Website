@@ -5001,6 +5001,8 @@ function adventState(){const y=adventYear(),today=G.today;const open={},via={};c
     // one earlier missed door per target day
     for(let k=1;k<dd&&k<=24;k++){const kd=`${y}-12-${String(k).padStart(2,'0')}`;if(!open[k]&&work(kd)&&kd<d){open[k]=d;via[k]='catchup';break;}}}
   const me=G.players[S.me];const claimed=k=>me.claimed.has(`adv${y}_${String(k).padStart(2,'0')}`);
+  // a door already opened (or awarded on a holiday) always shows as opened
+  for(let k=1;k<=24;k++){if(!open[k]&&claimed(k)){open[k]=`${y}-12-${String(k).padStart(2,'0')}`;via[k]='gift';}}
   return{y,open,via,claimed,nOpen:Object.keys(open).length,nClaimed:Array.from({length:24},(_,i)=>i+1).filter(k=>open[k]&&claimed(k)).length};}
 function adventPrizeText(k){const p=ADVENT[k];if(p.item)return ALL_ITEMS[p.item].name;if(p.joke)return p.joke;if(p.feast)return `A Christmas Eve feast: ${p.g} ${CN} and ${p.xp} XP`;return [p.g?`${p.g} ${CN}`:'',p.xp?`${p.xp} XP`:''].filter(Boolean).join(' and ');}
 function adventHtml(){if(!xmasNow()||!G)return '';const A=adventState();const today=+G.today.slice(8,10);const curMonth=G.today.slice(5,7)==='12';
@@ -12807,6 +12809,9 @@ function fthStormReport(){const day=fthT();if(!fthSzn()||fthWday()!==0||day===FT
    ${wb?`<p class="hStormBoss">Weekly storm boss: <b>${esc(wb.name)}</b>${W?(W.done?', sunk.':`, ${fmtN(Math.max(0,W.hp-W.dmg))} HP left standing.`):''}</p>`:''}
    <blockquote class="hStormRev"><p>"${esc(rev)}"</p><small>Barnacle Bill, landlord, the Rusty Anchor</small></blockquote>${FTH_PREV?'<p class="tiny hStormNote">Preview: these are this week\'s real numbers so far.</p>':''}</section>`;}
 {const _hrS=SCREENS.herald;SCREENS.herald=function(){const h=_hrS.apply(this,arguments);try{const r=fthStormReport();if(!r)return h;const k='<div class="cols">';return h.includes(k)?h.replace(k,r+k):h;}catch(e){return h;}};}
+
+/* ---------- a screen left open over midnight moves on to the new day by itself ---------- */
+setInterval(()=>{try{if(G&&S.me&&L(Date.now()).date!==G.today)refresh();}catch(e){}},20000);
 
 /* ============================== DARK MODE (21 Nov) ==============================
    A sun and moon button next to the sound button switches the whole game between light and dark, the way the Funnal
