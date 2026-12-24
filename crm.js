@@ -1,4 +1,4 @@
-// CRM Systems page: hero cards, the glass showroom (one system, five looks) and the parts grid. Loaded only on /crm-systems.
+// CRM Systems page: hero cards, the showroom (one system, five looks) and the short sections under it. Loaded only on /crm-systems.
 (function () {
   var d = document, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ic = {
@@ -77,19 +77,70 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) start(); }, { rootMargin: '200px' }).observe(st); else { vis = true; start(); }
   }
 
-  function parts() {
-    var old = null; Array.prototype.forEach.call(d.querySelectorAll('main section'), function (s) { var h = s.querySelector('h2'); if (h && /^What.s inside/.test(h.textContent.trim())) old = s; });
-    if (!old || d.getElementById('parts')) return;
-    var sec = d.createElement('section'); sec.className = 'fn-wrap fn-sec cx-p'; sec.id = 'parts'; sec.setAttribute('aria-labelledby', 'cxp-h');
-    var tile = function (c, h, p, art) { return '<article class="cx-t ' + c + '"><div class="cx-tt"><h3>' + h + '</h3><p>' + p + '</p></div><div class="cx-a" aria-hidden="true">' + art + '</div></article>'; };
-    sec.innerHTML = '<h2 class="fn-sh" id="cxp-h">What\u2019s inside <span>\u00b7 Built from the parts you need.</span></h2><div class="cx-be">' +
-      tile('t1', 'Quotes in a few taps', 'Priced from your own list. You\u2019ll know the moment it\u2019s opened.', '<div class="cx-pa"><header><i></i><span>Quote Q-2741</span></header>' + [['Garden room, 4 \u00d7 3m', 14900], ['Lighting pack', 1250], ['Delivery and fitting', 2250]].map(function (x, i) { return '<p style="--i:' + i + '"><span>' + x[0] + '</span><b>' + gbp(x[1]) + '</b></p>'; }).join('') + '<footer><span>Total</span><b data-t="18400">' + gbp(18400) + '</b></footer></div><span class="cx-op">' + svg('ok') + 'Opened just now</span>') +
-      tile('t2', 'It chases, so you don\u2019t', 'Replies, reminders and review requests send themselves.', ['Instant reply', 'Reminder, day before', 'Quote follow-up', 'Review request'].map(function (x, i) { return '<p class="cx-tg" style="--i:' + i + '"><span>' + x + '</span><i></i></p>'; }).join('')) +
-      tile('t3', 'The right screen for each person', 'Everyone gets a login. Everyone sees only what they need.', [['A', 'Office', 'Leads, quotes, calendar'], ['M', 'Owner', 'Everything, plus the numbers'], ['R', 'On site', 'Today\u2019s jobs']].map(function (x, i) { return '<div class="cx-lg" style="--i:' + i + '"><i>' + x[0] + '</i><p><b>' + x[1] + '</b><span>' + x[2] + '</span></p></div>'; }).join('')) +
-      tile('t4', 'Your business, in your pocket', 'Works on the phone you already have, wherever the job is.', '<div class="cx-fo"><span></span><b>9:41</b>' + [['web', 'New enquiry', 'Sarah M. \u00b7 Garden room'], ['ok', 'Quote accepted', 'Lane End Farm'], ['ph', 'Call back at 2pm', 'Dev P. \u00b7 Staircase']].map(function (x, i) { return '<div style="--i:' + i + '"><i>' + svg(x[0]) + '</i><p><b>' + x[1] + '</b><small>' + x[2] + '</small></p></div>'; }).join('') + '</div>') + '</div>';
-    old.parentNode.insertBefore(sec, old); old.hidden = true;
-    Array.prototype.forEach.call(sec.querySelectorAll('.cx-t'), function (t) { var go = false; seen(t, function (v) { if (!v || go) return; go = true; t.classList.add('cx-go'); var n = t.querySelector('[data-t]'); if (n) setTimeout(function () { count(n, 18400, gbp, 1100); }, 700); }, .35); });
+  // everything below the showroom: four cards, two ways in, the steps and one list of details. The long versions stay behind buttons
+  var pl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg>';
+  var tap = function (k) { var f = window.__funnal; if (f && f.play) try { f.play(k); } catch (e) { } };
+  var mk = function (id, c, h) { var s = d.createElement('section'); s.className = 'fn-wrap fn-sec ' + c; s.id = id; s.setAttribute('aria-labelledby', id + '-t'); s.innerHTML = h; return s; };
+  var head = function (id, a, b) { return '<h2 class="fn-sh" id="' + id + '-t">' + a + ' <span><i>\u00b7 </i>' + b + '</span></h2>'; };
+
+  function parts(after) {
+    var C = [
+      ['Quotes in a few taps', 'Priced from your own list and sent as a branded PDF. You\u2019ll know the moment it\u2019s opened.', '<div class="cy-q"><p><span>Garden room</span><b>' + gbp(14900) + '</b></p><p><span>Fitting</span><b>' + gbp(3500) + '</b></p><footer data-t="18400">' + gbp(18400) + '</footer><em>' + svg('ok') + 'Opened just now</em></div>'],
+      ['It chases, so you don\u2019t', 'Instant replies, reminders, quote follow-ups and review requests all send themselves.', '<div class="cy-g">' + ['Instant reply', 'Quote follow-up', 'Review request'].map(function (x, i) { return '<p style="--i:' + i + '">' + x + '<i></i></p>'; }).join('') + '</div>'],
+      ['The right screen for everyone', 'Each person gets their own login and sees only what they need. The office sees every booking. The team sees today\u2019s jobs.', '<div class="cy-g">' + [['O', 'Owner'], ['A', 'Office'], ['T', 'Team']].map(function (x, i) { return '<p style="--i:' + i + '" class="w' + i + '"><u>' + x[0] + '</u>' + x[1] + '</p>'; }).join('') + '</div>'],
+      ['Your business, in your pocket', 'It works on the phone you already have, wherever the job is.', '<div class="cy-f"><span></span><b>9:41</b>' + [['web', 'New enquiry'], ['ok', 'Quote accepted']].map(function (x, i) { return '<p style="--i:' + i + '"><i>' + svg(x[0]) + '</i>' + x[1] + '</p>'; }).join('') + '</div>']];
+    var s = mk('parts', 'cy-p', head('parts', 'What it does', 'The busy work, done.') + '<div class="cy-r">' + C.map(function (c, i) {
+      return '<article class="cy-c cy-c' + i + '"><h3>' + c[0] + '</h3><div class="cy-a" aria-hidden="true">' + c[2] + '</div><div class="cy-m" id="cy-m' + i + '"><p>' + c[1] + '</p></div><button type="button" class="cy-b" aria-expanded="false" aria-controls="cy-m' + i + '"><span>Read more</span>' + pl + '</button></article>';
+    }).join('') + '</div>');
+    after.after(s);
+    Array.prototype.forEach.call(s.querySelectorAll('.cy-c'), function (t) {
+      var ok = false, b = t.querySelector('.cy-b'), n = t.querySelector('[data-t]');
+      b.addEventListener('click', function () { var o = !t.classList.contains('on'); t.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'Read more'; tap(o ? 'open' : 'close'); });
+      seen(t, function (v) { if (!v || ok) return; ok = true; t.classList.add('go'); if (n) setTimeout(function () { count(n, 18400, gbp, 1100); }, 500); }, .4);
+    });
+    return s;
   }
-  function go() { hero(); room(); parts(); }
+
+  // two ways in: the ticks fold away under "What's included"
+  function levels() {
+    Array.prototype.forEach.call(d.querySelectorAll('#levels .fn-pcard'), function (c, i) {
+      var l = c.querySelector('.fn-inc'); if (!l || c.querySelector('.cy-b')) return; l = l.parentNode;
+      var w = d.createElement('div'), b = d.createElement('button'); w.className = 'cy-x'; w.id = 'cy-x' + i; l.before(w); w.appendChild(l);
+      b.type = 'button'; b.className = 'cy-b'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', w.id); b.innerHTML = '<span>What\u2019s included</span>' + pl; w.before(b);
+      b.addEventListener('click', function () { var o = !c.classList.contains('on'); c.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'What\u2019s included'; tap(o ? 'open' : 'close'); });
+    });
+  }
+
+  // one list for the price, care plan, common questions and terms. Questions and terms are read from the page, so they are still edited in Webflow
+  function details(before) {
+    var Q = [], T = d.querySelector('.fn-terms-l');
+    Array.prototype.forEach.call(d.querySelectorAll('.fn-faq-item'), function (x) { var q = x.querySelector('.fn-faq-q'), a = x.querySelector('.fn-faq-a'); if (q && a) Q.push([q.textContent.trim(), a.textContent.trim()]); });
+    if (!Q.length) return null;
+    var first = [], pick = function (r) { for (var i = 0; i < Q.length; i++) if (r.test(Q[i][0])) return first.push(Q.splice(i, 1)[0]); };
+    pick(/cost/i); if (first[0]) first[0][1] = 'Every system is priced to your project, and you see a fixed quote before we start. Pay half up front and half when it\u2019s done, or spread it monthly.';
+    pick(/how long/i); pick(/move us/i); pick(/data safe/i);
+    first.push(['What happens after launch?', 'A monthly care plan covers backups, fixes, support for your team and a set amount of changes each month.']);
+    var esc = function (t) { var e = d.createElement('i'); e.textContent = t; return e.innerHTML; }, k = 0;
+    var row = function (q, a, c) { var id = 'cy-d' + k++; return '<div class="cy-i' + (c || '') + '"><h3><button type="button" aria-expanded="false" aria-controls="' + id + '"><span>' + esc(q) + '</span>' + pl + '</button></h3><div class="cy-x" id="' + id + '"><div>' + a + '</div></div></div>'; };
+    var p = function (x) { return row(x[0], '<p>' + esc(x[1]) + '</p>'); };
+    var s = mk('details', 'cy-d', head('details', 'Good to know', 'Tap for the detail.') + '<div class="cy-l">' + first.map(p).join('') + (T ? row('Terms and conditions', '<ol>' + T.innerHTML + '</ol>') : '') + (Q.length ? '<div class="cy-x cy-all" id="cy-all"><div>' + Q.map(p).join('') + '</div></div><button type="button" class="cy-b" aria-expanded="false" aria-controls="cy-all"><span>More questions</span>' + pl + '</button>' : '') + '</div>');
+    before.before(s);
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var o = b.getAttribute('aria-expanded') !== 'true', all = b.classList.contains('cy-b');
+      b.setAttribute('aria-expanded', o); (all ? d.getElementById('cy-all') : b.closest('.cy-i')).classList.toggle('on', o); if (all) b.firstChild.textContent = o ? 'Fewer questions' : 'More questions'; tap(o ? 'open' : 'close');
+    });
+    return s;
+  }
+
+  function tidy() {
+    var show = d.getElementById('showroom'), hi = d.getElementById('contact'); if (!show || d.getElementById('parts')) return;
+    var h = d.querySelector('#approach .fn-sh'); parts(show); levels();
+    var lh = d.querySelector('#levels .fn-sh'); if (lh) lh.innerHTML = 'Two ways in <span>\u00b7 Start simple, or go big.</span>';
+    if (h) h.innerHTML = 'How it goes <span>\u00b7 Four to six weeks.</span>';
+    var x = d.querySelector('.fn-svc-cta .fn-ghost'); if (x) { x.textContent = 'See it working'; x.setAttribute('href', '#showroom'); }
+    // the long versions these replace are only hidden once the short ones are in
+    if (hi && details(hi)) d.documentElement.classList.add('cy');
+  }
+  function go() { hero(); room(); tidy(); }
   if (d.readyState === 'complete') go(); else d.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); });
 })();

@@ -844,11 +844,11 @@
     root.tabIndex = -1; root.focus({ preventScroll: true });
   }
   // a small live version for the CRM page: same screens, playing by itself, opened with a tap
-  function unembed() { if (!emb) return; tmr.forEach(clearTimeout); tmr = []; if (hall) { hall.stop(); hall = null; } root.remove(); root = null; emb = null; }
+  function unembed() { if (!emb) return; tmr.forEach(clearTimeout); tmr = []; if (hall) { hall.stop(); hall = null; } if (root) root.remove(); root = null; emb = null; }
   function preview(el, o) { css(function () { if (root) return; build({ into: el, b: o.b, v: 'today' }); }); }
   function show(b, v) { if (!emb || !root) return; b = ALIAS[b] || b; var i = S.map(function (x) { return x.key; }).indexOf(b); if (i !== si) { vi = v || 'today'; sw(i); } else if (v && v !== vi) { vi = v; render('in'); } }
   function close(pop) { if (full) { location.href = '/crm-systems'; return; } if (!root) return; if (!pop && pushed) { history.back(); return; } pushed = false; tmr.forEach(clearTimeout); tmr = []; var hl = hall; hall = null; if (hl) setTimeout(hl.stop, 280); var r = root; root = null; d.documentElement.classList.remove('ca-open'); Array.prototype.forEach.call(d.querySelectorAll('[data-ca]'), function (e) { e.inert = false; e.removeAttribute('data-ca'); }); if (still || !r.animate) r.remove(); else r.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { r.remove(); }; if (back && back.focus) back.focus({ preventScroll: true }); if (api.onclose) api.onclose(); }
-  window.addEventListener('popstate', function () { if (root && !full) close(true); });
+  window.addEventListener('popstate', function () { if (root && !full && !emb) close(true); }); // jump links fire this too, so the small preview has to ignore it
   var api = window.FnlCRM = { open: open, preview: preview, show: show, unembed: unembed };
   if (/^\/crm-systems-demo\/?$/.test(location.pathname) || window.FNL_CRM_PAGE) { var go0 = function () { var u = new URLSearchParams(location.search); open({ page: 1, b: u.get('b'), n: u.get('n'), c: u.has('c') ? parseInt(u.get('c'), 10) : -1 }); }; if (d.body) go0(); else d.addEventListener('DOMContentLoaded', go0); }
 })();
