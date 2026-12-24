@@ -296,7 +296,7 @@ html.ca-open,html.ca-open body{overflow:hidden!important;scrollbar-gutter:auto!i
 @media (min-width:760px) and (max-width:1560px){.ca-mid:has(.ca-side.on) .td.t0{grid-template-columns:1fr 1fr}.ca-mid:has(.ca-side.on) .t0 .rs{grid-column:1/-1}.ca-mid:has(.ca-side.on) .td.t3{grid-template-columns:1fr 1fr}.ca-mid:has(.ca-side.on) :is(.pk1,.t3 .wt,.sl1){grid-column:1/-1}}
 @media (min-width:760px) and (max-width:899px){.ca-mk span,.ca-top0>b{visibility:hidden}.ca-mk span{display:none}.ca[data-t=venues] .ca-nm b{font-size:17px}.ca .ca-nv button{padding:0 7px}.td.t0{grid-template-columns:1fr 1fr;grid-template-rows:minmax(max-content,1fr) auto auto auto}.t0 .rs{grid-column:1/-1}}
 @media (max-width:759px){
-.td.t0{min-height:0}.t0 .ph{padding:clamp(70px,17vh,150px) 6px 10px}.t0 .ph h2{font-size:46px}.t0 .ph::before{right:-12px}.t1 .nv1{order:-1}.t1 .ph{order:-2}.rs h3{font-size:58px}.ca .rs .ca-b1{width:100%}
+.td.t0{min-height:0}.t0 .ph{align-self:stretch}.ca[data-t=shops] .ca-hd,.ca[data-t=solo] .ca-hd{padding-left:16px}.t0 .ph{padding:clamp(70px,17vh,150px) 6px 10px}.t0 .ph h2{font-size:46px}.t0 .ph::before{right:-12px}.t1 .nv1{order:-1}.t1 .ph{order:-2}.rs h3{font-size:58px}.ca .rs .ca-b1{width:100%}
 .au1 em{display:none}.au1{min-height:52px;padding:8px 16px!important}.ca .au1 span{white-space:normal;line-height:1.3;font-size:14px}
 .jb0{padding:16px 16px 4px}.ca .jb{grid-template-columns:78px minmax(0,1fr) auto;gap:0 12px}.jb img{width:78px;height:62px}.jb em{font-size:16.500px}.jb span{font-size:13.500px}.mn1{flex-direction:row;padding:4px 16px}.mn1 button+button{border-top:0;border-left:1px solid rgb(var(--k)/.1);padding-left:16px!important}.mn1 b{font-size:26px}.nv1 h3{font-size:54px}
 .pln,.gp4,.mny{align-items:stretch!important}
