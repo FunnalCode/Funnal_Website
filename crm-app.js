@@ -572,7 +572,7 @@
   function paper(q, title, plain) { // show the finished page, then print it, share it or keep it
     var n = ++pdfN, wide = !matchMedia('(pointer:coarse)').matches; q.mark = logo(); q.acc = col()[1]; q.bg = solid('var(--bg)');
     openSide('doc', '<div data-gl="22" class="pn ca-ld doc"><h2>' + title + '</h2><div class="dcp' + (q.label ? ' lbl' : '') + '" aria-busy="true"><i></i></div><div class="dcb"><button type="button" class="ca-b1" data-do="dprint" data-f="dprint" disabled>' + ic('print') + '<span>Print</span></button><a class="ca-b2" aria-disabled="true">' + ic('down') + 'Save PDF</a></div></div>', title);
-    pdfLib().then(function (L) { return L.make(q); }).then(function (r) {
+    q.vw = side.querySelector('.dcp').clientWidth; pdfLib().then(function (L) { return L.make(q); }).then(function (r) {
       if (n !== pdfN || !root || side.dataset.t !== 'doc' || !side.classList.contains('on')) return; if (pdfU) URL.revokeObjectURL(pdfU.url); if (pdfF) { pdfF.remove(); pdfF = null; }
       pdfU = { url: URL.createObjectURL(r.blob), name: r.name, blob: r.blob }; var file = null, bx = side.querySelector('.dcp'), b = side.querySelector('[data-do=dprint]'), a = side.querySelector('.dcb a'); try { file = new File([r.blob], r.name, { type: 'application/pdf' }); } catch (e) { }
       pdfU.file = !wide && file && navigator.canShare && navigator.canShare({ files: [file] }) ? file : null; bx.innerHTML = ''; bx.removeAttribute('aria-busy'); r.pages.forEach(function (c, i) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Page ' + (i + 1)); bx.appendChild(c); });

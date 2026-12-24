@@ -84,8 +84,8 @@
   }
 
   /* ---------- as a picture ---------- */
-  function shot(P, key, i) {
-    var c = d.createElement('canvas'), k = 2, x = c.getContext('2d'), fm = FAM[key]; c.width = P.w * k; c.height = P.h * k; x.scale(k, k); x.fillStyle = '#fff'; x.fillRect(0, 0, P.w, P.h);
+  function shot(P, key, i, vw) {
+    var r1 = window.devicePixelRatio || 1, c = d.createElement('canvas'), k = vw ? Math.min(3, vw * r1 * (r1 < 2 ? 2 : 1) / P.w) : 2, x = c.getContext('2d'), fm = FAM[key]; c.width = P.w * k; c.height = P.h * k; x.scale(k, k); x.fillStyle = '#fff'; x.fillRect(0, 0, P.w, P.h);
     var rr = function (o) { var r = Math.min(o.r, o.w / 2, o.h / 2); x.beginPath(); x.moveTo(o.x + r, o.y); x.arcTo(o.x + o.w, o.y, o.x + o.w, o.y + o.h, r); x.arcTo(o.x + o.w, o.y + o.h, o.x, o.y + o.h, r); x.arcTo(o.x, o.y + o.h, o.x, o.y, r); x.arcTo(o.x, o.y, o.x + o.w, o.y, r); x.closePath(); };
     P.pages[i].forEach(function (o) {
       x.save();
@@ -174,7 +174,7 @@
     return font(q.key).then(function (F) {
       var fm = FAM[q.key], P = new Page(F, q.label ? 288 : W, q.label ? 432 : H), wait = d.fonts && d.fonts.load ? Promise.all([d.fonts.load(fm[1] + ' 20px "' + fm[0] + '"'), d.fonts.load('400 12px "' + fm[2] + '"'), d.fonts.load('600 12px "' + fm[2] + '"')]).catch(function () { }) : 0;
       return Promise.all([q.label ? label(P, q) : LOOK[q.key](P, q), wait]).then(function () {
-        var b = pdf(P, q.file, q.name); return { blob: b, name: q.file.replace(/&/g, 'and').replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\s+/g, ' ').trim() + '.pdf', pages: P.pages.map(function (_, i) { return shot(P, q.key, i); }) };
+        var b = pdf(P, q.file, q.name); return { blob: b, name: q.file.replace(/&/g, 'and').replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\s+/g, ' ').trim() + '.pdf', pages: P.pages.map(function (_, i) { return shot(P, q.key, i, q.vw); }) };
       });
     });
   }
