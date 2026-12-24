@@ -351,6 +351,8 @@
     try {
       const d = document;
       const btn = d.querySelector('.fn-nf-sonar'); if (!btn) return;
+      const go0 = d.querySelector('.fn-nf .fn-cta'), li = d.querySelector('.fn-nf-links'); if (go0) go0.parentNode.classList.add('fn-nf-go');
+      if (li) { const w = li.querySelector('a[href="/website"]'); if (w && !li.querySelector('a[href="/crm-systems"]')) { const c = w.cloneNode(true); c.href = '/crm-systems'; c.textContent = 'CRM Systems'; w.after(c); } li.setAttribute('role', 'group'); Array.prototype.forEach.call(li.children, (x) => x.removeAttribute('role')); }
       const o = btn.closest('.fn-nf-o'), joke = d.querySelector('.fn-nf-joke');
       const stat = d.querySelectorAll('.fn-nf-sc b')[1];
       const jokes = [
