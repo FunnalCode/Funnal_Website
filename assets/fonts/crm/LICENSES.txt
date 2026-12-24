@@ -571,3 +571,9 @@ Instrument Sans (instrument.woff2)
 
 Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1
 (bricolage.woff2 is no longer used)
+
+---
+
+Cormorant (cormorant.woff2)
+
+Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant), SIL Open Font License 1.1
