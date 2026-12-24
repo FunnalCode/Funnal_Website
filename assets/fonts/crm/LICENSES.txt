@@ -1,3 +1,4 @@
+Libre Caslon Display (caslon.woff2): Copyright 2012 The Libre Caslon Display Authors (https://github.com/impallari/Libre-Caslon-Display). SIL Open Font License 1.1, text below.
 Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage), SIL Open Font License 1.1
 Archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1 (one width kept)
 Geist: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), SIL Open Font License 1.1
