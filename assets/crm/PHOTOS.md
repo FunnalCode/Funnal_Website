@@ -6,3 +6,14 @@ Trades: extension uVIxwccUfHQ, loft vFXMsnuOMTg, kitchen YFzqRFFyauw, bathroom p
 Restaurant (inside Venues): table for two KfuBPFru1CQ
 Wellness: waiting room X8Y3CJA0aNs, massage hBLf2nvp-Yc, facial BJ7i-96glwM, pilates 2sXYx7sd-kg
 Shops: pots Uo2W75MB8uU, two-tone mugs NPavTQ47ETw, studio mug n42ogaQn32o, plates NK19f93xX88, vases R0qthXq3jec, linen ASB-wPXJFGE, candles u5P04faKosY
+
+Solo (garden designer), all Unsplash licence:
+
+- gfull, cottage garden path: https://unsplash.com/photos/FSpl99D6hrk
+- gyard, curved paving and hedges: https://unsplash.com/photos/-Uv8rHzHvkA
+- gwall, climbing roses on a stone wall: https://unsplash.com/photos/EpMJ3CXY8WQ
+- ghouse, brick house and lawn: https://unsplash.com/photos/xEgqxQYz3jA
+- gplan, flower beds and greenhouse: https://unsplash.com/photos/bbRhgPvnmko
+- gvis, planting up a border: https://unsplash.com/photos/f9Qxo-bhXU4
+
+Font: Urbanist (SIL Open Font Licence), assets/fonts/crm/urbanist.woff2
