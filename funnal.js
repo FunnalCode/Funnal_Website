@@ -143,6 +143,13 @@
     h.innerHTML = SPRITE;
     (document.body || document.documentElement).insertBefore(h, (document.body || document.documentElement).firstChild);
   }
+  // the CMS writes dates the American way round; and there's nothing to hover with on a phone
+  ukMount() {
+    Array.prototype.forEach.call(document.querySelectorAll('.fn-bl-date,.fn-po-date,.fn-po-mc-date'), (e) => {
+      const m = e.textContent.trim().match(/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/); if (m) e.textContent = m[2] + ' ' + m[1] + ' ' + m[3];
+    });
+    if (window.matchMedia && matchMedia('(hover: none)').matches) Array.prototype.forEach.call(document.querySelectorAll('h2 span'), (e) => { if (/Hover a card/.test(e.textContent)) e.textContent = '\u00B7 Signed by hand'; });
+  }
   // Webflow's builder can't emit <button>, so data-fn-btn divs get button semantics here
   a11yMount() {
     const mark = (root) => {
@@ -822,6 +829,7 @@
     this.copyMount();
     this.imgMount();
     this.seoMount();
+    this.ukMount();
     if (this.svcMount) this.svcMount();
     if (this.homeMount) this.homeMount();
     this.hpMount();
@@ -927,7 +935,7 @@
       }
       g1.appendChild(c);
     });
-    const nudge = h('p', 'fn-note fn-bp-nudge', 'Good combo! Built together, enquiries flow straight from the site into the CRM.'); nudge.hidden = true; host.appendChild(nudge);
+    const nudge = h('p', 'fn-note fn-bp-nudge', 'Goes well with a CRM System. Enquiries from your new site land straight in it.'); nudge.hidden = true; host.appendChild(nudge);
     // step 2
     host.appendChild(h('h2', 'fn-sh fn-bp-h2', '2 \u00B7 Anything to add?'));
     const g2 = h('div', 'fn-bp-grid fn-bp-adds'); host.appendChild(g2);
@@ -1425,6 +1433,12 @@
       form.noValidate = true;
       // Webflow's default "Example text" placeholder is not a hint worth showing
       ['ct-name', 'ct-email', 'ct-msg'].forEach((id) => { const i = el(id); if (i && /^example text$/i.test((i.getAttribute('placeholder') || '').trim())) i.removeAttribute('placeholder'); });
+      // say what each box is for: screen readers, voice typing and phone autofill all need it
+      [['ct-name', 'name'], ['ct-email', 'email'], ['ct-msg', 'off']].forEach((x) => {
+        const i = el(x[0]), b = i && i.parentNode, l = b && Array.prototype.filter.call(b.children, (c) => c !== i && c.textContent.trim() && !/fn-ct-err/.test(c.className))[0], e = el(x[0] + '-e');
+        if (!i) return; if (l && !i.labels.length && !i.getAttribute('aria-label')) { if (!l.id) l.id = x[0] + '-l'; i.setAttribute('aria-labelledby', l.id); if (l.tagName !== 'LABEL') l.addEventListener('click', () => i.focus()); }
+        if (e) i.setAttribute('aria-describedby', e.id); i.setAttribute('autocomplete', x[1]); if (x[1] === 'email') i.setAttribute('inputmode', 'email');
+      });
       const wrap = form.parentNode;
       const kid = (n) => Array.prototype.filter.call(wrap.children, (c) => String(c.className).indexOf(n) > -1)[0];
       const done = kid('w-form-done'), fail = kid('w-form-fail');
@@ -2761,6 +2775,7 @@
       const cs = { slug: c.getAttribute('data-slug') || '', name: name, tag: norm(c.querySelector('.fn-work-tag')), sum: norm(c.querySelector('.fn-work-sum')), chips: chips, img: im ? (im.getAttribute('src') || '') : '', alt: im ? (im.getAttribute('alt') || '') : '', card: c };
       const i = CASES.push(cs) - 1;
       c.setAttribute('aria-label', 'Open ' + name + ' project. ' + cs.sum + ' ' + chips.join(', '));
+      if (!/^(A|BUTTON)$/.test(c.tagName)) { if (!c.hasAttribute('role')) c.setAttribute('role', 'button'); if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0'); if (!c.hasAttribute('data-fn-btn')) c.setAttribute('data-fn-btn', ''); }
       const warm = () => this.csLoad(i);
       c.addEventListener('mouseenter', warm, { passive: true });
       c.addEventListener('focus', warm);
@@ -2769,6 +2784,7 @@
         const r = c.getBoundingClientRect();
         this.lastFocus = c;
         this.play('open');
+        const cu = document.querySelector('.fn-lbl'); if (cu) cu.classList.remove('fn-on', 'fn-lbl', 'fn-hot');
         this.mOpen(i, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
       });
     });
