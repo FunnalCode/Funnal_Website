@@ -62,7 +62,7 @@
 
   // each business has its own four colours to pick from; the first is its own brand colour
   var C = [
-    [['Midnight', '#CBDEFA'], ['Pine', '#C9E6D5']],
+    [['Damson', '#F3D0C6'], ['Candlelight', '#EBD7B6'], ['Pine', '#C9E6D5'], ['Midnight', '#CBDEFA']],
     [['Pine', '#A6D9BE'], ['Slate', '#A9C4E8'], ['Oxide', '#EDB3A0'], ['Graphite', '#D3D6D2']],
     [['Mint', '#7FD1BD'], ['Sky', '#8FC3EF'], ['Coral', '#FFAA95'], ['Lilac', '#BFB0F2']],
     [['Ivory', '#F4F0E8'], ['Blush', '#F3E5E0'], ['Pearl', '#E9ECEE'], ['Champagne', '#EBE0CC']],
@@ -613,7 +613,7 @@
   function stage() { // the venue sits behind real glass; the others use plain light surfaces
     if (si && hall) { hall.stop(); hall = null; }
     root.classList.toggle('ca-nogl', !!si || nogl); root.style.setProperty('--room', si % 2 || si === 4 ? 'none' : 'url("' + photo(si ? 'calm' : 'house', innerWidth < 760 ? 1000 : 1920, innerWidth < 760 ? 1400 : 1080) + '")'); if (si) return;
-    if (!hall && !nogl) { hall = window.FnlHall ? window.FnlHall(root.querySelector('.ca-bg'), { base: BASE, root: root, still: still, emb: !!emb, view: function () { return view; }, seq: ['cover'], flat: 1, pics: { cover: photo('house', innerWidth < 760 ? 1280 : 1920, innerWidth < 760 ? 720 : 1080) }, mix: function () { return [1, .82]; }, look: function () { return brand.c === 1 ? { gd: [.76, 1.04, .92, .8], ik: [.047, .098, .09], gw: [.224, .345, .298], sf: [.082, .149, .133] } : { gd: [.74, .93, 1.24, .8], ik: [.055, .086, .141], gw: [.239, .333, .443], sf: [.09, .137, .212] }; } }) : null; nogl = !hall; root.classList.toggle('ca-nogl', nogl); }
+    if (!hall && !nogl) { hall = window.FnlHall ? window.FnlHall(root.querySelector('.ca-bg'), { base: BASE, root: root, still: still, emb: !!emb, view: function () { return view; }, seq: ['cover'], flat: 1, pics: { cover: photo('house', innerWidth < 760 ? 1280 : 1920, innerWidth < 760 ? 720 : 1080) }, mix: function () { return [1, .82]; }, look: function () { return [{ gd: [1.12, .88, .92, .5], ik: [.11, .055, .082], gw: [.46, .22, .29], sf: [.165, .086, .125] }, { gd: [1.12, .96, .78, .4], ik: [.094, .071, .055], gw: [.45, .31, .18], sf: [.153, .118, .094] }, { gd: [.76, 1.04, .92, .8], ik: [.047, .098, .09], gw: [.224, .345, .298], sf: [.082, .149, .133] }, { gd: [.74, .93, 1.24, .8], ik: [.055, .086, .141], gw: [.239, .333, .443], sf: [.09, .137, .212] }][Math.max(0, brand.c)]; } }) : null; nogl = !hall; root.classList.toggle('ca-nogl', nogl); }
     if (hall) hall.pose(vi);
   }
   var NV = {};
