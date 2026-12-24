@@ -5,7 +5,7 @@ Venue: house BxrabfAu18Q, round tables iZit-SCQAdA, long tables O38Id_cyV4M, aft
 Trades: extension uVIxwccUfHQ, loft vFXMsnuOMTg, kitchen YFzqRFFyauw, bathroom p9A8tpM93Hk, joinery GfYA6q5ESLI, house being worked on jtHyhNUef18, green kitchen 8OvuBRDLN4U, barn door bppmTiGowtg, terrace with sash windows v-wkJZ4Dbac
 Restaurant (inside Venues): table for two KfuBPFru1CQ
 Wellness: waiting room X8Y3CJA0aNs, massage hBLf2nvp-Yc, facial BJ7i-96glwM, pilates 2sXYx7sd-kg
-Shops: pots Uo2W75MB8uU, two-tone mugs NPavTQ47ETw, studio mug n42ogaQn32o, plates NK19f93xX88, vases R0qthXq3jec, linen ASB-wPXJFGE, candles u5P04faKosY
+Shops (leather bags): backpack iFelMiWMuO4, mini holdall lnbuoKz2GlM, satchel J4DnKxz_3sA, rucksack SwWCo1k92M4, woven tote tcVH_BwHtrc, wallet oIlix2slmsI
 
 Solo (garden designer), all Unsplash licence:
 
