@@ -5,7 +5,7 @@ Venue: house BxrabfAu18Q, round tables iZit-SCQAdA, long tables O38Id_cyV4M, aft
 Trades: extension uVIxwccUfHQ, loft vFXMsnuOMTg, kitchen YFzqRFFyauw, bathroom p9A8tpM93Hk, joinery GfYA6q5ESLI, house being worked on jtHyhNUef18, green kitchen 8OvuBRDLN4U, barn door bppmTiGowtg, terrace with sash windows v-wkJZ4Dbac
 Restaurant (inside Venues): table for two KfuBPFru1CQ
 Wellness: waiting room X8Y3CJA0aNs, massage hBLf2nvp-Yc, facial BJ7i-96glwM, pilates 2sXYx7sd-kg
-Shops (diamond rings): emerald cut NhrcL_C0sFA, oval on silk dSIBDC0Nmes, round ring and band Eulnh2kzUR0, halo 4eivCfZmyEA, pave hj1vdchQpy0, diamond band 3jReOOzIQPI
+Shops (diamond rings, all on black): solitaire TLHbJJ7mE7U, halo Y_bxfTa_iUA, cluster 9poB8SBFveA, pear 9_35SjwzpnU, cathedral bj60QB8xBl8, diamond band ViL18YP5ubw
 
 Solo (garden designer), all Unsplash licence:
 
