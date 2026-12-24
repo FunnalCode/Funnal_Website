@@ -257,6 +257,7 @@ p{margin:0 0 1em}
 .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,18px) 6px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip .ph{flex:none;width:clamp(220px,24vw,340px);aspect-ratio:4/5;border-radius:14px;scroll-snap-align:start}
+.press .award{display:inline-grid;text-align:center;font:600 11px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor}.press .award b{font:400 20px/1 var(--serif);letter-spacing:0;text-transform:none}
 .press{display:flex;justify-content:center;align-items:center;gap:clamp(24px,5vw,70px);flex-wrap:wrap;padding:40px 0;border-block:1px solid var(--line);margin-top:clamp(60px,7vw,100px)}
 .press span{font-size:28px;color:var(--olive)}
 
@@ -299,7 +300,9 @@ p{margin:0 0 1em}
 .subnav{position:sticky;top:74px;z-index:60;background:var(--cream);border-bottom:1px solid var(--line)}
 .subnav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .subnav .wrap::-webkit-scrollbar{display:none}
-@media (max-width:760px){.subnav .wrap{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:40px}}
+.tp{display:none}@media (hover:none){.hv{display:none}.tp{display:inline}}
+@media (max-width:760px){.subnav .wrap{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);scroll-padding:0 20px}.subnav .wrap.fl{--fl:44px}.subnav .wrap.fr{--fr:44px}.subnav a:first-child{padding-left:0}}
+@media (max-width:640px){.subnav .btn{display:none}}
 .subnav a{flex:none;padding:16px 14px;font:700 12px var(--type);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .subnav a.on,.subnav a:hover{color:var(--ink);border-color:var(--ink)}
 .subnav .sp{flex:1}
@@ -349,7 +352,8 @@ p{margin:0 0 1em}
 .others .cab .ph{aspect-ratio:4/3}
 
 /* booking card */
-.bk{position:sticky;top:var(--bkTop,136px);border-radius:24px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 40px 70px -50px rgba(27,32,16,.55);padding:22px}
+.bk.nostick{position:relative;top:0}
+.bk{position:sticky;top:136px;border-radius:24px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 40px 70px -50px rgba(27,32,16,.55);padding:22px}
 .bk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
 .bk-h b{font:400 40px/1 var(--serif)}
 .bk-h span{font-size:13px;color:var(--mute)}
@@ -442,8 +446,9 @@ body.hasbar .foot{padding-bottom:110px}
 .lb.on{opacity:1;pointer-events:auto}
 .lb-s{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:min(80vh,920px)}
 .lb-s::-webkit-scrollbar{display:none}
-.lb-s figure{flex:0 0 100%;margin:0;scroll-snap-align:center;display:grid;place-items:center;padding:0 5vw}
-.lb-s img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.lb-s figure{flex:0 0 100%;margin:0;scroll-snap-align:center;padding:0 5vw;height:100%}
+.lb-s img{display:block;width:100%;height:100%;object-fit:contain}
+@media (max-width:640px){.lb-s{height:min(70svh,640px)}.lb-s figure{padding:0 12px}}
 .lb-c{display:flex;justify-content:center;gap:12px;align-items:center}
 .lb .x{position:absolute;top:18px;right:18px;z-index:2}
 .drawer{position:fixed;top:0;right:0;bottom:0;z-index:130;width:min(500px,100%);background:var(--cream);transform:translateX(102%);transition:transform .6s var(--ease);display:flex;flex-direction:column;box-shadow:-40px 0 80px -40px rgba(0,0,0,.5)}
@@ -462,7 +467,7 @@ body.hasbar .foot{padding-bottom:110px}
 .done h3{font-size:44px;margin-bottom:12px}
 
 .wheel-m{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:16px;pointer-events:none}
-.wm-c{pointer-events:auto;width:min(900px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--cream);border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;transform:translateY(30px);opacity:0;transition:transform .6s var(--ease),opacity .4s;box-shadow:0 60px 120px -40px rgba(0,0,0,.6)}
+.wm-c{pointer-events:auto;width:min(900px,100%);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--cream);border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;transform:translateY(30px);opacity:0;transition:transform .6s var(--ease),opacity .4s;box-shadow:0 60px 120px -40px rgba(0,0,0,.6)}
 .wheel-m.on .wm-c{transform:none;opacity:1}
 .wheel-m:not(.on) .wm-c{pointer-events:none}
 .wm-l{background:var(--ink);padding:clamp(24px,4vw,46px);display:grid;place-items:center}
@@ -476,6 +481,7 @@ body.hasbar .foot{padding-bottom:110px}
 .wm-x{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;background:var(--cream);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .won{display:none}
 .wm-c.win .won{display:block}
+@media (max-width:640px) and (max-height:620px){.wm-l{padding:16px}.wbox{width:min(190px,56vw)}.wm-r{padding:18px 20px}.wm-r h2{font-size:30px;margin:6px 0 8px}.wm-r p{font-size:14px}}
 .wm-c.win .pre{display:none}
 .codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 16px;padding:10px 10px 10px 18px;border-radius:14px;border:1.5px dashed var(--brown);background:var(--paper)}
 .codebox b{font:700 22px var(--type);letter-spacing:.1em}
@@ -487,14 +493,14 @@ body.hasbar .foot{padding-bottom:110px}
 canvas.conf{position:fixed;inset:0;z-index:170;pointer-events:none;width:100%;height:100%}
 
 /* responsive */
-@media (max-width:1120px){.spin-tab{display:none}.cbody{display:contents}.cbody>section{order:0}.cbody>section.late{order:2}.cgrid>.bk{order:1;margin-bottom:clamp(60px,7vw,100px)}.nl{display:none}.burger{display:grid}.cgrid{grid-template-columns:minmax(0,1fr)}.bk{position:relative;top:0;max-width:560px}.bbar{grid-template-columns:1fr 1fr;}.bbar .bf:nth-child(odd)::before{display:none}.bbar .btn{grid-column:1/-1}.amen{grid-template-columns:repeat(2,minmax(0,1fr))}.ess{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1120px){.spin-tab{display:none}.cbody{display:contents}.cbody>section{order:0}.cbody>section.late{order:2}.cgrid>.bk{order:1;margin-bottom:clamp(60px,7vw,100px)}.nl{display:none}.burger{display:grid}.cgrid{grid-template-columns:minmax(0,1fr)}.bk{position:relative;top:0;max-width:560px;width:100%;justify-self:center;margin-inline:auto}.bbar{grid-template-columns:1fr 1fr;}.bbar .bf:nth-child(odd)::before{display:none}.bbar .btn{grid-column:1/-1}.amen{grid-template-columns:repeat(2,minmax(0,1fr))}.ess{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
  .cabs,.intro,.band .cols,.mapw,.rhg,.gf,.ft,.sig,.ptop,.pcols,.offer-box{grid-template-columns:minmax(0,1fr)}
  .cabs{gap:40px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}
  .wl{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sig .ph{aspect-ratio:4/3}.sig>div:last-child{padding:0 24px 28px}
- .wm-c{grid-template-columns:minmax(0,1fr)}.wm-l{padding:26px 20px 20px}.wbox{width:min(280px,72vw)}
+ .wm-c{grid-template-columns:minmax(0,1fr)}.wm-l{padding:26px 20px 20px}.wbox{width:min(280px,72vw,34svh)}
  .tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl div{padding-bottom:20px}
  .gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}
  .gal .ph:nth-child(n){grid-column:span 1;grid-row:span 2}.gal .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
@@ -502,7 +508,7 @@ canvas.conf{position:fixed;inset:0;z-index:170;pointer-events:none;width:100%;he
 }
 @media (max-width:640px){
  .brand .w{display:none}.nr .btn{display:none}
- .hero{height:calc(100svh - 58px)}.hero h1{font-size:clamp(60px,19vw,96px)}
+ .hero{height:auto;min-height:max(560px,calc(100svh - 58px));display:flex;flex-direction:column;justify-content:flex-end}.hero-in{position:relative;inset:auto;padding-top:120px}.hero h1{font-size:clamp(60px,19vw,96px)}
  .hero .sub p{font-size:15px}.cap{display:none}
  .bbar{grid-template-columns:1fr 1fr;border-radius:18px}.bf{padding:8px 12px}
  .bbar .bf:nth-child(odd)::before{display:none}
@@ -528,7 +534,7 @@ canvas.conf{position:fixed;inset:0;z-index:170;pointer-events:none;width:100%;he
 }
 picture{display:contents}.drawer:not(.on){box-shadow:none}
 /* touch screens: no live blur while scrolling */
-@media (hover:none){.nav:not(.over){background:rgba(244,238,227,.97)}.nav,.wl div,.facts span,.ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.facts span{background:rgba(27,32,16,.42)}}
+@media (hover:none){.nav:not(.over){background:var(--cream)}.nav,.wl div,.facts span,.ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.facts span{background:rgba(27,32,16,.42)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}}
 </style>
 </head>
@@ -592,7 +598,7 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
 
  <section class="sec" id="cabins" style="padding-top:0">
   <div class="wrap">
-   <div class="head"><div><span class="k eb rv"><svg class="sym" viewBox="0 0 130.6 200.0" aria-hidden="true"><use href="#c-chev"/></svg>Choose your outpost</span><h2 class="rv d1">Three cabins, <em>three wildernesses.</em></h2></div><p class="rv d2 mute">Open hillside, deep woodland or the forest canopy. Hover to step inside.</p></div>
+   <div class="head"><div><span class="k eb rv"><svg class="sym" viewBox="0 0 130.6 200.0" aria-hidden="true"><use href="#c-chev"/></svg>Choose your outpost</span><h2 class="rv d1">Three cabins, <em>three wildernesses.</em></h2></div><p class="rv d2 mute">Open hillside, deep woodland or the forest canopy. <span class="hv">Hover</span><span class="tp">Tap</span> to step inside.</p></div>
    <div class="cabs" id="cabs"></div>
   </div>
  </section>
@@ -628,7 +634,7 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
 
  <section class="sec rh" id="roundhouse">
   <div class="wrap rhg">
-   <figure class="rv" style="margin:0"><div class="rhpic"><img data-k="h38" alt="The fire bowl outside Hopi" style="width:100%;height:100%;object-fit:cover"></div><figcaption class="k" style="opacity:.6;margin-top:14px;text-align:center">Fire pit evenings in the valley</figcaption></figure>
+   <figure class="rv" style="margin:0"><div class="rhpic"><img data-k="h38" alt="A fire pit evening at Cove Valley" style="width:100%;height:100%;object-fit:cover"></div><figcaption class="k" style="opacity:.6;margin-top:14px;text-align:center">Fire pit evenings in the valley</figcaption></figure>
    <div>
     <span class="k eb"><svg class="sym" viewBox="0 0 200.0 197.9" aria-hidden="true"><use href="#c-ring"/></svg>Wellness &amp; the Roundhouse</span>
     <h2 class="rv">Gather <em>in the round.</em></h2>
@@ -656,7 +662,7 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
  <section style="padding-bottom:clamp(70px,9vw,140px)">
   <div class="wrap head"><div><span class="k eb"><svg class="sym" viewBox="0 0 200.0 196.4" aria-hidden="true"><use href="#c-dots"/></svg>Follow our adventures</span><h2>Life <em>in the valley.</em></h2></div><a class="lnk" href="https://www.instagram.com/covevalley/">@covevalley on Instagram →</a></div>
   <div class="strip" id="strip"></div>
-  <div class="wrap"><div class="press"><span class="k" style="color:var(--brown)">As seen in</span><span style="font-family:var(--serif)">House &amp; Garden</span><span style="font:800 32px var(--sans)">i</span><span style="font-family:Georgia,serif;font-weight:700">The Times</span><span style="font:600 19px var(--sans);letter-spacing:.12em;text-transform:uppercase">Rewilding Britain</span></div></div>
+  <div class="wrap"><div class="press"><span class="k" style="color:var(--brown)">As seen in</span><span style="font-family:var(--serif)">House &amp; Garden</span><span style="font:800 26px var(--sans)">i<span style="font-weight:500;font-size:.62em;margin-left:4px">news</span></span><span style="font-family:Georgia,serif;font-weight:700">The Times</span><span style="font:600 19px var(--sans);letter-spacing:.12em;text-transform:uppercase">Rewilding Britain</span><span class="award"><b>Silver</b>Devon Tourism Awards 2026–27</span></div></div>
  </section>
 
  <section class="sec gift" id="gift">
@@ -665,7 +671,7 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
    <div>
     <span class="k eb" style="color:var(--sand)"><svg class="sym" viewBox="0 0 200.0 193.8" aria-hidden="true"><use href="#c-star"/></svg>Gift cards</span>
     <h2 class="rv">Give someone <em>the wild.</em></h2>
-    <p class="rv d1" style="opacity:.85;margin-top:16px">A stay in the valley for birthdays, anniversaries or just because.</p>
+    <p class="rv d1" style="opacity:.85;margin-top:16px">A stay in the valley for birthdays, anniversaries or just because. Valid for 12 months.</p>
     <div class="amts rv d2" id="amts"></div>
     <button class="btn cr rv d3" data-toast="In the full build this goes straight to the gift card checkout.">Buy a gift card</button>
    </div>
@@ -692,8 +698,8 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
  </div>
  <section class="sec" style="padding-top:clamp(60px,7vw,100px)">
   <div class="wrap pcols">
-   <article class="pc rv" id="dogs"><div class="ph"><img data-k="u82" alt="Guests on Ukai's deck"></div><div><span class="k eb"><svg class="sym" viewBox="0 0 200.0 193.8" aria-hidden="true"><use href="#c-star"/></svg>Bringing your dog?</span><h3>One well-behaved dog, in Ukai or Chatan</h3><ul><li>£30 per stay. Add your dog when you book. Dog T&amp;Cs apply.</li><li>Hopi is dog-free.</li><li>We provide bowls, a bed, a blanket, a towel and poo bags. Bring a lead and food.</li><li>Dogs stay on a lead at all times outside the cabin, never in the animal enclosure, and on the dog-friendly routes shown on your cabin map.</li><li>Dogs can’t be left alone in the cabin.</li><li>Ukai’s deck is fully dog-proof, and Chatan has an enclosed balcony.</li></ul></div></article>
-   <article class="pc rv d1" id="kids"><div class="ph"><img data-k="c21" alt="Chatan's living room"></div><div><span class="k eb"><svg class="sym" viewBox="0 0 130.6 200.0" aria-hidden="true"><use href="#c-chev"/></svg>Little wildlings</span><h3>Children of all ages are welcome</h3><ul><li>Chatan sleeps two adults and up to two children.</li><li>Hopi and Ukai sleep two adults and one child.</li><li>A travel cot or roll-up bed is provided.</li><li>Supplement: £35 for a baby or £50 for a child. Children T&amp;Cs apply.</li></ul></div></article>
+   <article class="pc rv" id="dogs"><div class="ph"><img data-k="u82" alt="Guests on Ukai's deck"></div><div><span class="k eb"><svg class="sym" viewBox="0 0 200.0 193.8" aria-hidden="true"><use href="#c-star"/></svg>Bringing your dog?</span><h3>One well-behaved dog, in Ukai or Chatan</h3><ul><li>£30 per stay. Add your dog when you book. Dog T&amp;Cs apply.</li><li>Hopi is dog-free.</li><li>A bowl, a blanket, poo bags and a treat are waiting. Bring a lead, food and your dog’s bed.</li><li>Dogs stay on a lead at all times outside, out of the animal enclosure and away from the wood-fired bath and fire pit. Your cabin map shows the dog-friendly woodland walk and a longer circular walk round the valley.</li><li>Dogs can’t be left alone in the cabin.</li><li>Ukai’s deck is fully dog-proof, and Chatan has an enclosed balcony.</li></ul></div></article>
+   <article class="pc rv d1" id="kids"><div class="ph"><img data-k="c21" alt="Chatan's living room"></div><div><span class="k eb"><svg class="sym" viewBox="0 0 130.6 200.0" aria-hidden="true"><use href="#c-chev"/></svg>Little wildlings</span><h3>Children of all ages are welcome</h3><ul><li>Chatan sleeps two adults and up to two children.</li><li>Hopi and Ukai sleep two adults and one child.</li><li>A travel cot or roll-up bed is provided.</li><li>Supplement: £17.50 a night for a baby, or £50 per stay for a child. Children T&amp;Cs apply.</li></ul></div></article>
   </div>
  </section>
  <section class="sec" id="offer" style="padding-top:0">
@@ -714,7 +720,7 @@ picture{display:contents}.drawer:not(.on){box-shadow:none}
    <div><h3 style="font-size:clamp(32px,3.2vw,46px)">Letters from the valley</h3><p style="opacity:.7;margin-top:10px">Wildlife sightings, new dates and the occasional offer.</p><form class="nlf" id="nlf"><input type="email" placeholder="Your email" aria-label="Email" required><button class="btn cr sm">Sign up</button></form></div>
    <div><h4>Cabins</h4><ul><li><a href="#hopi">Hopi</a></li><li><a href="#ukai">Ukai</a></li><li><a href="#chatan">Chatan</a></li><li><a href="#home" data-to="gift">Gift cards</a></li></ul></div>
    <div><h4>Your stay</h4><ul><li><a href="#plan">Plan your stay</a></li><li><a href="#plan" data-to="dogs">Dog-friendly stays</a></li><li><a href="#plan" data-to="kids">Family stays</a></li><li><a href="#plan" data-to="faq">FAQs</a></li></ul></div>
-   <div><h4>Say hello</h4><ul><li><a href="mailto:info@covevalley.co.uk">info@covevalley.co.uk</a></li><li>Cove, Devon</li><li><a href="https://www.instagram.com/covevalley/">Instagram</a></li><li><a href="#home" data-to="roundhouse">The Roundhouse</a></li></ul></div>
+   <div><h4>Say hello</h4><ul><li><a href="mailto:info@covevalley.co.uk">info@covevalley.co.uk</a></li><li><a href="tel:+447912692559">07912 692559</a></li><li>Cove, Devon</li><li><a href="https://www.instagram.com/covevalley/">Instagram</a></li><li><a href="#home" data-to="roundhouse">The Roundhouse</a></li></ul></div>
   </div>
   <i class="logo-m bigwm" aria-hidden="true"></i>
   <div class="fb"><span>© 2026 Cove Valley · Photography from Cove Valley’s own shoots</span><funnal-badge></funnal-badge></div>
@@ -767,29 +773,29 @@ const gbp=n=>'£'+(Math.round(n*100)/100).toLocaleString('en-GB',{minimumFractio
 const CAB={
  hopi:{name:'Hopi',sym:'sunrise',where:'Open hillside',tag:'A hillside cabin with sunset views over the Exe Valley, its own sauna and a wood-fired outdoor bath.',
   wd:245,we:270,adults:2,kids:1,dogs:false,park:'50m',level:'All on one level',hero:'h37',alt:'h31',card:'h13',
-  intro:'Hopi sits high on the hillside above the Exe Valley, facing the sunset. Inside there’s a king-size bed, a wood-burning stove and a fully equipped kitchen, and the cabin opens straight onto a covered veranda with rocking chairs, a dining table and the outdoor bath.',
-  more:'Hopi is the only cabin with its own barrel sauna, included in your stay. Heat up, plunge into the outdoor bath, then watch the light go gold over the valley. Everything is on one level and you can park right behind the cabin.',
+  intro:'Hopi sits high on the hillside above the Exe Valley, facing the sunset. Inside there’s a king-size bed, a wood-burning stove and a fully equipped kitchen, and the cabin opens straight onto a veranda with rocking chairs, a dining table and the outdoor bath.',
+  more:'Hopi is the only cabin with its own private sauna. Heat up, plunge into the outdoor bath, then watch the light go gold over the valley. Everything is on one level and you can park right behind the cabin.',
   gal:['h33','a6','h13','h31','a18','h17','h21','h35','a14','h23','h15','a5','h38','h22','h20','a7','cat1','cat31'],
-  sig:{img:'a6',eb:'New at Hopi',h:'Sauna, cold dip, <em>sunset.</em>',p:'Your own barrel sauna is a few steps from the door and included in every stay. The wood-fired tub on the veranda doubles as a cold plunge, or light it for a hot soak under the stars.'},
-  day:[['3.30pm','Arrive','We meet you and show you up the hill. Park right behind the cabin.'],['5pm','Light the sauna','Heat up in the barrel sauna, then cool off in the outdoor bath.'],['Sunset','Golden hour','Rocking chairs on the veranda, facing west over the Exe Valley.'],['Night','Stove on','A king-size bed and the wood-burner ticking over.'],['Morning','Slow start','Coffee on the deck before the 10.30am check out.']],
+  sig:{img:'a6',eb:'Only at Hopi',h:'Sauna, cold dip, <em>sunset.</em>',p:'Your private sauna is a few steps from the door. Heat up, take a cold dip, then light the wood-fired tub on the deck for a hot soak under the stars.'},
+  day:[['3.30pm','Arrive','We meet you and show you up the hill. Park right behind the cabin.'],['5pm','Light the sauna','Heat up in your private sauna, then take a cold dip.'],['Sunset','Golden hour','Rocking chairs on the veranda and sunset views over the Exe Valley.'],['Night','Stove on','A king-size bed and the wood-burner ticking over.'],['Morning','Slow start','Coffee on the deck before the 10.30am check out.']],
   amen:['King-size bed','Wood-burning stove','Wood-fired tub','Private sauna','BBQ','Wi-Fi','Tea & coffee','Olive oil, salt & pepper','Firewood','Yoga mat','Private bathroom','Toiletries','Picnic basket','Radio','Books & games'],
   quote:'Exceeded all expectations.',qby:'Hopi guest'},
  ukai:{name:'Ukai',sym:'bswim',where:'Deep woodland',tag:'Dark, atmospheric and deeply romantic. A woodland cabin with a wood-fired bath by the stream.',
-  wd:245,we:270,adults:2,kids:1,dogs:true,park:'150m',level:'Raised cabin with a deck',hero:'u57',alt:'u64',card:'u42',
+  wd:245,we:270,adults:2,kids:1,dogs:true,park:'150m',level:'Private deck',hero:'u57',alt:'u64',card:'u42',
   intro:'Ukai sits among the ferns on the edge of the Exe Valley, with the trees closing in and only the sound of the nearby stream for company. Inside it’s warm textures, antiques and a big sofa; outside there’s a private deck and a separate wooden platform for the bath.',
   more:'It’s a cabin that asks nothing of you except to be present. Light the chiminea, run the wood-fired bath and listen to the stream. Ukai’s deck is fully dog-proof, and it sits right on the dog-friendly woodland walk.',
   gal:['u41','u64','u72','u57','u62','u82','u70','u77','u60','u74','u42'],
   sig:{img:'u64',eb:'The bath by the stream',h:'Soak to the sound <em>of water.</em>',p:'Ukai’s wood-fired bath sits on its own wooden platform among the trees. Light it in the afternoon and it’s ready by dusk.'},
-  day:[['3.30pm','Arrive','Park 150m away. There’s a wheelbarrow and torch for your bags.'],['4pm','Woodland walk','The dog-friendly woodland walk starts at the cabin.'],['Dusk','Light the bath','The wood-fired bath on its platform, the stream below.'],['Night','Chiminea','Backgammon by the stove, or the chiminea on the deck.'],['Morning','Deer at dawn','Watch the valley wake up before the 10.30am check out.']],
+  day:[['3.30pm','Arrive','Park 150m away. There’s a wheelbarrow and torch for your bags.'],['4pm','Woodland walk','The dog-friendly woodland walk starts at the cabin.'],['Dusk','Light the bath','The wood-fired bath on its platform, the stream below.'],['Night','Chiminea','Books and games by the stove, or the chiminea on the deck.'],['Morning','Slow start','Coffee on the deck as the valley wakes up, before the 10.30am check out.']],
   amen:['King-size bed','Wood-burning stove','Outdoor chiminea','Wood-fired tub','Wi-Fi','Tea & coffee','Firewood','Yoga mat','Private bathroom','Toiletries','Picnic basket','Radio','Books & games'],
   quote:'Beautifully designed with everything you could ever need.',qby:'Ukai guest'},
  chatan:{name:'Chatan',sym:'swallow',where:'Forest canopy',tag:'Our treehouse, high in the canopy, with two floors and an enclosed balcony.',
   wd:260,we:280,adults:2,kids:2,dogs:true,park:'250m',level:'Two floors',hero:'e33',alt:'c21',card:'c0',
-  intro:'Chatan is our two-storey treehouse, the most spacious of the three, set high among ancient beeches. Open-plan living and kitchen spreads across two floors, with views over the woods where red deer and owls keep you company.',
-  more:'Part treehouse, part sanctuary. There’s a sun-trapped balcony for morning coffee and a wood-fired bath up in the canopy. It sleeps two adults and two children, and dogs are welcome on the enclosed balcony.',
+  intro:'Chatan is our two-storey treehouse, the most spacious of the three, high in the forest canopy. Open-plan living and kitchen spreads across two floors, with views over the woods where red deer and owls keep you company.',
+  more:'Part treehouse, part sanctuary. There’s a sun-trapped balcony for morning coffee and a wood-fired bath up in the canopy. It sleeps two adults and two children, and the enclosed balcony means your dog can take in the treetops safely.',
   gal:['c3','c21','c17','c13','c20','c24','c6','c12','c16','c27','e36','c9','c5','c19','c8'],
-  sig:{img:'c6',eb:'Up in the canopy',h:'A house <em>in the trees.</em>',p:'Chatan stands high among ancient beeches, with a sun-trapped balcony for morning coffee and a wood-fired bath up in the canopy. Light it at dusk and soak as the owls start up.'},
-  day:[['3.30pm','Arrive','Park around 250m away, with a wheelbarrow and torch waiting.'],['5pm','Fire bowl','Cook over the fire bowl in front of the treehouse.'],['Dusk','Canopy bath','Soak on the balcony as the owls start up.'],['Night','Two floors','Kids tucked up upstairs, the stove lit below.'],['Morning','Sun-trap balcony','Coffee in the morning sun before the 10.30am check out.']],
+  sig:{img:'c6',eb:'Up in the canopy',h:'A house <em>in the trees.</em>',p:'Chatan stands high in the canopy, with a sun-trapped balcony for morning coffee and a wood-fired bath up in the canopy. Light it at dusk and soak as the owls start up.'},
+  day:[['3.30pm','Arrive','Park around 250m away, with a wheelbarrow and torch waiting.'],['5pm','BBQ','Fire up the BBQ and watch for red deer moving through the trees.'],['Dusk','Canopy bath','Soak on the balcony as the owls start up.'],['Night','Two floors','Kids tucked up upstairs, the stove lit below.'],['Morning','Sun-trap balcony','Coffee in the morning sun before the 10.30am check out.']],
   amen:['King-size bed','Wood-burning stove','Wood-fired tub','BBQ','Wi-Fi','Tea & coffee','Olive oil, salt & pepper','Firewood','Yoga mat','Private bathroom','Toiletries','Picnic basket','Radio','Books & games'],
   quote:'',qby:''}};
 const AIC={'King-size bed':'bed','Wood-burning stove':'flame','Wood-fired tub':'tub','Private sauna':'sauna','BBQ':'bbq','Wi-Fi':'wifi','Tea & coffee':'cup','Olive oil, salt & pepper':'oil','Firewood':'logs','Yoga mat':'mat','Private bathroom':'door','Toiletries':'soap','Picnic basket':'basket','Radio':'radio','Books & games':'book','Outdoor chiminea':'chiminea'};
@@ -834,7 +840,7 @@ function compare(){const ok=k=>(!fOn.dog||CAB[k].dogs)&&(!fOn.kids2||CAB[k].kids
  $('#match').innerHTML=!any?'':m.length?`Your match: <b>${m.map(k=>CAB[k].name).join(' or ')}</b>`:'No single cabin ticks every box. Hopi has the sauna but no dogs, and only Chatan sleeps two children.'}
 $$('.fbtn').forEach(b=>b.onclick=()=>{fOn[b.dataset.f]=!fOn[b.dataset.f];b.setAttribute('aria-pressed',fOn[b.dataset.f]);S.pop();compare()});
 
-$('#wl').innerHTML=[['bigdeer','Red deer'],['bswim','Beavers'],['heron','Herons'],['swallow','50+ bird species'],['boar','Pigs & Longhorns'],['hare','Hares']].map(([s,l])=>`<div>${sym(s)}<span>${l}</span></div>`).join('');
+$('#wl').innerHTML=[['bigdeer','Red deer'],['bswim','Beavers'],['heron','Night herons'],['swallow','50+ bird species'],['boar','Iron Age pigs & Longhorns'],['hare','Hares']].map(([s,l])=>`<div>${sym(s)}<span>${l}</span></div>`).join('');
 
 /* map */
 {const pins=[['hopi',27,36,'Hopi'],['ukai',66,63,'Ukai'],['chatan',55,27,'Chatan'],['rh',38,62,'Roundhouse'],['car',82,40,'Parking']];
@@ -856,7 +862,7 @@ $('#amts').innerHTML=[100,250,500].map(a=>`<button class="amt" data-a="${a}" ari
 $$('.amt').forEach(b=>b.onclick=()=>{$$('.amt').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#gcv').textContent=b.dataset.a?'£'+b.dataset.a:'£ your choice';S.pop()});
 
 /* FAQ (from the FAQ page) */
-const FAQ=[['What is the minimum stay?','Two nights, or three nights over bank holidays.'],['What do I need to bring?','Nothing essential. Bedding, a fully equipped kitchen and a bathroom are all ready, plus a welcome pack with basics like bread, butter and milk for late arrivals.'],['What time is check-in and check-out?','Check in is from 3.30pm and check out is before 10.30am. Please give us your arrival time when you book so the site manager can meet you and take you to your cabin.'],['Can I drive right up to the cabin?','A new track means parking is now within 250m of every cabin: 50m for Hopi, 150m for Ukai and around 250m for Chatan. Please drive slowly to protect the wildlife.'],['Can I bring my dog?','Yes, one well-behaved dog in Chatan or Ukai, but not in Hopi. Add your dog when you book. It’s £30 per stay and our dog T&Cs apply.'],['Do dogs need to be on a lead?','Yes, at all times outside the cabin. The valley is home to Longhorn cattle, pigs, red deer, beavers and ground-nesting birds. Dogs aren’t allowed in the animal enclosure and should stay on the dog-friendly routes shown on your cabin map.'],['Can I leave my dog in the cabin?','No. Dogs must never be left unattended.'],['What do you provide for dogs?','Bowls, a bed, a blanket, a towel and poo bags. Please bring a lead and food.'],['Are children welcome?','Yes, children of all ages. Chatan sleeps two adults and up to two children; Hopi and Ukai sleep two adults and one child. There’s a £35 baby or £50 child supplement, and our Children T&Cs apply.'],['Do the cabins have electricity and Wi-Fi?','Yes to both. Please be mindful of usage and turn lights off when you leave a room.'],['Do I need a car?','A car is easiest. The nearest station is Tiverton Parkway, with regular trains to Bristol and London Paddington, and we can recommend taxi firms for the short drive.'],['Do I need to pay in full when I book?','For stays more than 35 days away, only a 30% deposit is needed.']];
+const FAQ=[['What is the minimum stay?','Two nights, or three nights over bank holidays.'],['What do I need to bring?','Nothing essential. Bedding, a fully equipped kitchen and a bathroom are all ready, plus a welcome pack with basics like bread, butter and milk for late arrivals.'],['What time is check-in and check-out?','Check in is from 3.30pm and check out is before 10.30am. Please give us your arrival time when you book so the site manager can meet you and take you to your cabin.'],['Can I drive right up to the cabin?','A new track means parking is now within 250m of every cabin: 50m for Hopi, 150m for Ukai and around 250m for Chatan. Please drive slowly to protect the wildlife.'],['Can I bring my dog?','Yes, one well-behaved dog in Chatan or Ukai, but not in Hopi. Add your dog when you book. It’s £30 per stay and our dog T&Cs apply.'],['Do dogs need to be on a lead?','Yes, at all times outside the cabin. The valley is home to Longhorn cattle, Iron Age pigs, red deer, beavers and ground-nesting birds. Dogs aren’t allowed in the animal enclosure, and the map in your cabin shows the dog-friendly woodland walk and a longer circular walk round the valley.'],['Can I leave my dog in the cabin?','No. Dogs must never be left unattended.'],['What do you provide for dogs?','A bowl, a blanket, poo bags and a treat. Please bring a lead, food and your dog’s bed.'],['Are children welcome?','Yes, children of all ages. Chatan sleeps two adults and up to two children; Hopi and Ukai sleep two adults and one child. There’s a supplement of £17.50 a night for a baby or £50 per stay for a child, and our Children T&Cs apply.'],['Do the cabins have electricity and Wi-Fi?','Yes to both. Please be mindful of usage and turn lights off when you leave a room.'],['Do I need a car?','A car is easiest. The nearest station is Tiverton Parkway, with regular trains to Bristol and London Paddington, and we can recommend taxi firms for the short drive.'],['Do I need to pay in full when I book?','For stays more than 35 days away, only a 30% deposit is needed.']];
 $('#faq').innerHTML=FAQ.map(([q,a],i)=>`<div class="fq"><button aria-expanded="false" aria-controls="fa${i}">${q}${ic('plus')}</button><div class="a" id="fa${i}"><div><p>${a}</p></div></div></div>`).join('');
 $$('.fq button').forEach(b=>b.onclick=()=>{const f=b.parentElement,o=!f.classList.contains('open');f.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
 
@@ -873,13 +879,14 @@ const valentine=d=>{const v=new Date(d.getFullYear(),1,14);return Math.abs(d-v)<
 const winterSun=(n,ns)=>{const m=n.getMonth();return n.getDay()===0&&m<=2&&n<=new Date(2027,2,31)&&!valentine(n)&&ns.some(x=>+x===+addD(n,-1))&&ns.some(x=>+x===+addD(n,-2))};
 function quote(){const c=CAB[B.cab],ns=nightsOf();if(!ns.length)return null;let wd=0,we=0,sub=0,offer=0;
  ns.forEach(n=>{const r=isWE(n)?c.we:c.wd;isWE(n)?we++:wd++;sub+=r;if(winterSun(n,ns))offer+=r-50});
- const sup=B.bb*35+B.ch*50,dog=B.dog&&c.dogs?30:0;let code=CODES[B.code],disc=0,clash='';
+ const sup=B.bb*17.5*ns.length+B.ch*50,dog=B.dog&&c.dogs?30:0;let code=CODES[B.code],disc=0,clash='';
  if(code){disc=code.t==='pct'?(sub)*code.v/100:code.t==='gbp'?Math.min(code.v,sub):0;
   if(offer&&code){if(offer>=disc){clash=`${code.c} can’t be combined with the winter offer, so we’ve applied the better saving.`;code=null;disc=0}else{clash='The winter offer can’t be combined with your code, so we’ve applied the better saving.';offer=0}}}
  const total=sub-offer-disc+sup+dog,lead=Math.round((B.in-TODAY)/864e5),dep=lead>35?Math.round(total*.3*100)/100:total;
  return{n:ns.length,wd,we,c,sub,offer,code,disc,sup,dog,total,dep,lead,clash,min:minStay()}}
 function cabinValid(k){const c=CAB[k];if(B.ch+B.bb>c.kids){B.ch=Math.min(B.ch,c.kids);B.bb=Math.min(B.bb,c.kids-B.ch)}if(!c.dogs)B.dog=false}
-let bkRO,bkEl,lastOn;function fitBk(){const el=$('#bk');if(!el)return;if(el!==bkEl&&window.ResizeObserver){bkRO&&bkRO.disconnect();bkRO=new ResizeObserver(fitBk);bkRO.observe(el);bkEl=el}if(!el.offsetHeight)return;el.style.setProperty('--bkTop',Math.min(136,innerHeight-el.offsetHeight-16)+'px')}
+let bkRO,bkEl,lastOn;function subFade(w){if(!w)return;const m=w.scrollWidth-w.clientWidth;tg(w,'fl',w.scrollLeft>4);tg(w,'fr',m>4&&w.scrollLeft<m-4)}
+function fitBk(){const el=$('#bk');if(!el)return;if(el!==bkEl&&window.ResizeObserver){bkRO&&bkRO.disconnect();bkRO=new ResizeObserver(fitBk);bkRO.observe(el);bkEl=el}if(!el.offsetHeight)return;tg(el,'nostick',el.offsetHeight>innerHeight-152)}
 function renderBook(){const el=$('#bk');if(!el)return;const c=CAB[B.cab],q=quote(),y=B.view.getFullYear(),m=B.view.getMonth();
  const first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
  let g='MTWTFSS'.split('').map(d=>`<span class="dw">${d}</span>`).join('')+'<span></span>'.repeat(off);
@@ -892,13 +899,13 @@ function renderBook(){const el=$('#bk');if(!el)return;const c=CAB[B.cab],q=quote
  <div class="rates">${gbp(c.wd)} Sun–Thu · ${gbp(c.we)} Fri &amp; Sat · 2-night minimum</div>
  <div class="dates"><button class="${B.pick==='in'?'act':''}" data-pick="in"><small>Arrive · 3.30pm</small>${fmt(B.in)}</button><button class="${B.pick==='out'?'act':''}" data-pick="out"><small>Leave · 10.30am</small>${fmt(B.out)}</button></div>
  ${showCal?`<div class="cal"><div class="cal-h"><button data-m="-1" aria-label="Previous month" ${prevOk?'':'disabled'}>${ic('l')}</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button data-m="1" aria-label="Next month">${ic('r')}</button></div><div class="cg">${g}</div><p class="calnote"><span><i></i>£50 winter Sunday</span><span>Availability shown is sample data</span></p></div>`:''}
- <div class="gx"><div>Adults<small>Up to 2</small><div class="stp"><button data-g="ad" data-v="-1" ${B.ad<=1?'disabled':''} aria-label="Fewer adults">${ic('minus')}</button><output>${B.ad}</output><button data-g="ad" data-v="1" ${B.ad>=2?'disabled':''} aria-label="More adults">${ic('plus')}</button></div></div><div>Children<small>£50 each</small><div class="stp"><button data-g="ch" data-v="-1" ${B.ch<=0?'disabled':''} aria-label="Fewer children">${ic('minus')}</button><output>${B.ch}</output><button data-g="ch" data-v="1" ${B.ch+B.bb>=c.kids?'disabled':''} aria-label="More children">${ic('plus')}</button></div></div><div>Babies<small>£35 · cot</small><div class="stp"><button data-g="bb" data-v="-1" ${B.bb<=0?'disabled':''} aria-label="Fewer babies">${ic('minus')}</button><output>${B.bb}</output><button data-g="bb" data-v="1" ${B.ch+B.bb>=c.kids?'disabled':''} aria-label="More babies">${ic('plus')}</button></div></div></div>
+ <div class="gx"><div>Adults<small>Up to 2</small><div class="stp"><button data-g="ad" data-v="-1" ${B.ad<=1?'disabled':''} aria-label="Fewer adults">${ic('minus')}</button><output>${B.ad}</output><button data-g="ad" data-v="1" ${B.ad>=2?'disabled':''} aria-label="More adults">${ic('plus')}</button></div></div><div>Children<small>£50/stay</small><div class="stp"><button data-g="ch" data-v="-1" ${B.ch<=0?'disabled':''} aria-label="Fewer children">${ic('minus')}</button><output>${B.ch}</output><button data-g="ch" data-v="1" ${B.ch+B.bb>=c.kids?'disabled':''} aria-label="More children">${ic('plus')}</button></div></div><div>Babies<small>£17.50/night</small><div class="stp"><button data-g="bb" data-v="-1" ${B.bb<=0?'disabled':''} aria-label="Fewer babies">${ic('minus')}</button><output>${B.bb}</output><button data-g="bb" data-v="1" ${B.ch+B.bb>=c.kids?'disabled':''} aria-label="More babies">${ic('plus')}</button></div></div></div>
  ${c.dogs?`<div class="grow"><div>Bringing your dog?<small>One dog · £30 per stay</small></div><span class="sw" role="switch" aria-checked="${B.dog}" tabindex="0" data-dog>${'<i class="tg"></i>'}</span></div>`:`<div class="nodog">${ic('nopet')} Hopi is dog-free. <a href="#ukai">Ukai</a> and <a href="#chatan">Chatan</a> welcome one dog.</div>`}
  ${B.code||B.codeOpen?`<form class="code" id="codeF"><input id="codeI" placeholder="Discount code" value="${B.code}" aria-label="Discount code"><button class="btn sm line">Apply</button></form>`:`<button class="codeq" type="button" data-codeq>Have a discount code?</button>`}
  <div class="sum">${q?`${q.wd?`<div><span>${gbp(c.wd)} × ${q.wd} weeknight${q.wd>1?'s':''}</span><span>${gbp(q.wd*c.wd)}</span></div>`:''}${q.we?`<div><span>${gbp(c.we)} × ${q.we} weekend night${q.we>1?'s':''}</span><span>${gbp(q.we*c.we)}</span></div>`:''}${q.offer?`<div class="sv"><span>Winter weekend · Sunday for £50</span><span>−${gbp(q.offer)}</span></div>`:''}${q.code?`<div class="sv"><span>${q.code.c} · ${q.code.l}</span><span>${q.code.t==='perk'?'Included':'−'+gbp(q.disc)}</span></div>`:''}${q.clash?`<div class="note">${q.clash}</div>`:''}${q.sup?`<div><span>Child &amp; baby supplement</span><span>${gbp(q.sup)}</span></div>`:''}${q.dog?`<div><span>Dog</span><span>${gbp(q.dog)}</span></div>`:''}
   <div class="tot"><span>Total</span><b>${gbp(q.total)}</b></div>${q.lead>35?`<div class="dep"><span>Due today (30% deposit)</span><span>${gbp(q.dep)}</span></div>`:'<div class="note">Paid in full at booking, as you’re arriving within 35 days.</div>'}`:`<div class="note">${B.in?'Now choose the day you leave.':'Choose your arrival day to see the price.'}</div>`}</div>
  <button class="btn" id="reserve" ${q?'':'disabled'}>${q?'Reserve '+c.name:'Choose your dates'}</button><p class="fine">You won’t be charged in this concept</p>`;
- fitBk();
+ fitBk();subFade($('.subnav .wrap'));
  const mb=$('#mbP');if(mb){mb.textContent=q?gbp(q.total):'from '+gbp(c.wd);$('#mbS').textContent=q?`${q.n} nights · ${c.name}`:`per night · ${c.name}`}}
 const fmt=d=>d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'Add date';
 document.addEventListener('click',e=>{const bk=e.target.closest('#bk');if(!bk)return;const t=e.target.closest('button,[data-dog]');if(!t)return;
@@ -969,7 +976,7 @@ function cabinPage(k){const c=CAB[k];B.cab=k;cabinValid(k);
     <div class="kn"><h4>${ic('key')}Check in &amp; out</h4><p>Arrive from 3.30pm and leave by 10.30am. Tell us your arrival time when you book and we’ll meet you.</p></div>
     <div class="kn"><h4>${ic('car')}Parking</h4><p>${k==='hopi'?'Park right behind the cabin, about 50m away.':`Park about ${c.park} from ${c.name}. A wheelbarrow and torch wait at the parking spot.`}</p></div>
     <div class="kn${c.dogs?'':' warn'}"><h4>${ic(c.dogs?'paw':'nopet')}Dogs</h4><p>${c.dogs?`One well-behaved dog, £30 per stay. ${k==='ukai'?'The deck is fully dog-proof and you’re on the dog-friendly woodland walk.':'Dogs can use the enclosed balcony.'} Dogs stay on a lead outside and can’t be left alone in the cabin.`:'Hopi is dog-free. Ukai and Chatan each welcome one dog.'}</p></div>
-    <div class="kn"><h4>${ic('child')}Children</h4><p>Sleeps two adults and ${c.kids>1?'up to two children':'one child'}. Travel cot or roll-up bed provided; £35 baby or £50 child supplement.</p></div>
+    <div class="kn"><h4>${ic('child')}Children</h4><p>Sleeps two adults and ${c.kids>1?'up to two children':'one child'}. Travel cot or roll-up bed provided. Supplement: £17.50 a night for a baby, £50 per stay for a child.</p></div>
     <div class="kn"><h4>${ic('moon')}Minimum stay</h4><p>Two nights, or three over bank holidays. Only a 30% deposit for stays more than 35 days away.</p></div>
     <div class="kn"><h4>${ic('train')}Getting here</h4><p>About 15 minutes from Tiverton Parkway, with trains to Bristol and London Paddington. A car is easiest.</p></div>
    </div></section>
@@ -1010,10 +1017,11 @@ function onScroll(){tick=false;const y=scrollY,vh=innerHeight,cab=cur&&CAB[cur],
  const par=$$('.view.on [data-par]').map(el=>{const r=el.parentElement.getBoundingClientRect();return r.bottom>0&&r.top<vh?[el.firstElementChild.tagName==='PICTURE'?el.firstElementChild.lastElementChild:el.firstElementChild,r.top*-el.dataset.par]:null}).filter(Boolean);
  let bar=false,on='';if(cab){const bk=$('#bk').getBoundingClientRect();bar=y>400&&(bk.top>vh||bk.bottom<0);['ov','gl','dy','in','gk'].forEach(s=>{const el=$('#s-'+s);if(el&&el.getBoundingClientRect().top<200)on=s})}
  tg(nav,'over',over);par.forEach(([el,t])=>el.style.transform=`translate3d(0,${t.toFixed(1)}px,0) scale(1.08)`);
- tg($('#mbar'),'on',bar);tg(document.body,'hasbar',!!cab&&innerWidth<=640);if(cab)$$('.subnav a[data-sec]').forEach(a=>tg(a,'on',a.dataset.sec===on));if(cab&&on!==lastOn){lastOn=on;const sa=$('.subnav a.on'),w=sa&&sa.parentElement;if(w&&w.scrollWidth>w.clientWidth)w.scrollTo({left:sa.offsetLeft-w.clientWidth/2+sa.offsetWidth/2,behavior:'smooth'})}
+ tg($('#mbar'),'on',bar);tg(document.body,'hasbar',!!cab&&innerWidth<=640);if(cab)$$('.subnav a[data-sec]').forEach(a=>tg(a,'on',a.dataset.sec===on));if(cab&&on!==lastOn){lastOn=on;const sa=$('.subnav a.on'),w=sa&&sa.parentElement;if(w&&w.scrollWidth>w.clientWidth){const l=sa.offsetLeft-w.offsetLeft,r=l+sa.offsetWidth,pad=48;let t=null;if(l<w.scrollLeft+pad)t=l-pad;else if(r>w.scrollLeft+w.clientWidth-pad)t=r-w.clientWidth+pad;if(t!==null)w.scrollTo({left:Math.max(0,t),behavior:'smooth'})}}
  const ft=$('.foot').getBoundingClientRect().top;tg($('#spinTab'),'on',spinReady&&!over&&ft>vh-80);lastY=y}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
-addEventListener('resize',()=>{fitBk();onScroll()});
+addEventListener('resize',()=>{fitBk();onScroll();subFade($('.subnav .wrap'))});
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.matches('.subnav .wrap'))subFade(e.target)},true);
 
 /* ===== discount wheel (prizes are placeholders for Cove Valley to set) ===== */
 const WHEEL=[{l:'10% off',c:'WILD10',t:'pct',v:10,w:28},{l:'Late checkout',c:'LATEWILD',t:'perk',v:0,w:14},{l:'5% off',c:'WILD5',t:'pct',v:5,w:20},{l:'£25 off',c:'FOREST25',t:'gbp',v:25,w:12},{l:'15% off',c:'WILD15',t:'pct',v:15,w:10},{l:'£10 off',c:'FOREST10',t:'gbp',v:10,w:12},{l:'20% off',c:'WILD20',t:'pct',v:20,w:2},{l:'10% off',c:'VALLEY10',t:'pct',v:10,w:2}];
