@@ -137,7 +137,7 @@
     var h = d.querySelector('#approach .fn-sh'); parts(show); levels();
     var lh = d.querySelector('#levels .fn-sh'); if (lh) lh.innerHTML = 'Two ways in <span>\u00b7 Start simple, or go big.</span>';
     if (h) h.innerHTML = 'How it goes <span>\u00b7 Four to six weeks.</span>';
-    var x = d.querySelector('.fn-svc-cta .fn-ghost'); if (x) { x.textContent = 'See it working'; x.setAttribute('href', '#showroom'); }
+    var x = d.querySelector('.fn-svc-cta .fn-ghost'); if (x) { x.textContent = 'See it working'; x.setAttribute('href', '#showroom'); x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tap('tab'); var hd = d.querySelector('header'); window.scrollTo({ top: show.getBoundingClientRect().top + window.pageYOffset - Math.max(100, Math.min(170, hd ? hd.offsetHeight + 16 : 0)), behavior: still ? 'auto' : 'smooth' }); }); }
     // the long versions these replace are only hidden once the short ones are in
     if (hi && details(hi)) d.documentElement.classList.add('cy');
   }

@@ -51,7 +51,7 @@
 .cy-c .cy-b{position:relative;z-index:2;margin-top:auto}
 .cy-a{flex:1;min-height:0;display:grid;align-items:center;padding:18px 0;transition:opacity .3s,scale .5s cubic-bezier(.2,.9,.25,1)}
 .cy-m{position:absolute;inset:88px 26px 84px;display:flex;align-items:center;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.25,1),visibility .35s}
-.cy-m p{margin:0;font-size:18px;line-height:1.5;letter-spacing:-.02em;color:var(--ink)}.cy-c3 .cy-m p{color:#fff}
+.cy-m p{margin:0;text-wrap:balance;font-size:18px;line-height:1.5;letter-spacing:-.02em;color:var(--ink)}.cy-c3 .cy-m p{color:#fff}
 .cy-c.on .cy-a{opacity:0;scale:.94}.cy-c.on .cy-m{opacity:1;visibility:visible;transform:none;transition-delay:.12s}
 .cy-a p{margin:0;letter-spacing:-.02em}
 .cy-q{padding:18px;border-radius:20px;background:var(--surf);box-shadow:0 24px 40px -26px rgba(60,40,30,.5)}
