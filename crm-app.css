@@ -342,5 +342,5 @@ html.ca-open,html.ca-open body{overflow:hidden!important;scrollbar-gutter:auto!i
 .jb0>div{gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -12px;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:12px}.ca .jb{flex:0 0 80%;scroll-snap-align:start;padding-bottom:14px}.jb:only-child{flex-basis:100%}.jp{height:230px}
 [data-t=trades] .ca-cd{min-height:168px}[data-t=trades] .mg .ch{background:var(--e)}[data-t=trades] .cwr .ce img{width:32px;height:32px}
 }
-[data-t=trades] .ca-sw i{background:color-mix(in srgb,var(--s) 42%,#0d1f18)!important;box-shadow:inset 0 0 0 2px var(--s)}
+[data-t=trades] .ca-sw i{background:var(--s);background:oklch(from var(--s) .43 calc(c*.95) h);box-shadow:0 0 0 2px var(--s)}
 @media (max-width:900px){[data-t=trades] .vq-b p b{font-size:25px;white-space:nowrap}}@media (max-width:389px){[data-t=trades] .vq-b p b{font-size:21px}[data-t=trades] .vq-p b{font-size:12px;letter-spacing:-.035em}[data-t=trades] .vq-p button{padding-inline:8px 4px!important}[data-t=trades] .vq-p img{width:calc(100% + 12px);margin-inline:-8px -4px}[data-t=trades] .vq-b .ca-b1{font-size:13.5px!important;padding:0 12px!important}}
