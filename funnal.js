@@ -1530,6 +1530,9 @@
           } catch (e) {}
         }, 140);
       };
+      // a link from a service page (/contact?service=crm) opens with that service picked. It can still be changed
+      const from = (/[?&]service=(website|crm|brand|social)/i.exec(location.search) || [])[1];
+      if (from && !bp) pickCat(chips.findIndex((c) => c.textContent.toLowerCase().indexOf(from.toLowerCase()) > -1));
     }
     // ---------- the quiz ----------
     if (!root) return;

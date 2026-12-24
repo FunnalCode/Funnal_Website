@@ -44,7 +44,7 @@
   var me = (d.currentScript && d.currentScript.src || '').replace(/[^/]*$/, ''), ld;
   function load() { return ld || (ld = new Promise(function (ok, no) { var x = d.createElement('script'); x.src = me + 'crm-app.min.js'; x.onload = ok; x.onerror = no; d.head.appendChild(x); })); }
   function app(o) { load().then(function () { window.FnlCRM.open(o); }, function () { location.href = '/crm-systems-demo?b=' + o.b; }); }
-  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href$="/crm-systems-demo"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); app({ b: 'trades', v: 'today', from: a.getBoundingClientRect() }); });
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href$="/crm-systems-demo"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); app({ b: 'trades', v: 'today', from: a.getBoundingClientRect(), back: a }); });
 
   function hero() {
     var z = d.querySelector('.fn-svc-viz'); if (!z || z.classList.contains('cx-hero')) return;
@@ -72,7 +72,7 @@
     var start = function () { load().then(function () { if (busy || lv.firstChild) return; window.FnlCRM.preview(lv, { b: S[si][0] }); window.FnlCRM.onclose = function () { busy = false; if (vis) start(); }; next(); }, function () {}); };
     var next = function () { clearTimeout(tm); if (!auto) return; tm = setTimeout(function () { if (vis && !busy && !d.hidden) { n = (n + 1) % TOUR.length; si = TOUR[n][0]; paint(); window.FnlCRM.show(S[si][0], TOUR[n][1]); } next(); }, TOUR[n][2]); };
     Array.prototype.forEach.call(sb, function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tm); si = i; paint(); if (window.FnlCRM) window.FnlCRM.show(S[i][0], 'today'); }); });
-    var launch = function () { var r = st.getBoundingClientRect(); busy = true; app({ b: S[si][0], v: 'today', from: r }); };
+    var launch = function () { var r = st.getBoundingClientRect(); busy = true; app({ b: S[si][0], v: 'today', from: r, back: go }); };
     window.addEventListener('resize', slide); if (d.fonts && d.fonts.ready) d.fonts.ready.then(slide); go.addEventListener('click', launch); lv.addEventListener('click', launch); paint();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) start(); }, { rootMargin: '200px' }).observe(st); else { vis = true; start(); }
   }
@@ -90,12 +90,12 @@
       ['The right screen for everyone', 'Each person gets their own login and sees only what they need. The office sees every booking. The team sees today\u2019s jobs.', '<div class="cy-g">' + [['O', 'Owner'], ['A', 'Office'], ['T', 'Team']].map(function (x, i) { return '<p style="--i:' + i + '" class="w' + i + '"><u>' + x[0] + '</u>' + x[1] + '</p>'; }).join('') + '</div>'],
       ['Your business, in your pocket', 'It works on the phone you already have, wherever the job is.', '<div class="cy-f"><span></span><b>9:41</b>' + [['web', 'New enquiry'], ['ok', 'Quote accepted']].map(function (x, i) { return '<p style="--i:' + i + '"><i>' + svg(x[0]) + '</i>' + x[1] + '</p>'; }).join('') + '</div>']];
     var s = mk('parts', 'cy-p', head('parts', 'What it does', 'The busy work, done.') + '<div class="cy-r">' + C.map(function (c, i) {
-      return '<article class="cy-c cy-c' + i + '"><h3>' + c[0] + '</h3><div class="cy-a" aria-hidden="true">' + c[2] + '</div><div class="cy-m" id="cy-m' + i + '"><p>' + c[1] + '</p></div><button type="button" class="cy-b" aria-expanded="false" aria-controls="cy-m' + i + '"><span>Read more</span>' + pl + '</button></article>';
+      return '<article class="cy-c cy-c' + i + '"><h3>' + c[0] + '</h3><div class="cy-a" aria-hidden="true">' + c[2] + '</div><div class="cy-m" id="cy-m' + i + '"><p>' + c[1] + '</p></div><button type="button" class="cy-b" aria-expanded="false" aria-controls="cy-m' + i + '" aria-label="Read more: ' + c[0] + '"><span>Read more</span>' + pl + '</button></article>';
     }).join('') + '</div>');
     after.after(s);
     Array.prototype.forEach.call(s.querySelectorAll('.cy-c'), function (t) {
       var ok = false, b = t.querySelector('.cy-b'), n = t.querySelector('[data-t]');
-      b.addEventListener('click', function () { var o = !t.classList.contains('on'); t.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'Read more'; tap(o ? 'open' : 'close'); });
+      b.addEventListener('click', function () { var o = !t.classList.contains('on'); t.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'Read more'; b.setAttribute('aria-label', b.firstChild.textContent + ': ' + t.querySelector('h3').textContent); tap(o ? 'open' : 'close'); });
       seen(t, function (v) { if (!v || ok) return; ok = true; t.classList.add('go'); if (n) setTimeout(function () { count(n, 18400, gbp, 1100); }, 500); }, .4);
     });
     return s;
@@ -106,8 +106,8 @@
     Array.prototype.forEach.call(d.querySelectorAll('#levels .fn-pcard'), function (c, i) {
       var l = c.querySelector('.fn-inc'); if (!l || c.querySelector('.cy-b')) return; l = l.parentNode;
       var w = d.createElement('div'), b = d.createElement('button'); w.className = 'cy-x'; w.id = 'cy-x' + i; l.before(w); w.appendChild(l);
-      b.type = 'button'; b.className = 'cy-b'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', w.id); b.innerHTML = '<span>What\u2019s included</span>' + pl; w.before(b);
-      b.addEventListener('click', function () { var o = !c.classList.contains('on'); c.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'What\u2019s included'; tap(o ? 'open' : 'close'); });
+      b.type = 'button'; b.className = 'cy-b'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', w.id); b.innerHTML = '<span>What\u2019s included</span>' + pl; w.before(b); var nm = (c.querySelector('h3') || {}).textContent || '', lab = function () { b.setAttribute('aria-label', b.firstChild.textContent + ': ' + nm); }; lab();
+      b.addEventListener('click', function () { var o = !c.classList.contains('on'); c.classList.toggle('on', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Close' : 'What\u2019s included'; lab(); tap(o ? 'open' : 'close'); });
     });
   }
 
@@ -138,6 +138,9 @@
     var lh = d.querySelector('#levels .fn-sh'); if (lh) lh.innerHTML = 'Two ways in <span>\u00b7 Start simple, or go big.</span>';
     if (h) h.innerHTML = 'How it goes <span>\u00b7 Four to six weeks.</span>';
     var x = d.querySelector('.fn-svc-cta .fn-ghost'); if (x) { x.textContent = 'See it working'; x.setAttribute('href', '#showroom'); x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tap('tab'); var hd = d.querySelector('header'); window.scrollTo({ top: show.getBoundingClientRect().top + window.pageYOffset - Math.max(100, Math.min(170, hd ? hd.offsetHeight + 16 : 0)), behavior: still ? 'auto' : 'smooth' }); }); }
+    // the step numbers are for the eye; the names alone are read out. And the contact form opens with CRM Systems picked
+    Array.prototype.forEach.call(d.querySelectorAll('#approach [role=tab]'), function (b) { var w = b.querySelector('.fn-stp-t b'); if (w) b.setAttribute('aria-label', w.textContent.trim()); });
+    Array.prototype.forEach.call(d.querySelectorAll('main a[href$="/contact"]'), function (a) { a.setAttribute('href', a.getAttribute('href') + '?service=crm'); });
     // the long versions these replace are only hidden once the short ones are in
     if (hi && details(hi)) d.documentElement.classList.add('cy');
   }
