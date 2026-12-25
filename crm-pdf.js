@@ -114,7 +114,7 @@
   function sign(P, q, y, o) { // somewhere to sign, when there's space left on the page
     var b = H - 104; if (y > b - 34) return; var w = (W - 2 * M - 26) * .64; P.line(M, b, M + w, b, o.ink, .6); P.line(M + w + 26, b, W - M, b, o.ink, .6); P.t(M, b + 13, 'Signed, ' + q.who, 'r', 8.6, o.soft); P.t(M + w + 26, b + 13, 'Date', 'r', 8.6, o.soft);
   }
-  function foot(P, q, o) { P.pages.forEach(function (p, i) { var keep = P.pages; P.pages = keep.slice(0, i + 1); P.t(M, H - 36, q.name + (q.at ? ', ' + q.at : ''), 'r', 8.2, o.soft); P.t(W - M, H - 36, (keep.length > 1 ? 'Page ' + (i + 1) + ' of ' + keep.length + '. ' : '') + 'An example by Funnal, with made-up prices.', 'r', 8.2, o.soft, 'r'); P.pages = keep; }); }
+  function foot(P, q, o) { P.pages.forEach(function (p, i) { var keep = P.pages; P.pages = keep.slice(0, i + 1); P.t(M, H - 36, q.name + (q.at ? ', ' + (q.key === 'shops' ? q.at.toLowerCase() : q.at) : ''), 'r', 8.2, o.soft); P.t(W - M, H - 36, (keep.length > 1 ? 'Page ' + (i + 1) + ' of ' + keep.length + '. ' : '') + 'An example by Funnal, with made-up prices.', 'r', 8.2, o.soft, 'r'); P.pages = keep; }); }
   function pays(P, q, y, o) { // two parts, side by side, under a thin rule
     var w = (W - 2 * M - 26) / 2; q.pay.forEach(function (p, i) { var x = M + i * (w + 26); P.line(x, y, x + w, y, o.ink, .8); P.t(x, y + 19, p[0], 'r', 9.2, o.soft); P.t(x, y + 46, p[1], o.pf || 'd', o.pz || 20, o.ink, 0, o.tr || 0); }); return y + 62;
   }
