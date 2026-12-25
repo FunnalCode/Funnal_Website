@@ -81,7 +81,7 @@
   (function () { var t; try { t = localStorage.getItem('fnl-theme'); } catch (e) {} if (!document.documentElement.getAttribute('data-theme')) document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); })();
   function themeBtn() { return '<button type="button" class="cc-icon cc-theme" data-theme-tgl aria-label="Switch between light and dark mode" title="Light or dark mode">' + ICON.moon + ICON.sun + '</button>'; }
   function brand(c, big) {
-    return '<span class="cc-brand' + (big ? ' big' : '') + '"><a class="cc-fn" href="https://www.funnal.co.uk" target="_blank" rel="noopener" aria-label="Funnal">' + LOGO + '<b>Funnal</b></a>' +
+    return '<span class="cc-brand' + (big ? ' big' : '') + '"><span class="cc-fn">' + LOGO + '<b>Funnal</b></span>' +
       (c ? '<span class="cc-x" aria-hidden="true">×</span>' + (c.logo_url ? '<img class="cc-clogo" src="' + esc(c.logo_url) + '" alt="' + esc(c.name) + '">' : '<b class="cc-cname">' + esc(c.name) + '</b>') : '') + '</span>';
   }
   var SND = (function () {
