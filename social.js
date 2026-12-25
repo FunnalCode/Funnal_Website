@@ -1,7 +1,7 @@
-// Social Media Management page: reels in the hero, the wall of real posts, the working calendar and the package months.
+// Social Media Management page: reels in the hero, the wall of posts, a live demo of the real Content Calendar and the package months.
 // Loaded only on /social-media-management, and BEFORE funnal.min.js (it takes out the two old sections before they start).
 (function () {
-  var d = document, me = d.currentScript, B = (me && me.src || '').replace(/[^/]*$/, '') + 'assets/social/', BL = B.replace('social/', 'brand/logos/');
+  var d = document, me = d.currentScript, B = (me && me.src || '').replace(/[^/]*$/, '') + 'assets/social/';
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lean = (navigator.connection || {}).saveData, noPlay = still || lean;
   var $ = function (s, r) { return (r || d).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
   var el = function (h) { var t = d.createElement('div'); t.innerHTML = h; return t.firstElementChild; };
@@ -30,40 +30,40 @@
   /* ---- out with the old sections ---- */
   ['how', 'calendar'].forEach(function (id) { var s = d.getElementById(id); if (s) s.remove(); });
 
-  /* ---- hero: three phones, three real reels ---- */
+  /* ---- hero: three phones, three reels ---- */
   var viz = $('.fn-svc-viz');
   if (viz) {
-    viz.className += ' fn-viz-photo so-hero'; viz.setAttribute('aria-label', 'Three phones playing reels we made for The Wildflowers Company, S Walsh Illustrations and Funnal');
-    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('swalsh-1', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('funnal-2027', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('wildflowers', '', 1) + '</i></div>' +
+    viz.className += ' fn-viz-photo so-hero'; viz.setAttribute('aria-label', 'Three phones playing reels we made');
+    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('wrapped', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('bauble', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('carried', '', 1) + '</i></div>' +
       '<span class="so-pill so-pill-a"><b>' + ic('ok', 2.6) + '</b>Approved by you</span><span class="so-pill so-pill-b"><b>' + ic('heart', 2.200) + '</b>New follower</span>';
     wire(viz);
   }
   $$('.fn-svc-cta a').forEach(function (a) {
     if (a.getAttribute('href') === '/contact') a.href = GO;
-    if (a.getAttribute('href') === '#how') { a.href = '#posts'; a.textContent = 'See our best posts'; }
+    if (a.getAttribute('href') === '#how') { a.href = '#posts'; a.textContent = 'See our favourites'; }
   });
 
   /* ---- best posts ---- */
-  var W = 'The Wildflowers Company', S = 'S Walsh Illustrations', F = 'Fable & Bear', U = 'Funnal';
-  // k: client key, i: picture, v: clip, r: width / height, s: has a soundtrack of our own
+  // k: kind (r reel, c carousel, p post or story), n: title, i: picture, v: clip, w: clip for the wall, r: width / height, s: has a soundtrack of our own. No client names here (Sam, 25 Dec).
   var POSTS = [
-    { k: 'fu', n: U, i: 'p-occurelle', v: 'occurelle', w: 'occurelle-wall', r: .5633, t: 'Occurelle reel', to: '/work/occurelle', s: 1 },
-    { k: 'wf', n: W, i: 'wf-up', r: .8, t: 'Carousel' },
-    { k: 'sw', n: S, i: 'p-swalsh-1', v: 'swalsh-1', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
-    { k: 'wf', n: W, i: 'wf-dark', r: .5633, t: 'Reel cover' },
-    { k: 'fu', n: U, i: 'p-funnal-2027', v: 'funnal-2027', r: .5633, t: 'New year reel', to: '/crm-systems' },
-    { k: 'fb', n: F, i: 'p-fable', v: 'fable', r: .566, t: 'Before and after reel', to: '/work/fable-bear' },
-    { k: 'wf', n: W, i: 'wf-kitchen', r: .8, t: 'Carousel' },
-    { k: 'sw', n: S, i: 'sw-groom', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
-    { k: 'wf', n: W, i: 'p-wildflowers', v: 'wildflowers', r: .5633, t: 'Reel' },
-    { k: 'sw', n: S, i: 'p-swalsh-2', v: 'swalsh-2', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
-    { k: 'fb', n: F, i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' },
-    { k: 'wf', n: W, i: 'wf-bright', r: .5633, t: 'Reel cover' },
-    { k: 'sw', n: S, i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' }
+    { k: 'r', n: 'The year, wrapped', i: 'p-wrapped', v: 'wrapped', w: 'wrapped-wall', r: .5633, t: 'Reel' },
+    { k: 'r', n: 'It starts with one rose', i: 'p-carried', v: 'carried', r: .5633, t: 'Reel' },
+    { k: 'r', n: 'A website launch', i: 'p-occurelle', v: 'occurelle', w: 'occurelle-wall', r: .5633, t: 'Reel', to: '/work/occurelle', s: 1 },
+    { k: 'c', n: 'Look up', i: 'wf-up', r: .8, t: 'Carousel' },
+    { k: 'r', n: 'Now you\u2019re a bauble', i: 'p-bauble', v: 'bauble', r: .5633, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'p', n: 'Not just pastel', i: 'wf-dark', r: .5633, t: 'Reel cover' },
+    { k: 'r', n: 'New year. Clean system.', i: 'p-funnal-2027', v: 'funnal-2027', r: .5633, t: 'Reel', to: '/crm-systems' },
+    { k: 'c', n: 'Where it started', i: 'wf-kitchen', r: .8, t: 'Carousel' },
+    { k: 'r', n: 'The best guest', i: 'p-swalsh-2', v: 'swalsh-2', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'p', n: 'The groomsmen', i: 'sw-groom', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'Before and after', i: 'p-fable', v: 'fable', r: .566, t: 'Reel', to: '/work/fable-bear' },
+    { k: 'p', n: 'In full colour', i: 'wf-bright', r: .5633, t: 'Reel cover' },
+    { k: 'p', n: 'Six suits', i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
+    { k: 'p', n: 'On the grass', i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' }
   ];
-  var CHIPS = [['', 'All'], ['wf', 'Wildflowers'], ['sw', 'S Walsh'], ['fb', 'Fable & Bear'], ['fu', 'Funnal']];
+  var CHIPS = [['', 'All'], ['r', 'Reels'], ['c', 'Carousels'], ['p', 'Posts']];
   var hero = $('.fn-svc-hero'), inv = d.getElementById('investment');
-  var wall = el('<section class="fn-sec so-wall" id="posts" aria-labelledby="posts-h"><div class="fn-wrap so-hd"><h2 class="fn-sh" id="posts-h">Our best posts <span>\u00B7 Tap one to see it big.</span></h2>' +
+  var wall = el('<section class="fn-sec so-wall" id="posts" aria-labelledby="posts-h"><div class="fn-wrap so-hd"><h2 class="fn-sh" id="posts-h">A few favourites <span>\u00B7 Tap one to see it big.</span></h2>' +
     '<div class="so-bar"><div class="so-chips" role="group" aria-label="Show posts for">' + CHIPS.map(function (c, i) { return '<button type="button" data-k="' + c[0] + '" aria-pressed="' + (!i) + '">' + c[1].replace('&', '&amp;') + '</button>'; }).join('') + '</div>' +
     '<div class="so-ar"><button type="button" data-m="-1" aria-label="Back">' + ic('l', 2.200) + '</button><button type="button" data-m="1" aria-label="More posts">' + ic('r', 2.200) + '</button></div></div></div>' +
     '<div class="so-rail">' + POSTS.map(function (p, i) {
@@ -146,162 +146,33 @@
     if (still) end(); else { box.classList.add('so-out'); setTimeout(end, 220); }
   }
 
-  /* ---- the calendar ---- */
-  // each post: day in the 4-week block, picture, time, title, caption (two sentences), channels, clip, approved
-  var C = [
-    { k: 'wf', n: W, sn: 'Wildflowers', h: 'The Wildflowers Company', av: '<img src="' + B + 't/av-wf.webp" alt="">', alt: ['wf-alt1', 'wf-alt2'], who: 'Wildflowers', p: [
-      [0, 'wf-up', '18:30', 'Look up', 'A very good reason to look up. Greenery, roses and stocks, hung above the tables.', 'IG FB', 0, 1], [2, 'wf-kitchen', '12:00', 'Kitchen tables', 'Two months later, we set up shop on our kitchen tables. This is where it started.', 'IG FB', 0, 1], [4, 'wf-table', '19:00', 'Dear Santa', 'Centrepieces that fit in the van. It isn\u2019t much to ask.', 'IG TT', 'wildflowers', 1],
-      [7, 'wf-dark', '18:30', 'Not just pastel', 'Who said wedding flowers have to be pastel? Black roses, clematis and a bit of drama.', 'IG TT', 0, 0], [9, 'wf-ahead', '12:00', 'Look ahead', 'Look ahead. Two barrels, one wall of lights and a lot of flowers.', 'IG FB', 0, 0], [11, 'wf-amy', '18:00', 'Meet Amy', 'Amy left teaching in 2025 to go all in. Say hello.', 'IG FB', 0, 0],
-      [14, 'wf-bright', '18:30', 'In full colour', 'Garden roses and delphinium. All the colour, all at once.', 'IG FB', 0, 0], [16, 'wf-down', '12:00', 'Look down', 'Look down too. Bouquets, boxed up and ready to go.', 'IG FB', 0, 0], [18, 'wf-arch', '19:00', 'The arch', 'Peonies cheaper than the van. We can dream.', 'IG TT', 0, 0],
-      [21, 'wf-close', '18:30', 'After dark', 'Moody, but make it floral. Save this one for autumn.', 'IG FB', 0, 0], [23, 'wf-church', '12:00', 'Church flowers', 'Heating in every church, please. The flowers don\u2019t mind, but we do.', 'IG FB', 0, 0], [25, 'wf-rose', '18:00', 'One rose', 'One rose, no filter. That\u2019s the post.', 'IG FB', 0, 0]] },
-    { k: 'sw', n: S, sn: 'S Walsh', h: 'S Walsh Illustrations', av: '<img src="' + BL + 'swmono-nfc.svg" alt="">', alt: ['sw-alt1', 'sw-alt2'], who: 'S Walsh', p: [
-      [0, 'sw-sign', '18:00', 'How it works', 'Pop over for a quick pic. Enjoy the day, then collect your illustration.', 'IG FB', 0, 1], [2, 'sw-sunflowers', '12:30', 'Sunflowers', 'Every petal, painted. Sunflowers and lavender for a summer wedding.', 'IG TT', 'swalsh-1', 1], [4, 'sw-suits', '18:00', 'Six suits', 'Six suits, six characters. All painted by hand.', 'IG FB', 0, 1],
-      [8, 'sw-dog', '19:00', 'Best guest', 'The best guest of the day. Dogs are always welcome in the picture.', 'IG TT', 'swalsh-2', 0], [10, 'sw-friendly', '12:30', 'A reminder', 'A friendly reminder. What to know before you meet your live artist.', 'IG FB', 0, 0], [12, 'sw-lace', '18:00', 'The details', 'The details you spent months choosing. Now on paper for good.', 'IG FB', 0, 0],
-      [14, 'sw-table', '12:30', 'On the table', 'Place settings worth keeping. Illustrated menus, one for every guest.', 'IG FB', 0, 0], [16, 'sw-groom', '18:00', 'The lads', 'These are your groomsmen. The people beside you on the day, captured too.', 'IG FB', 0, 0], [19, 'sw-back', '19:00', 'Buttons', 'Buttons all the way down. Somebody counted them.', 'IG FB', 0, 0],
-      [21, 'sw-ties', '18:00', 'Matching ties', 'Matching ties deserve a portrait. Tag the one who lost his.', 'IG FB', 0, 0], [23, 'sw-roses', '12:30', 'The bouquet', 'Roses, drawn from the real thing. They won\u2019t wilt.', 'IG FB', 0, 0], [26, 'sw-linen', '18:00', 'Linen', 'A linen suit in watercolour. Zoom in on the creases.', 'IG FB', 0, 0]] }
-  ];
-  C.forEach(function (c) { c.p = c.p.map(function (a, i) { return { id: i, d: a[0], i: a[1], h: a[2], t: a[3], c: a[4], ch: a[5].split(' '), v: a[6], ok: !!a[7], alt: 0 }; }); });
-  // a block runs for four weeks from the first Monday of next month
-  var st = new Date(); st = new Date(st.getFullYear(), st.getMonth() + 1, 1, 12); while (st.getDay() !== 1) st.setDate(st.getDate() + 1);
-  var day = function (n) { var x = new Date(st); x.setDate(x.getDate() + n); return x; };
-  var MON = st.toLocaleDateString('en-GB', { month: 'long' }), long = function (n) { return day(n).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }, shortD = function (n) { return day(n).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
-  var b = 0, sel = 3, busy = 0, open = false;
-  var CH = { IG: ['Instagram', '#D3487A'], FB: ['Facebook', '#3B6FD8'], TT: ['TikTok', '#2A2F33'] };
-  var tags = function (p) { return p.ch.map(function (k) { return '<i style="--c:' + CH[k][1] + '" title="' + CH[k][0] + '">' + k + '</i>'; }).join(''); };
-
-  var cal = el('<section class="fn-wrap fn-sec so-cal" id="calendar" aria-labelledby="calendar-h"><h2 class="fn-sh" id="calendar-h">The Calendar <span>\u00B7 See it all before anyone else does.</span></h2>' +
-    '<p class="fn-lede">Real posts, sample month. Tap one and approve it.</p>' +
-    '<div class="so-app"><div class="so-top"><div class="so-br" role="group" aria-label="Whose calendar">' + C.map(function (c, i) { return '<button type="button" data-b="' + i + '" aria-pressed="' + (!i) + '"><span class="so-av so-av-' + c.k + '">' + c.av + '</span>' + c.sn + '</button>'; }).join('') + '</div>' +
-    '<div class="so-mo"><b>' + MON + '</b><span>Sample month</span></div>' +
-    '<div class="so-pr" role="status"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" pathLength="100"/></svg><span></span></div><button type="button" class="so-all">Approve all</button></div>' +
-    '<div class="so-2"><div class="so-gw"><div class="so-dow" aria-hidden="true">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="so-g"></div><p class="so-tip"><span class="so-m">Drag a post to another day to move it.</span><span class="so-f">Tap any post to see it full size.</span></p><ol class="so-steps"><li><b>1</b>We plan and make it</li><li><b>2</b>You approve it</li><li><b>3</b>It goes live, on time</li></ol></div>' +
-    '<div class="so-pan" tabindex="-1"><button type="button" class="so-ic so-px" aria-label="Close">' + ic('x', 2.200) + '</button><div class="so-in2"></div></div></div><div class="so-toast" role="status"></div></div>' +
-    '</section>');
+  /* ---- the calendar: the real Content Calendar app with made-up posts, sealed in its own frame. Nothing is saved or sent. ---- */
+  var K = B.replace('assets/social/', 'cal/'), FN = B.replace('social/', 'fonts/');
+  var cal = el('<section class="fn-wrap fn-sec so-cal" id="calendar" aria-labelledby="calendar-h"><h2 class="fn-sh" id="calendar-h">The Calendar <span>\u00B7 Have a go.</span></h2>' +
+    '<p class="fn-lede">This is the calendar our clients use, with made-up posts. Open one, approve it, or ask us to change it.</p>' +
+    '<div class="so-app"><div class="so-cf"><div class="so-cb"><b>Your calendar</b><button type="button" class="so-ic so-cx" aria-label="Close the calendar">' + ic('x', 2.200) + '</button></div>' +
+    '<iframe title="Live demo of the Funnal Content Calendar" sandbox="allow-scripts allow-forms allow-modals" loading="lazy"></iframe>' +
+    '<button type="button" class="so-try"><span>Try the calendar' + ic('arrow', 2.200) + '</span></button></div>' +
+    '<ol class="so-steps"><li><b>1</b>We plan and make it</li><li><b>2</b>You approve it</li><li><b>3</b>It goes live, on time</li></ol></div></section>');
   if (inv) inv.parentNode.insertBefore(cal, inv); else if (wall.parentNode) wall.parentNode.insertBefore(cal, wall.nextSibling);
-  var grid = $('.so-g', cal), pan = $('.so-pan', cal), inn = $('.so-in2', cal), app = $('.so-app', cal), toast = $('.so-toast', cal), veil = el('<div class="so-veil"></div>');
-  app.appendChild(veil);
-  var sheet = function () { return window.matchMedia('(max-width:899px)').matches; };
-  var posts = function () { return C[b].p; }, at = function (n) { return posts().filter(function (p) { return p.d === n; })[0]; }, done = function () { return posts().filter(function (p) { return p.ok; }).length; };
-
-  function cell(p, n) { return '<button type="button" class="so-p' + (p.ok ? ' so-ok' : '') + (p.id === sel ? ' so-sel' : '') + '" data-p="' + p.id + '" style="--i:' + n + '" aria-label="' + long(p.d) + '. ' + p.t + '. ' + (p.ok ? 'Approved' : 'Waiting for you') + '"><img src="' + B + 't/' + p.i + '.webp" alt="" loading="lazy" decoding="async" draggable="false">' + (p.v ? '<u>' + PLAY + '</u>' : '') + '<s>' + ic('ok', 3.200) + '</s></button>'; }
-  function draw(pop) {
-    var h = '', k = 0;
-    for (var n = 0; n < 28; n++) { var p = at(n); h += '<div class="so-d' + (p ? ' so-has' : '') + '" data-n="' + n + '"><em>' + day(n).getDate() + '</em>' + (p ? cell(p, k++) : '') + '</div>'; }
-    grid.innerHTML = h; grid.classList.toggle('so-pop', !!pop && !still); tally();
-  }
-  function tally() {
-    var a = done(), t = posts().length; $('.so-pr span', cal).textContent = a + ' of ' + t + ' approved'; $('.so-pr circle:last-child', cal).style.strokeDashoffset = 100 - a / t * 100;
-    $('.so-all', cal).disabled = a === t; app.classList.toggle('so-full', a === t);
-  }
-  function by(id) { return posts().filter(function (p) { return p.id === id; })[0]; }
-  function mark() { $$('.so-p', grid).forEach(function (x) { x.classList.toggle('so-sel', +x.dataset.p === sel); }); }
-  function media(p) { return p.v ? '<video muted loop playsinline preload="none" aria-hidden="true" poster="' + B + p.i + '.webp" data-src="' + B + p.v + '.mp4"></video>' : '<img src="' + B + p.i + '.webp" alt="' + p.t + '">'; }
-  // the post as it will look on a phone, with the two things a client can do
-  function panel(anim) {
-    var p = by(sel), c = C[b];
-    if (!p) { finish(); return; }
-    inn.innerHTML = '<p class="so-wh"><b>' + shortD(p.d) + ', ' + p.h + '</b><span class="so-tg">' + tags(p) + '</span></p>' +
-      '<div class="so-post"><div class="so-ph2"><span class="so-av so-av-' + c.k + '">' + c.av + '</span><b>' + c.h + '</b><i></i></div><div class="so-pic">' + media(p) + '</div>' +
-      '<div class="so-rw">' + ic('heart') + ic('chat') + ic('send') + ic('save') + '</div><p class="so-ct"><b>' + c.h + '</b> <span>' + p.c + '</span></p></div><div class="so-act"></div>';
-    wire(inn); acts();
-    if (anim && !still && inn.animate) $('.so-post', inn).animate([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' });
-  }
-  function acts() {
-    var p = by(sel), a = $('.so-act', inn);
-    a.innerHTML = p.ok ? '<span class="so-yes">' + ic('ok', 2.800) + 'Approved</span><button type="button" class="so-b so-gh" data-a="undo">Undo</button>' : '<button type="button" class="so-b" data-a="ok">' + ic('ok', 2.600) + 'Approve</button><button type="button" class="so-b so-gh" data-a="ask">Ask for a change</button>';
-  }
-  function finish() {
-    inn.innerHTML = '<div class="so-fin"><span>' + ic('ok', 2.400) + '</span><h3>That\u2019s ' + MON + ' sorted.</h3><p>Everything goes out on time. You get on with your day.</p><a class="so-b" href="' + GO + '">Get your own calendar</a><button type="button" class="so-b so-gh" data-a="again">' + ic('again', 2) + 'Start again</button></div>';
-  }
-  function next() { var w = posts().filter(function (p) { return !p.ok; }).sort(function (x, y) { return x.d - y.d; }), cu = by(sel), af = w.filter(function (p) { return cu && p.d > cu.d; })[0] || w[0]; return af; }
-  function approve(p) {
-    p.ok = true; var x = $('.so-p[data-p="' + p.id + '"]', grid);
-    if (x) { x.classList.add('so-ok', 'so-new'); x.setAttribute('aria-label', x.getAttribute('aria-label').replace('Waiting for you', 'Approved')); setTimeout(function () { x.classList.remove('so-new'); }, 900); } tally();
-  }
-  function select(id, anim) { sel = id; mark(); panel(anim !== false); pan.scrollTop = 0; }
-  function wave() { if (still) return; $$('.so-p', grid).forEach(function (x, i) { x.animate([{ transform: 'none' }, { transform: 'translateY(-9px) scale(1.05)' }, { transform: 'none' }], { duration: 620, delay: i * 45, easing: 'cubic-bezier(.3,0,.2,1)' }); }); }
-  var tt;
-  function say(m, undo) {
-    clearTimeout(tt); toast.innerHTML = '<span>' + m + '</span>' + (undo ? '<button type="button">Undo</button>' : ''); toast.classList.add('so-on');
-    if (undo) $('button', toast).onclick = function () { undo(); toast.classList.remove('so-on'); };
-    tt = setTimeout(function () { toast.classList.remove('so-on'); }, 4200);
-  }
-  function move(p, n) {
-    var o = p.d, q = at(n); if (o === n) return;
-    var was = rects(); if (q) q.d = o; p.d = n; draw(); glide(was); sel = p.id; mark(); if (!open || sheet()) panel(false); else panel(false);
-    say('Moved to ' + long(n), function () { var w = rects(); p.d = o; if (q) q.d = n; draw(); glide(w); panel(false); });
-  }
-  function rects() { var r = {}; $$('.so-p', grid).forEach(function (x) { r[x.dataset.p] = x.getBoundingClientRect(); }); return r; }
-  function glide(r) { if (still) return; $$('.so-p', grid).forEach(function (x) { var a = r[x.dataset.p], z = x.getBoundingClientRect(); if (a && (Math.abs(a.left - z.left) > 1 || Math.abs(a.top - z.top) > 1)) x.animate([{ transform: 'translate(' + (a.left - z.left) + 'px,' + (a.top - z.top) + 'px)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.95,.25,1)' }); }); }
-  // asking for a change is a short chat, like the real one
-  var ASK = [['pic', 'Swap the photo', 'Can we use a different photo?', 'Done. How\u2019s this one?'], ['short', 'Shorter caption', 'Can we make the words shorter?', 'Trimmed. Better?'], ['day', 'Another day', 'Can this go out another day?', '']];
-  function ask() {
-    var a = $('.so-act', inn); a.innerHTML = '<div class="so-ask">' + ASK.map(function (x) { return '<button type="button" class="so-q" data-q="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    if (!still) $$('.so-q', a).forEach(function (x, i) { x.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: i * 60, easing: 'cubic-bezier(.2,1.200,.3,1)', fill: 'backwards' }); });
-    var f = $('.so-q', a); if (f) f.focus({ preventScroll: true }); low();
-  }
-  function change(q) {
-    var p = by(sel), c = C[b], x = ASK.filter(function (y) { return y[0] === q; })[0], a = $('.so-act', inn), id = ++busy, reply = x[3], to;
-    if (q === 'day') { for (to = p.d + 1; to < 28 && at(to); to++); if (to > 27) for (to = 0; to < 28 && at(to); to++); reply = 'Moved to ' + long(to).replace(/ \w+$/, '') + '. All good?'; }
-    a.innerHTML = '<div class="so-talk" aria-live="polite"><span class="so-me">' + x[2] + '</span><span class="so-us so-ty"><i></i><i></i><i></i></span></div>'; low();
-    setTimeout(function () {
-      if (id !== busy) return;
-      if (q === 'pic') { p.v = 0; p.i = c.alt[(p.alt++) % c.alt.length]; } else if (q === 'short') p.c = (p.c.match(/^[^.?]+[.?]/) || [p.c])[0];
-      if (q === 'day') { var w = rects(); p.d = to; draw(); glide(w); $('.so-wh b', inn).textContent = shortD(p.d) + ', ' + p.h; }
-      else if (q === 'pic') { var im = $('.so-pic', inn), g = el('<div>' + media(p) + '</div>').firstChild; $('.so-p[data-p="' + p.id + '"] img', grid).src = B + 't/' + p.i + '.webp'; var u = $('.so-p[data-p="' + p.id + '"] u', grid); if (u) u.remove(); im.innerHTML = ''; im.appendChild(g); if (!still) g.animate([{ clipPath: 'inset(0 0 100% 0)', transform: 'scale(1.08)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.3,.9,.2,1)' }); }
-      else { var s = $('.so-ct span', inn); s.textContent = p.c; if (!still) s.animate([{ opacity: 0 }, { opacity: 1 }], 500); }
-      var us = $('.so-us', a); us.classList.remove('so-ty'); us.textContent = reply;
-      setTimeout(function () { if (id !== busy) return; var t = $('.so-talk', a), old = t ? t.outerHTML : ''; acts(); a.insertAdjacentHTML('afterbegin', old); var o = $('[data-a="ok"]', a); if (o) o.focus({ preventScroll: true }); low(); }, still ? 0 : 500);
-    }, still ? 200 : 1150);
-  }
-  function low() { if (open) pan.scrollTo({ top: pan.scrollHeight, behavior: still ? 'auto' : 'smooth' }); }
-  function up() { if (!sheet()) return; open = true; app.classList.add('so-open'); d.documentElement.classList.add('so-lock'); setTimeout(function () { $('.so-px', pan).focus({ preventScroll: true }); }, 60); }
-  function down() { if (!open) return; open = false; app.classList.remove('so-open'); d.documentElement.classList.remove('so-lock'); var x = $('.so-p[data-p="' + sel + '"]', grid); if (x) x.focus({ preventScroll: true }); }
-  $('.so-px', pan).onclick = down; veil.onclick = down;
-  pan.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { down(); return; }
-    if (e.key !== 'Tab' || !open) return; var f = $$('button,a[href]', pan).filter(function (x) { return x.offsetParent; }), i = f.indexOf(d.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-  });
-  (function () { var y = null; pan.addEventListener('touchstart', function (e) { y = pan.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true }); pan.addEventListener('touchmove', function (e) { if (y === null || !open) return; var k = e.touches[0].clientY - y; pan.style.transform = k > 0 ? 'translateY(' + k + 'px)' : ''; }, { passive: true }); pan.addEventListener('touchend', function (e) { if (y === null) return; var k = e.changedTouches[0].clientY - y; y = null; pan.style.transform = ''; if (k > 90) down(); }); })();
-  window.addEventListener('resize', function () { if (open && !sheet()) down(); });
-  inn.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-a],[data-q]'); if (!t) return; var a = t.dataset.a, p = by(sel); if (t.dataset.q) { change(t.dataset.q); return; }
-    if (a === 'ask') ask();
-    else if (a === 'undo') { p.ok = false; draw(); acts(); }
-    else if (a === 'again') { posts().forEach(function (x, i) { x.ok = i < 3; }); sel = posts()[3].id; draw(1); panel(true); }
-    else if (a === 'ok') {
-      busy++; approve(p); acts(); var n = next(), id = busy, had = true;
-      setTimeout(function () { if (id !== busy) return; if (n) { select(n.id); } else { wave(); sel = -1; mark(); panel(); } if (had && (open || !sheet())) { var f = $('.so-act .so-b,.so-fin a', inn); if (f) f.focus({ preventScroll: true }); } }, still ? 0 : 760);
-    }
-  });
-  $('.so-all', cal).onclick = function () {
-    busy++; var w = posts().filter(function (p) { return !p.ok; }).sort(function (x, y) { return x.d - y.d; }), id = busy; this.disabled = true;
-    w.forEach(function (p, i) { setTimeout(function () { if (id === busy) approve(p); }, still ? 0 : i * 110); });
-    setTimeout(function () { if (id !== busy) return; wave(); sel = -1; mark(); panel(); up(); }, still ? 0 : w.length * 110 + 500);
+  var cf = $('.so-cf', cal), fr = $('iframe', cal), tr = $('.so-try', cal), H = d.documentElement;
+  var mode = function () { return H.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; };
+  var tint = function () { if (fr.contentWindow) fr.contentWindow.postMessage('cc:' + mode(), '*'); };
+  var near = function () {
+    fr.srcdoc = '<!doctype html><html lang="en" data-theme="' + mode() + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@font-face{font-family:Inter;src:url(' + FN + 'inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}</style><link rel="stylesheet" href="' + K + 'cal.min.css"></head><body><div id="cc-root"></div><scr' + 'ipt src="' + K + 'cal.min.js"></scr' + 'ipt></body></html>';
+    fr.onload = tint;
   };
-  $$('.so-br button', cal).forEach(function (x) {
-    x.addEventListener('click', function () {
-      var n = +x.dataset.b; if (n === b) return; busy++; b = n; $$('.so-br button', cal).forEach(function (y) { y.setAttribute('aria-pressed', y === x); });
-      var w = next(); sel = w ? w.id : -1; draw(1); panel(true);
-    });
-  });
-  // tap to open; with a mouse, drag to another day
-  (function () {
-    var g = null, p, x0, y0, off, over, moved = false;
-    grid.addEventListener('pointerdown', function (e) { var t = e.target.closest('.so-p'); moved = false; if (!t || e.pointerType !== 'mouse' || e.button) return; p = by(+t.dataset.p); x0 = e.clientX; y0 = e.clientY; g = { t: t }; });
-    window.addEventListener('pointermove', function (e) {
-      if (!g) return; var dx = e.clientX - x0, dy = e.clientY - y0;
-      if (!g.c) { if (Math.abs(dx) + Math.abs(dy) < 8) return; moved = true; var r = g.t.getBoundingClientRect(); g.c = g.t.cloneNode(true); g.c.className = 'so-p so-gst'; g.c.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; d.body.appendChild(g.c); g.t.classList.add('so-hold'); }
-      g.c.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + Math.max(-5, Math.min(5, dx / 30)) + 'deg) scale(1.06)';
-      var u = d.elementFromPoint(e.clientX, e.clientY), q = u && u.closest('.so-d'); if (q !== over) { if (over) over.classList.remove('so-ov'); over = q && grid.contains(q) ? q : null; if (over) over.classList.add('so-ov'); }
-    });
-    window.addEventListener('pointerup', function () {
-      if (!g) return; var c = g.c, t = g.t, o = over; g = null; over = null; if (!c) return; if (o) o.classList.remove('so-ov'); t.classList.remove('so-hold'); var r = c.getBoundingClientRect(); c.remove();
-      if (o && +o.dataset.n !== p.d) { busy++; move(p, +o.dataset.n); } else if (!still) { var z = t.getBoundingClientRect(); t.animate([{ transform: 'translate(' + (r.left - z.left) + 'px,' + (r.top - z.top) + 'px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,1.100,.3,1)' }); }
-    });
-    grid.addEventListener('click', function (e) { var t = e.target.closest('.so-p'); if (!t || moved) { moved = false; return; } busy++; select(+t.dataset.p); up(); });
-  })();
-  draw(); panel(false); if (!still) { grid.classList.add('so-wait'); seen(grid, function () { grid.classList.remove('so-wait'); grid.classList.add('so-pop'); }, .2); }
+  if ('IntersectionObserver' in window) { var no = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { no.disconnect(); near(); } }, { rootMargin: '700px 0px' }); no.observe(cf); } else near();
+  new MutationObserver(tint).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
+  // on a phone it opens full screen, the way it does in real life
+  var big = function (on) {
+    if (cf.classList.contains('so-full') === on) return; cf.classList.toggle('so-full', on); H.classList.toggle('so-lock', on);
+    if (on) { cf.setAttribute('role', 'dialog'); cf.setAttribute('aria-modal', 'true'); cf.setAttribute('aria-label', 'Your calendar'); $('.so-cx', cf).focus({ preventScroll: true }); if (!still && cf.animate) cf.animate([{ transform: 'translateY(40px) scale(.96)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.95,.25,1)' }); }
+    else { ['role', 'aria-modal', 'aria-label'].forEach(function (k) { cf.removeAttribute(k); }); tr.focus({ preventScroll: true }); }
+  };
+  tr.onclick = function () { big(true); }; $('.so-cx', cf).onclick = function () { big(false); };
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') big(false); });
+  window.addEventListener('resize', function () { if (innerWidth > 899) big(false); });
 
   /* ---- packages: what a month looks like, as a month ---- */
   var PK = [[[0, 2, 4], [5], '12', '4'], [[0, 1, 3, 4], [2, 5], '16', '8'], [[0, 1, 2, 3, 4], [2, 5, 6], '20+', '12+']];
