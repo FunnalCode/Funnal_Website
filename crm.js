@@ -84,7 +84,7 @@
   var mk = function (id, c, h) { var s = d.createElement('section'); s.className = 'fn-wrap fn-sec ' + c; s.id = id; s.setAttribute('aria-labelledby', id + '-t'); s.innerHTML = h; return s; };
   var head = function (id, a, b) { return '<h2 class="fn-sh" id="' + id + '-t">' + a + ' <span><i>\u00b7 </i>' + b + '</span></h2>'; };
 
-  /* ---------- What it does: eight little films, in the look of Funnal's new year video. Each plays by itself, and answers when it's tapped ---------- */
+  /* ---------- What it does: eight little films, moving like Funnal's new year video, in the site's navy. Each plays by itself, and answers when it's tapped ---------- */
   var ph = function (x, c) { return '<div class="cf-ph ' + (c || '') + '"><div class="cf-sc"><header><b>9:41</b><i></i><svg viewBox="0 0 34 12" fill="currentColor"><rect x="0" y="7" width="2.6" height="4" rx=".8"/><rect x="4" y="5" width="2.6" height="6" rx=".8"/><rect x="8" y="3" width="2.6" height="8" rx=".8"/><rect x="12" y="1" width="2.6" height="10" rx=".8"/><rect x="20" y="2" width="13" height="8" rx="2.4"/></svg></header>' + x + '</div></div>'; };
   var nf = function (n) { return Math.round(n).toLocaleString('en-GB'); };
   // a number that rolls from wherever it is now
@@ -122,7 +122,7 @@
           tap: function (e) { var k = e.closest('[data-k]'), i = P.indexOf(k); if (k === em) z = z ? 0 : 1; else if (i > 0) { on[i] = !on[i]; z = 0; } else return; draw(); if (z === 1) return [900, function () { z = 2; draw(); }]; } };
       }],
     ['fig', 'It chases,<br>so you don\u2019t', 'Instant replies, reminders, quote follow-ups and review requests all send themselves.',
-      '<div class="cf-t cf-1 cf-ch"><span>The Harrisons\u2019 quote</span><strong>Sent</strong><small>Monday, 9:00am</small><div class="cf-dr" data-d><svg viewBox="0 0 240 96"><path d="M8 82H232" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path class="cf-g" d="M8 82C96 80 160 64 232 16" fill="none" stroke="#F3DE85" stroke-width="2.4" stroke-linecap="round"/><g fill="#fff"><circle cx="8" cy="82" r="3.2"/><circle cx="120" cy="82" r="3.2"/><circle cx="232" cy="82" r="3.2"/></g></svg><i></i></div><footer><p><b>Mon</b>Sent</p><p><b>Wed</b>Nudge</p><p><b>Fri</b>Yes</p></footer></div>',
+      '<div class="cf-t cf-1 cf-ch"><span>The Harrisons\u2019 quote</span><strong>Sent</strong><small>Monday, 9:00am</small><div class="cf-dr" data-d><svg viewBox="0 0 240 96"><path d="M8 82H232" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path class="cf-g" d="M8 82C96 80 160 64 232 16" fill="none" stroke="#8CCBE6" stroke-width="2.4" stroke-linecap="round"/><g fill="#fff"><circle cx="8" cy="82" r="3.2"/><circle cx="120" cy="82" r="3.2"/><circle cx="232" cy="82" r="3.2"/></g></svg><i></i></div><footer><p><b>Mon</b>Sent</p><p><b>Wed</b>Nudge</p><p><b>Fri</b>Yes</p></footer></div>',
       function (r) {
         var g = r.querySelector('.cf-g'), dot = r.querySelector('.cf-dr i'), n = r.querySelector('strong'), l = r.querySelector('small'), F = all(r, 'footer p'), p = 0, id = 0, k0 = -1;
         var draw = function () { // the dot sits exactly on the line, and the gold stops at the dot
@@ -175,7 +175,7 @@
     var ar = function (d0) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d0 + '"/></svg>'; };
     var s = mk('parts', 'cy-p', head('parts', 'What it does', 'The busy work, done.') + '<div class="cf-r" tabindex="0" role="group" aria-label="What a CRM does, eight short animations">' + FILMS.map(function (f, i) {
       var nm = f[1].replace('<br>', ' ');
-      return '<article class="cf" data-b="' + f[0] + '"' + (i % 4 === 3 ? ' data-m' : '') + '><div class="cf-bg" aria-hidden="true">' + (f[0] === 'fig' ? '<i></i><i></i><i></i>' : '<i></i>') + '</div><h3>' + f[1] + '</h3><div class="cf-s" aria-hidden="true">' + f[3] + '</div><div class="cf-m" id="cf-m' + i + '"><p>' + f[2] + '</p></div><button type="button" class="cf-p" aria-expanded="false" aria-controls="cf-m' + i + '" aria-label="Read more: ' + nm + '">' + pl + '</button></article>';
+      return '<article class="cf" data-b="' + f[0] + '"' + (i % 4 === 3 ? ' data-m' : '') + '><div class="cf-bg" aria-hidden="true">' + '<i></i>' + '</div><h3>' + f[1] + '</h3><div class="cf-s" aria-hidden="true">' + f[3] + '</div><div class="cf-m" id="cf-m' + i + '"><p>' + f[2] + '</p></div><button type="button" class="cf-p" aria-expanded="false" aria-controls="cf-m' + i + '" aria-label="Read more: ' + nm + '">' + pl + '</button></article>';
     }).join('') + '</div><div class="cf-ft"><div class="cf-dt" aria-hidden="true">' + FILMS.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" class="cf-pp" aria-label="Pause the animations"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="cf-a" d="M8 5h3v14H8zM13.5 5h3v14h-3z"/><path class="cf-b" d="M8 5l11 7-11 7z"/></svg></button><button type="button" class="cf-ar" aria-label="Back">' + ar('M15 5l-7 7 7 7') + '</button><button type="button" class="cf-ar" aria-label="More">' + ar('M9 5l7 7-7 7') + '</button></div>');
     after.after(s);
     var R = s.querySelector('.cf-r'), C = all(s, '.cf'), dots = all(s, '.cf-dt i'), A = all(s, '.cf-ar'), pp = s.querySelector('.cf-pp'), off = still, near = false;
