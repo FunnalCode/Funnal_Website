@@ -454,3 +454,12 @@ html.ca-open,html.ca-open body{overflow:hidden!important;scrollbar-gutter:auto!i
 .ca-nogl[data-t=venues]:is([data-c="2"],[data-c="3"]) .ca-bg{background-blend-mode:luminosity;background-color:#3b5a86}.ca-nogl[data-t=venues][data-c="2"] .ca-bg{background-color:#3f6b5a}.ca-nogl[data-t=venues] .ca-bg::after{background:linear-gradient(rgb(var(--ik)/.5),rgb(var(--ik)/.38) 30%,rgb(var(--ik)/.8))}
 .ca-cd em{flex-wrap:wrap;row-gap:2px}
 @media (max-width:759px){[data-t=venues] .dy>div>button>time{box-shadow:none}}
+
+/* Personal: Wren's W, four leaves that grow up from the ground */
+.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:36px;height:34px}
+.ca-wipe .k4{width:104px;height:104px;margin-bottom:6px}
+.ca-wipe .k4 path{stroke-dasharray:none!important;stroke-dashoffset:0!important;transform-origin:13.8px 42px;animation:wr-l .95s cubic-bezier(.16,1,.3,1) both!important}.ca-wipe .k4 path:nth-child(n+3){transform-origin:34.2px 42px;animation-name:wr-r!important}
+.ca-wipe .k4 path:is(:nth-child(1),:nth-child(4)){animation-delay:.2s!important}.ca-wipe .k4 path:is(:nth-child(2),:nth-child(3)){animation-delay:.06s!important}
+.ca-wipe.fr .k4 path:is(:nth-child(1),:nth-child(4)){animation-delay:.4s!important}.ca-wipe.fr .k4 path:is(:nth-child(2),:nth-child(3)){animation-delay:.26s!important}
+@keyframes wr-l{from{opacity:0;transform:rotate(16deg) scale(.55,.06)}40%{opacity:1}}@keyframes wr-r{from{opacity:0;transform:rotate(-16deg) scale(.55,.06)}40%{opacity:1}}
+@media (max-width:759px){.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:30px;height:28px}}
