@@ -1,6 +1,6 @@
-# Orlestone's photos, sized for the CRM: a full one for big spaces and a small square for lists. Run: python3 tools/orlestone-photos.py <kit>/Photography
+# A brand kit's photos, sized for the CRM: a full one for big spaces and a small square for lists. Run: python3 tools/kit-photos.py <kit>/Photography orlestone|tenon
 import cv2,sys,os,numpy as np
-S=sys.argv[1]; O=os.path.join(os.path.dirname(__file__),'../assets/orlestone/')
+S=sys.argv[1]; O=os.path.join(os.path.dirname(__file__),'../assets/'+sys.argv[2]+'/')
 CROP={'Solitaire':(.49,.47,.8),'Pendant':(.5,.44,.72),'Packaging':(.47,.5,.8),'Embrace':(.4,.55,.7),'Halo':(.45,.5,.86),'Cathedral':(.5,.46,.98),'Hoops':(.52,.47,.8),'Pearls':(.5,.5,.94),'Emerald':(.52,.47,.86),'Pear':(.5,.5,.84),'Band':(.49,.5,.88),'Bracelet':(.5,.47,1)}
 for f in sorted(os.listdir(S)):
     n=f[:-4]; a=cv2.imread(S+'/'+f); h,w=a.shape[:2]

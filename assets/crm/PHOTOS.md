@@ -2,7 +2,6 @@ Photos used in the example CRMs. All from unsplash.com under the Unsplash licenc
 Page for each: https://unsplash.com/photos/ID
 
 Venue: house BxrabfAu18Q, round tables iZit-SCQAdA, long tables O38Id_cyV4M, afternoon tea CxbUULrlY8U, Sunday roast VqTwBiaiSsk, sharing feast Y0wBbIgf9j4, pizza 40OJLYVWeeM, hog roast xKAzIHRbI4E
-Trades: extension uVIxwccUfHQ, loft vFXMsnuOMTg, kitchen YFzqRFFyauw, bathroom p9A8tpM93Hk, joinery GfYA6q5ESLI, house being worked on jtHyhNUef18, green kitchen 8OvuBRDLN4U, barn door bppmTiGowtg, terrace with sash windows v-wkJZ4Dbac
 Restaurant (inside Venues): table for two KfuBPFru1CQ
 Wellness: waiting room X8Y3CJA0aNs, massage hBLf2nvp-Yc, facial BJ7i-96glwM, pilates 2sXYx7sd-kg
 
@@ -17,4 +16,6 @@ Solo (garden designer), all Unsplash licence:
 
 Font: Urbanist (SIL Open Font Licence), assets/fonts/crm/urbanist.woff2
 
-Shops (Orlestone) uses its own photos, from the Orlestone brand kit: assets/orlestone/, made with tools/orlestone-photos.py.
+Shops (Orlestone) uses its own photos, from the Orlestone brand kit: assets/orlestone/, made with tools/kit-photos.py.
+
+Trades (Tenon) uses its own photos, from the Tenon brand kit: assets/tenon/, made with the same script.
