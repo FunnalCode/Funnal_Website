@@ -110,7 +110,7 @@
       '<div class="cf-4">' + ['To reply', 'Missed calls', 'Unpaid', 'Double booked'].map(function (x) { return '<p class="cf-t" data-k><span>' + x + '</span><b>0</b></p>'; }).join('') + '</div><div class="cf-ln">All clear</div>',
       function (r) {
         var P = all(r, '.cf-4 p'), ln = r.querySelector('.cf-ln'), V = [32, 18, 2140, 4], c = [];
-        var draw = function (ms) { P.forEach(function (p, i) { tog(p, 'cf-ok', c[i]); roll(p.lastChild, c[i] ? 0 : V[i], i === 2 ? gbp : nf, ms || 900); }); var q = 0; P.forEach(function (p, i) { q += c[i] ? 0 : 1; }); say(ln, ['All clear', 'One to go', 'Two to go', 'Three to go', 'Behind again'][q]); }, clr = function (i) { return function () { c[i] = 1; draw(); }; };
+        var draw = function (ms) { P.forEach(function (p, i) { tog(p, 'cf-ok', c[i]); roll(p.lastChild, c[i] ? 0 : V[i], i === 2 ? gbp : nf, ms || 900); }); var q = 0; P.forEach(function (p, i) { q += c[i] ? 0 : 1; }); say(ln, ['All clear', 'One to go', 'Two to go', 'Three to go', 'Four to go'][q]); }, clr = function (i) { return function () { c[i] = 1; draw(); }; };
         return { s: [[2100, function () { c = []; draw(1500); }], [800, clr(0)], [800, clr(1)], [800, clr(2)], [3000, clr(3)]], still: function () { c = [1, 1]; draw(); }, tap: function (e) { var i = P.indexOf(e.closest('[data-k]')); if (i < 0) return; c[i] = !c[i]; draw(); } };
       }],
     ['sky', 'Quotes in<br>a few taps', 'Priced from your own list and sent as a branded PDF. You\u2019ll know the moment it\u2019s opened.',
@@ -183,7 +183,7 @@
       var sc = c.querySelector('.cf-s'), f = FILMS[i][4](sc), fi = sc.querySelector('.cf-fi'), tm = 0, ht = 0, k = 0, on = false, hold = false;
       // a soft fingertip that shows where the tap happens
       var g = function (e) { if (!fi) return; if (!e) { fi.className = 'cf-fi'; return; } var a = e.getBoundingClientRect(), b = sc.getBoundingClientRect(), z = b.width / sc.offsetWidth || 1; fi.style.transform = 'translate(' + (a.left + a.width * (a.width > 80 ? .6 : .5) - b.left) / z + 'px,' + (a.top + a.height * .5 - b.top) / z + 'px)'; fi.className = 'cf-fi cf-on'; setTimeout(function () { if (fi.classList.contains('cf-on')) fi.classList.add('cf-dn'); }, 470); setTimeout(function () { fi.classList.remove('cf-dn'); }, 700); };
-      var step = function () { clearTimeout(tm); if (!on || off || hold || d.hidden) return; var q = f.s[k]; k = (k + 1) % f.s.length; q[1](g); tm = setTimeout(step, q[0]); };
+      var step = function () { clearTimeout(tm); if (!on || off || hold || d.hidden) return; var q = f.s[k]; k = (k + 1) % f.s.length; q[1](g); tm = setTimeout(function () { requestAnimationFrame(step); }, q[0]); }; // waits for a painted frame, so a slow phone never gets ahead of itself
       var mine = function () { hold = true; clearTimeout(tm); clearTimeout(ht); g(); ht = setTimeout(function () { hold = false; k = 0; step(); }, 6500); };
       f.still();
       if (f.tap) sc.addEventListener('click', function (e) { var r = f.tap(e.target); mine(); tap('tab'); if (r) setTimeout(function () { if (hold) r[1](); }, r[0]); });

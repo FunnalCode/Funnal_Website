@@ -79,7 +79,7 @@
 /* nothing missed */
 .cf-4{position:absolute;left:18px;right:18px;top:112px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.cf-4 .cf-t{height:164px;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(50px) scale(.8);opacity:0;transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .5s}
 .cf-go .cf-4 .cf-t{transform:none;opacity:1}.cf-4 .cf-t:nth-child(2){transition-delay:.08s}.cf-4 .cf-t:nth-child(3){transition-delay:.16s}.cf-4 .cf-t:nth-child(4){transition-delay:.24s}
-.cf-4 span{font-size:15px;line-height:1.2}.cf-4 b{font-size:clamp(38px,3.3vw,46px);font-weight:300;line-height:1.15;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.cf-4 span{font-size:15px;line-height:1.2}.cf-4 b{font-size:41px;font-weight:300;line-height:1.15;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .cf-ln{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:25px;line-height:1.2;letter-spacing:-.02em}
 /* quotes */
 .cf-qt{padding-inline:14px}.cf-qt>div{width:100%;margin:14px 0 0;display:grid;gap:8px}.cf-qt p{display:flex;align-items:center;gap:9px;min-height:52px;padding:0 13px 0 10px;border-radius:18px;background:rgb(18 48 96/.16);font-size:15.5px;white-space:nowrap;text-align:left;transition:background .4s}.cf-qt p b{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}
