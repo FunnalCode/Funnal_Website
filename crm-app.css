@@ -455,12 +455,11 @@ html.ca-open,html.ca-open body{overflow:hidden!important;scrollbar-gutter:auto!i
 .ca-cd em{flex-wrap:wrap;row-gap:2px}
 @media (max-width:759px){[data-t=venues] .dy>div>button>time{box-shadow:none}}
 
-/* Personal: Wren's W, two leaves and two fine stems, written stroke by stroke like a pen */
-.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:36px;height:34px}
-.ca-wipe .k4{width:112px;height:112px;margin-bottom:6px}
-.ca-wipe .k4 path{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:wr-w .62s cubic-bezier(.3,0,.1,1) both!important}
-.ca-wipe .k4 path:nth-child(1){transform-origin:2.2px 7.5px;animation-delay:.04s!important}.ca-wipe .k4 path:nth-child(2){transform-origin:15px 40.5px;animation-delay:.2s!important}.ca-wipe .k4 path:nth-child(3){transform-origin:24px 7.5px;animation-delay:.34s!important}.ca-wipe .k4 path:nth-child(4){transform-origin:36.8px 40.5px;animation-delay:.48s!important}
-.ca-wipe.fr .k4 path:nth-child(1){animation-delay:.22s!important}.ca-wipe.fr .k4 path:nth-child(2){animation-delay:.38s!important}.ca-wipe.fr .k4 path:nth-child(3){animation-delay:.52s!important}.ca-wipe.fr .k4 path:nth-child(4){animation-delay:.66s!important}
-@keyframes wr-w{from{opacity:0;transform:scale(0)}12%{opacity:1}}
-@media (max-width:759px){.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:32px;height:30px}}
-.ca-lo .k4 path,.lo .k4 path{stroke:currentColor;stroke-width:1.05;stroke-linejoin:round}
+/* Personal: Wren's seedling. The stem grows up, then each leaf opens */
+.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:34px;height:34px}
+.ca-wipe .k4{width:96px;height:96px;margin-bottom:14px}
+.ca-wipe .k4 path{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:wr-st .6s cubic-bezier(.3,0,.1,1) both!important}
+.ca-wipe .k4 path:nth-child(1){transform-origin:23.6px 45.5px;animation-delay:.04s!important}.ca-wipe .k4 path:nth-child(2){transform-origin:24.2px 31px;animation-name:wr-r!important;animation-duration:.95s!important;animation-timing-function:cubic-bezier(.16,1,.3,1)!important;animation-delay:.3s!important}.ca-wipe .k4 path:nth-child(3){transform-origin:21px 37px;animation-name:wr-l!important;animation-duration:.9s!important;animation-timing-function:cubic-bezier(.16,1,.3,1)!important;animation-delay:.42s!important}
+.ca-wipe.fr .k4 path:nth-child(1){animation-delay:.2s!important}.ca-wipe.fr .k4 path:nth-child(2){animation-delay:.44s!important}.ca-wipe.fr .k4 path:nth-child(3){animation-delay:.55s!important}
+@keyframes wr-st{from{opacity:0;transform:scale(.6,0)}15%{opacity:1}}@keyframes wr-r{from{opacity:0;transform:rotate(-34deg) scale(.04)}15%{opacity:1}}@keyframes wr-l{from{opacity:0;transform:rotate(38deg) scale(.04)}15%{opacity:1}}
+@media (max-width:759px){.ca[data-t=solo]:not(.ca-emb) .ca-hd .ca-lo{width:30px;height:30px}}
