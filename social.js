@@ -34,36 +34,36 @@
   var viz = $('.fn-svc-viz');
   if (viz) {
     viz.className += ' fn-viz-photo so-hero'; viz.setAttribute('aria-label', 'Three phones playing reels we made');
-    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('wrapped', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('bauble', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('carried', '', 1) + '</i></div>' +
+    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('swalsh-1', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('wildflowers', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('funnal-2027', '', 1) + '</i></div>' +
       '<span class="so-pill so-pill-a"><b>' + ic('ok', 2.6) + '</b>Approved by you</span><span class="so-pill so-pill-b"><b>' + ic('heart', 2.200) + '</b>New follower</span>';
     wire(viz);
   }
   $$('.fn-svc-cta a').forEach(function (a) {
     if (a.getAttribute('href') === '/contact') a.href = GO;
-    if (a.getAttribute('href') === '#how') { a.href = '#posts'; a.textContent = 'See our favourites'; }
+    if (a.getAttribute('href') === '#how') { a.href = '#posts'; a.textContent = 'See our best posts'; }
   });
 
   /* ---- best posts ---- */
   // k: kind (r reel, c carousel, p post or story), n: title, i: picture, v: clip, w: clip for the wall, r: width / height, s: has a soundtrack of our own. No client names here (Sam, 25 Dec).
   var POSTS = [
-    { k: 'r', n: 'The year, wrapped', i: 'p-wrapped', v: 'wrapped', w: 'wrapped-wall', r: .5633, t: 'Reel' },
-    { k: 'r', n: 'It starts with one rose', i: 'p-carried', v: 'carried', r: .5633, t: 'Reel' },
+    { k: 'r', n: 'New year. Clean system.', i: 'p-funnal-2027', v: 'funnal-2027', r: .5633, t: 'Reel', to: '/crm-systems' },
     { k: 'r', n: 'A website launch', i: 'p-occurelle', v: 'occurelle', w: 'occurelle-wall', r: .5633, t: 'Reel', to: '/work/occurelle', s: 1 },
     { k: 'c', n: 'Look up', i: 'wf-up', r: .8, t: 'Carousel' },
-    { k: 'r', n: 'Now you\u2019re a bauble', i: 'p-bauble', v: 'bauble', r: .5633, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'Sunflowers', i: 'p-swalsh-1', v: 'swalsh-1', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
     { k: 'p', n: 'Not just pastel', i: 'wf-dark', r: .5633, t: 'Reel cover' },
-    { k: 'r', n: 'New year. Clean system.', i: 'p-funnal-2027', v: 'funnal-2027', r: .5633, t: 'Reel', to: '/crm-systems' },
-    { k: 'c', n: 'Where it started', i: 'wf-kitchen', r: .8, t: 'Carousel' },
-    { k: 'r', n: 'The best guest', i: 'p-swalsh-2', v: 'swalsh-2', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
-    { k: 'p', n: 'The groomsmen', i: 'sw-groom', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'The year, wrapped', i: 'p-wrapped', v: 'wrapped', w: 'wrapped-wall', r: .5633, t: 'Reel' },
     { k: 'r', n: 'Before and after', i: 'p-fable', v: 'fable', r: .566, t: 'Reel', to: '/work/fable-bear' },
+    { k: 'c', n: 'Where it started', i: 'wf-kitchen', r: .8, t: 'Carousel' },
+    { k: 'p', n: 'The groomsmen', i: 'sw-groom', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'Dear Santa', i: 'p-wildflowers', v: 'wildflowers', r: .5633, t: 'Reel' },
+    { k: 'r', n: 'The best guest', i: 'p-swalsh-2', v: 'swalsh-2', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'p', n: 'On the grass', i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' },
     { k: 'p', n: 'In full colour', i: 'wf-bright', r: .5633, t: 'Reel cover' },
-    { k: 'p', n: 'Six suits', i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
-    { k: 'p', n: 'On the grass', i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' }
+    { k: 'p', n: 'Six suits', i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' }
   ];
   var CHIPS = [['', 'All'], ['r', 'Reels'], ['c', 'Carousels'], ['p', 'Posts']];
   var hero = $('.fn-svc-hero'), inv = d.getElementById('investment');
-  var wall = el('<section class="fn-sec so-wall" id="posts" aria-labelledby="posts-h"><div class="fn-wrap so-hd"><h2 class="fn-sh" id="posts-h">A few favourites <span>\u00B7 Tap one to see it big.</span></h2>' +
+  var wall = el('<section class="fn-sec so-wall" id="posts" aria-labelledby="posts-h"><div class="fn-wrap so-hd"><h2 class="fn-sh" id="posts-h">Our best posts <span>\u00B7 Tap one to see it big.</span></h2>' +
     '<div class="so-bar"><div class="so-chips" role="group" aria-label="Show posts for">' + CHIPS.map(function (c, i) { return '<button type="button" data-k="' + c[0] + '" aria-pressed="' + (!i) + '">' + c[1].replace('&', '&amp;') + '</button>'; }).join('') + '</div>' +
     '<div class="so-ar"><button type="button" data-m="-1" aria-label="Back">' + ic('l', 2.200) + '</button><button type="button" data-m="1" aria-label="More posts">' + ic('r', 2.200) + '</button></div></div></div>' +
     '<div class="so-rail">' + POSTS.map(function (p, i) {
