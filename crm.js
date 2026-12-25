@@ -89,8 +89,10 @@
   var nf = function (n) { return Math.round(n).toLocaleString('en-GB'); };
   // a number that rolls from wherever it is now
   function roll(el, to, f, ms) {
-    var a = el._v || 0, t0 = performance.now(), id = el._id = (el._id || 0) + 1; f = f || nf; if (a === to || still) { el._v = to; el.textContent = f(to); return; }
-    (function go(t) { if (el._id !== id) return; var k = Math.max(0, Math.min(1, (t - t0) / (ms || 800))); k = 1 - Math.pow(1 - k, 4); el._v = a + (to - a) * k; el.textContent = f(el._v); if (k < 1) requestAnimationFrame(go); else el._v = to; })(t0);
+    if (el._to === to && !still) return; el._to = to; // already on its way there
+    var a = el._v || 0, t0 = performance.now(), id = el._id = (el._id || 0) + 1, end = function () { if (el._id !== id) return; el._id++; el._v = to; el.textContent = f(to); }; f = f || nf; if (a === to || still) { end(); return; }
+    setTimeout(end, (ms || 800) + 40); // lands on time even if the phone skips frames
+    (function go(t) { if (el._id !== id) return; var k = Math.max(0, Math.min(1, (t - t0) / (ms || 800))); k = 1 - Math.pow(1 - k, 4); el._v = a + (to - a) * k; el.textContent = f(el._v); if (k < 1) requestAnimationFrame(go); })(t0);
   }
   var say = function (el, t) { if (el.textContent === t) return; el.textContent = t; if (!still && el.animate) el.animate([{ opacity: 0, transform: 'translateY(7px)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.3,1)' }); };
   var all = function (r, q) { return Array.prototype.slice.call(r.querySelectorAll(q)); }, tog = function (e, c, v) { e.classList.toggle(c, !!v); };
@@ -116,7 +118,7 @@
     ['sky', 'Quotes in<br>a few taps', 'Priced from your own list and sent as a branded PDF. You\u2019ll know the moment it\u2019s opened.',
       '<div class="cf-t cf-1 cf-ok cf-qt"><span>Sarah M., garden room</span><strong>' + gbp(14900) + '</strong><div>' + [['Garden room', 14900], ['Fitting', 2100], ['Bi-fold doors', 1400]].map(function (x) { return '<p data-k><i>' + svg('ok') + '</i>' + x[0] + '<b>' + gbp(x[1]) + '</b></p>'; }).join('') + '</div><em data-k><u>Send the quote</u></em></div><s class="cf-fi"></s>',
       function (r) {
-        var P = all(r, '.cf-qt p'), V = [14900, 2100, 1400], n = r.querySelector('strong'), em = r.querySelector('em'), u = em.firstChild, on = [1], z = 0; n._v = 14900;
+        var P = all(r, '.cf-qt p'), V = [14900, 2100, 1400], n = r.querySelector('strong'), em = r.querySelector('em'), u = em.firstChild, on = [1], z = 0; n._v = n._to = 14900;
         var draw = function () { P.forEach(function (p, i) { tog(p, 'cf-on', on[i]); }); roll(n, V.reduce(function (a, v, i) { return a + (on[i] ? v : 0); }, 0), gbp, 700); tog(em, 'cf-z', z); say(u, ['Send the quote', 'Sent', 'Opened just now'][z]); };
         return { s: [[900, function () { on = [1]; z = 0; draw(); }], [650, function (g) { g(P[1]); }], [900, function () { on[1] = 1; draw(); }], [650, function (g) { g(P[2]); }], [1100, function () { on[2] = 1; draw(); }], [650, function (g) { g(em); }], [1200, function (g) { z = 1; draw(); g(); }], [3000, function () { z = 2; draw(); }]], still: function () { on = [1, 1, 1]; z = 2; draw(); },
           tap: function (e) { var k = e.closest('[data-k]'), i = P.indexOf(k); if (k === em) z = z ? 0 : 1; else if (i > 0) { on[i] = !on[i]; z = 0; } else return; draw(); if (z === 1) return [900, function () { z = 2; draw(); }]; } };
@@ -136,7 +138,7 @@
     ['sky', 'Never<br>double-booked', 'One calendar for everyone. If a day\u2019s taken, it says so and offers the next free one.',
       ph('<div class="cf-top"><strong>21</strong><span>Booked in January</span></div><div class="cf-cal">' + 'MTWTFSS'.split('').map(function (x) { return '<u>' + x + '</u>'; }).join('') + '<s></s><s></s><s></s><s></s>' + Array.apply(0, Array(31)).map(function (x, i) { return '<b data-k>' + (i + 1) + '</b>'; }).join('') + '</div><div class="cf-ms"><span>Tap a free day</span></div>') + '<s class="cf-fi"></s>',
       function (r) {
-        var D = all(r, '.cf-cal b'), n = r.querySelector('strong'), m = r.querySelector('.cf-ms span'), FR = [4, 6, 11, 13, 17, 19, 20, 25, 28, 31], got = {}, last = 0, W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']; n._v = 21; n.textContent = 21;
+        var D = all(r, '.cf-cal b'), n = r.querySelector('strong'), m = r.querySelector('.cf-ms span'), FR = [4, 6, 11, 13, 17, 19, 20, 25, 28, 31], got = {}, last = 0, W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']; n._v = n._to = 21; n.textContent = 21;
         var day = function (i) { return W[(i + 4) % 7] + ' ' + i; }, free = function (i) { return FR.indexOf(i) > -1 && !got[i]; };
         var draw = function () { D.forEach(function (b, i) { tog(b, 'cf-on', !free(i + 1)); tog(b, 'cf-nw', got[i + 1]); }); roll(n, 21 + Object.keys(got).length, nf, 400); };
         var pick = function (i) { if (free(i)) { got[i] = 1; last = i; draw(); D.forEach(function (b) { b.classList.remove('cf-hi'); }); say(m, day(i) + ', booked'); return; } for (var j = i + 1; j < 32 && !free(j); j++); var b = D[i - 1]; if (!still && b.animate) b.animate([{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '-3px' }, { translate: '0' }], { duration: 380 }); D.forEach(function (x, q) { tog(x, 'cf-hi', q === j - 1); }); say(m, j < 32 ? 'Taken. Try the ' + j + (j % 10 === 1 && j !== 11 ? 'st' : j % 10 === 2 && j !== 12 ? 'nd' : j % 10 === 3 && j !== 13 ? 'rd' : 'th') : 'That one\u2019s taken'); };
