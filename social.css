@@ -117,7 +117,7 @@
 .so-fin h3{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.045em;font-weight:600;color:var(--ink)}.so-fin p{margin:0 0 10px;font-size:15.5px;line-height:1.5;color:var(--tx)}.so-app .so-fin .so-b{flex:none;width:100%}
 .so-toast{position:absolute;left:50%;bottom:20px;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;min-height:46px;border-radius:99px;background:#1d262c;color:#fff;font-size:14px;font-weight:500;white-space:nowrap;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.25,1)}.so-toast.so-on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .so-toast button{min-height:34px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:13.5px}.so-toast span:last-child{padding-right:10px}
-.so-steps{list-style:none;margin:clamp(18px,2.4vw,28px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px clamp(18px,3vw,40px);font-size:16px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}.so-steps li{display:flex;align-items:center;gap:10px}
+.so-steps{list-style:none!important;margin:clamp(18px,2.4vw,28px) 0 0;padding:0;padding-left:0!important;display:flex;flex-wrap:wrap;gap:10px clamp(18px,3vw,40px);font-size:16px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}.so-steps li{display:flex;align-items:center;gap:10px}
 .so-steps b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:linear-gradient(135deg,var(--pink),var(--peach))}
 .so-veil{display:none}
 .so-wait .so-p{opacity:0}
