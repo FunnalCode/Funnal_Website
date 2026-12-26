@@ -34,7 +34,7 @@
   var viz = $('.fn-svc-viz');
   if (viz) {
     viz.className += ' fn-viz-photo so-hero'; viz.setAttribute('aria-label', 'Three phones playing reels we made');
-    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('swalsh-1', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('wildflowers', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('funnal-2027', '', 1) + '</i></div>' +
+    viz.innerHTML = '<div class="so-ph so-ph-l"><i>' + clip('swalsh-1', '', 1) + '</i></div><div class="so-ph so-ph-r"><i>' + clip('wildflowers', '', 1) + '</i></div><div class="so-ph so-ph-c"><i>' + clip('funnal-tall') + '</i></div>' +
       '<span class="so-pill so-pill-a"><b>' + ic('ok', 2.6) + '</b>Approved by you</span><span class="so-pill so-pill-b"><b>' + ic('heart', 2.200) + '</b>New follower</span>';
     wire(viz);
   }
@@ -47,17 +47,25 @@
   // k: kind (r reel, c carousel, p post or story), n: title, i: picture, v: clip, w: clip for the wall, r: width / height, s: has a soundtrack of our own. No client names here (Sam, 25 Dec).
   var POSTS = [
     { k: 'r', n: 'New year. Clean system.', i: 'p-funnal-2027', v: 'funnal-2027', r: .5633, t: 'Reel', to: '/crm-systems' },
+    { k: 'r', n: '2026, month by month', i: 'p-sw26', v: 'sw26', r: 0.6638, t: 'Reel', to: '/work/s-walsh-illustrations' },
     { k: 'r', n: 'A website launch', i: 'p-occurelle', v: 'occurelle', w: 'occurelle-wall', r: .5633, t: 'Reel', to: '/work/occurelle', s: 1 },
+    { k: 'r', n: 'The coming home outfit', i: 'p-home', v: 'home', r: 0.563, t: 'Reel', to: '/work/fable-bear' },
     { k: 'c', n: 'Look up', i: 'wf-up', r: .8, t: 'Carousel' },
-    { k: 'r', n: 'Sunflowers', i: 'p-swalsh-1', v: 'swalsh-1', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
-    { k: 'p', n: 'Not just pastel', i: 'wf-dark', r: .5633, t: 'Reel cover' },
+    { k: 'r', n: 'Pick a favourite', i: 'p-blankets', v: 'blankets', r: 0.6638, t: 'Reel', to: '/work/fable-bear' },
     { k: 'r', n: 'The year, wrapped', i: 'p-wrapped', v: 'wrapped', w: 'wrapped-wall', r: .5633, t: 'Reel' },
-    { k: 'r', n: 'Before and after', i: 'p-fable', v: 'fable', r: .566, t: 'Reel', to: '/work/fable-bear' },
+    { k: 'r', n: 'Your year is next', i: 'p-brides', v: 'brides', r: 0.6638, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'Coming to life', i: 'p-collection', v: 'collection', r: 0.7103, t: 'Reel', to: '/work/fable-bear' },
+    { k: 'p', n: 'Not just pastel', i: 'wf-dark', r: .5633, t: 'Reel cover' },
+    { k: 'r', n: 'Pancake day', i: 'p-pancakes', v: 'pancakes', r: 0.6816, t: 'Reel', to: '/work/fable-bear' },
+    { k: 'r', n: 'Sunflowers', i: 'p-swalsh-1', v: 'swalsh-1', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'The summer sale', i: 'p-sale', v: 'sale', r: 0.563, t: 'Reel', to: '/work/fable-bear' },
     { k: 'c', n: 'Where it started', i: 'wf-kitchen', r: .8, t: 'Carousel' },
+    { k: 'r', n: 'Cosy in here', i: 'p-cosy', v: 'cosy', r: 0.962, t: 'Reel', to: '/work/fable-bear' },
     { k: 'p', n: 'The groomsmen', i: 'sw-groom', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' },
+    { k: 'r', n: 'Before and after', i: 'p-fable', v: 'fable', r: .566, t: 'Reel', to: '/work/fable-bear' },
     { k: 'r', n: 'Dear Santa', i: 'p-wildflowers', v: 'wildflowers', r: .5633, t: 'Reel' },
     { k: 'r', n: 'The best guest', i: 'p-swalsh-2', v: 'swalsh-2', r: .8, t: 'Reel', to: '/work/s-walsh-illustrations' },
-    { k: 'p', n: 'On the grass', i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' },
+    { k: 'p', n: 'Little legs', i: 'fb-legs', r: .5625, t: 'Story', to: '/work/fable-bear' },
     { k: 'p', n: 'In full colour', i: 'wf-bright', r: .5633, t: 'Reel cover' },
     { k: 'p', n: 'Six suits', i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' }
   ];
