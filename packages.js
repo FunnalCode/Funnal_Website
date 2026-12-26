@@ -134,9 +134,9 @@
         { n: 'Starter CRM', s: 'The essentials, ready quickly.', l: ['Website enquiries land as leads', 'A simple pipeline', 'Notes and reminders', 'Instant replies'] },
         { n: 'Bespoke Advanced CRM', s: 'Built around exactly how you work.', l: ['Everything in Starter', 'Quotes from your own price list', 'Bookings, calendars and team logins', 'A live dashboard, and your data moved across'] }] },
     { k: 'brand', ob: 'brand', n: 'Branding', t: 'Look like the business you\u2019re becoming.', price: 'Quoted individually', inc: ['Logo, colours and fonts', 'A brand board that keeps it consistent', 'Templates you can use yourself', 'All yours once it\u2019s finished'] },
-    { k: 'social', ob: 'social', n: 'Social Media', t: 'Planned, made and posted for you. You just approve it.', price: 'From \u00A3399 a month', inc: ['A calendar where you approve every post', 'Captions and hashtags written for you', 'Planned in four-week blocks', 'Three months minimum'],
-      ol: 'Which plan suits you?', foot: 'Billed monthly, with a three-month minimum. Content is planned in four-week blocks.', o: [
-        { n: 'Starter', p: 399, m: [12, 4, 2] }, { n: 'Growth', p: 649, m: [16, 8, 3], rec: 1 }, { n: 'Premium', p: 999, m: ['20+', '12+', 5] }] }];
+    { k: 'social', ob: 'social', n: 'Social Media', t: 'Planned, made and posted for you. You just approve it.', price: 'From \u00A3399 every four weeks', inc: ['A calendar where you approve every post', 'Captions and hashtags written for you', 'Planned in four-week blocks', 'Three months minimum'],
+      ol: 'Which plan suits you?', foot: 'Billed every four weeks, with a three-month minimum.', o: [
+        { n: 'Starter', p: 399, m: [12, 2] }, { n: 'Growth', p: 649, m: [16, 3], rec: 1 }, { n: 'Premium', p: 999, m: ['20+', 5] }] }];
   var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>';
   var ADD = [
     { k: 'ads', n: 'Paid Advertising', t: 'Your best offer, in front of the right people on Google and Meta.' },
@@ -152,7 +152,7 @@
   function list() { return MAIN.concat(ADD).filter(function (m) { return S.on[m.k]; }); }
   function label(m) { return m.n + (S.opt[m.k] ? ' (' + S.opt[m.k] + ')' : ''); }
   function shortName(m) { return m.k === 'crm' && S.opt.crm ? S.opt.crm : m.k === 'social' && S.opt.social ? 'Social Media, ' + S.opt.social : m.n; }
-  function priceOf(m) { if (m.k === 'web') return '\u00A399 a month care plan, build quoted'; if (m.k === 'social') { var o = m.o.filter(function (q) { return q.n === S.opt.social; })[0]; return o ? '\u00A3' + o.p + ' a month' : 'From \u00A3399 a month'; } return 'Quoted individually'; }
+  function priceOf(m) { if (m.k === 'web') return '\u00A399 a month care plan, build quoted'; if (m.k === 'social') { var o = m.o.filter(function (q) { return q.n === S.opt.social; })[0]; return o ? '\u00A3' + o.p + ' every four weeks' : 'From \u00A3399 every four weeks'; } return 'Quoted individually'; }
 
   host.textContent = '';
   host.classList.add('px-bp');
@@ -190,7 +190,7 @@
     SUBS.push(function () { var v = !!S.on[m.k]; c.classList.toggle('on', v); pk.setAttribute('aria-pressed', v ? 'true' : 'false'); if (v === was) return; was = v; clearTimeout(tm); clearTimeout(c._d); if (v) { c.classList.remove('px-pk'); n = -1; turn(); c._d = setTimeout(function () { c.classList.add('px-dn'); }, 1650); } else { c.classList.remove('px-dn'); void vz.offsetWidth; } });
     if (!m.o) return;
     var o = el('<div class="px-ops px-ops-' + m.k + '" hidden><p class="px-ol">' + m.ol + '</p><div class="px-or" role="radiogroup" aria-label="' + m.ol + '">' + m.o.map(function (q) {
-      return '<button type="button" role="radio" aria-checked="false" class="px-opt">' + (q.rec ? '<em>Recommended</em>' : '') + '<i class="px-rd">' + OK + '</i><b>' + q.n + '</b>' + (q.p ? '<strong>\u00A3' + q.p + '<small> a month</small></strong><span class="px-pl" role="img" aria-label="' + PLAT.slice(0, q.m[2]).join(', ') + '">' + PLAT.slice(0, q.m[2]).map(function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PI[n] + '"/></svg>'; }).join('') + '</span><span class="px-nm"><u><b>' + q.m[0] + '</b> posts</u><u><b>' + q.m[1] + '</b> reels</u><u><b>' + q.m[2] + '</b> platforms</u></span>' : '<span>' + q.s + '</span><span class="px-li">' + q.l.map(function (t) { return '<u>' + OK + t + '</u>'; }).join('') + '</span>') + '</button>';
+      return '<button type="button" role="radio" aria-checked="false" class="px-opt">' + (q.rec ? '<em>Recommended</em>' : '') + '<i class="px-rd">' + OK + '</i><b>' + q.n + '</b>' + (q.p ? '<strong>\u00A3' + q.p + '<small> every four weeks</small></strong><span class="px-pl" role="img" aria-label="' + PLAT.slice(0, q.m[1]).join(', ') + '">' + PLAT.slice(0, q.m[1]).map(function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PI[n] + '"/></svg>'; }).join('') + '</span><span class="px-nm"><u><b>' + q.m[0] + '</b> posts</u><u><b>' + q.m[1] + '</b> platforms</u></span>' : '<span>' + q.s + '</span><span class="px-li">' + q.l.map(function (t) { return '<u>' + OK + t + '</u>'; }).join('') + '</span>') + '</button>';
     }).join('') + '</div>' + (m.foot ? '<p class="px-of">' + m.foot + '</p>' : '') + '</div>');
     g1.appendChild(o);
     $$('.px-opt', o).forEach(function (b, n) { b.onclick = function () { play(); S.opt[m.k] = S.opt[m.k] === m.o[n].n ? '' : m.o[n].n; emit(); }; });
