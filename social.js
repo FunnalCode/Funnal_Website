@@ -62,6 +62,8 @@
     { k: 'p', n: 'In full colour', i: 'wf-bright', r: .5633, t: 'Reel cover' },
     { k: 'p', n: 'Six suits', i: 'sw-suits', r: .8, t: 'Post', to: '/work/s-walsh-illustrations' }
   ];
+  // The year, wrapped isn't due on the client's own feed until 28 Dec 2026, so it waits until that day has passed, then comes back by itself.
+  if (Date.now() < Date.UTC(2026, 11, 29)) POSTS = POSTS.filter(function (p) { return p.i !== 'p-wrapped'; });
   var CHIPS = [['', 'All'], ['r', 'Reels'], ['p', 'Posts']];
   var hero = $('.fn-svc-hero'), inv = d.getElementById('investment');
   var wall = el('<section class="fn-sec so-wall" id="posts" aria-labelledby="posts-h"><div class="fn-wrap so-hd"><h2 class="fn-sh" id="posts-h">Our best posts <span>\u00B7 Tap one to see it big.</span></h2>' +
