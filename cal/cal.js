@@ -177,26 +177,26 @@
     };
     // [days from the start of the block, time, where, type, who posts, status, title, caption]
     var seed = [
-      [0, '18:30', T, 'reel', 'funnal', 'scheduled', 'Our year', 'Every job, every early start, every biscuit. Here\u2019s our year.'],
-      [2, '12:00', A, 'carousel', 'funnal', 'approved', 'Before and after', 'Swipe for the good bit.'],
-      [4, '18:00', A, 'post', 'funnal', 'review', 'A kind word', 'This one made our week.'],
-      [5, '10:00', I, 'story', 'client', 'approved', 'Saturday hours', ''],
+      [0, '18:30', T, 'reel', 'funnal', 'scheduled', 'Our year in 30 seconds', 'Every job, every early start, every biscuit. Here\u2019s our year.'],
+      [2, '12:00', A, 'carousel', 'funnal', 'approved', 'Before and after', 'Swipe for the good bit. Nobody ever swipes for the before.'],
+      [4, '18:00', A, 'post', 'funnal', 'review', 'New year, same us', 'Same faces, same phone number, slightly more fruit in the office.'],
+      [5, '10:00', I, 'story', 'client', 'approved', 'Saturday hours', 'Open 10 till 4. Come and say hello.'],
       [7, '18:30', T, 'reel', 'funnal', 'scheduled', 'How it\u2019s made', 'Start to finish, in the time it takes to boil a kettle.'],
-      [9, '12:00', A, 'carousel', 'funnal', 'review', 'Five questions', 'The five questions we get every week. Answered.'],
+      [9, '12:00', A, 'carousel', 'funnal', 'review', 'Five things people ask', 'The five questions we get every single week. Answered.'],
       [11, '19:00', T, 'reel', 'funnal', 'review', 'Meet the team', 'The people behind the emails. One of us is lying about their favourite biscuit.'],
-      [14, '18:30', A, 'post', 'funnal', 'approved', 'New in this week', 'Fresh out of the box. Come and have a look.'],
-      [16, '12:00', T, 'reel', 'funnal', 'draft', 'A day in 20 seconds', 'Lights on, kettle on, off we go.'],
-      [18, '18:00', A, 'carousel', 'funnal', 'draft', 'Open day', 'Doors open, coffee\u2019s on. Tell a friend.'],
-      [21, '18:30', T, 'reel', 'funnal', 'draft', 'Behind the scenes', ''],
-      [23, '12:00', A, 'post', 'funnal', 'idea', 'Customer spotlight', ''],
-      [25, '18:00', A, 'carousel', 'funnal', 'idea', 'What\u2019s next', ''],
-      [28, '18:30', T, 'reel', 'funnal', 'idea', 'A myth, busted', ''],
-      [30, '12:00', A, 'carousel', 'funnal', 'idea', 'Small jobs, big smiles', ''],
-      [32, '18:00', A, 'post', 'funnal', 'idea', 'Ask us anything', ''],
-      [-28, '18:30', T, 'reel', 'funnal', 'posted', 'The tidy-up', ''], [-26, '12:00', A, 'carousel', 'funnal', 'posted', 'Three quick wins', ''], [-24, '18:00', A, 'post', 'funnal', 'posted', 'Team photo', ''],
-      [-21, '18:30', T, 'reel', 'funnal', 'posted', 'Watch this', ''], [-19, '12:00', A, 'carousel', 'funnal', 'posted', 'Then and now', ''], [-17, '18:00', A, 'post', 'funnal', 'posted', 'Thank you', ''],
-      [-14, '18:30', T, 'reel', 'funnal', 'posted', 'One minute tour', ''], [-12, '12:00', A, 'carousel', 'funnal', 'posted', 'What we\u2019re reading', ''], [-10, '18:00', A, 'post', 'funnal', 'posted', 'A good Friday', ''],
-      [-7, '18:30', T, 'reel', 'funnal', 'posted', 'Early start', ''], [-5, '12:00', A, 'carousel', 'funnal', 'posted', 'How to choose', ''], [-3, '18:00', A, 'post', 'funnal', 'posted', 'The weekend', '']
+      [14, '18:30', A, 'post', 'funnal', 'approved', 'A kind word', 'This landed in our inbox on Monday. We\u2019ve read it eleven times.'],
+      [16, '12:00', T, 'reel', 'funnal', 'draft', 'A day in 20 seconds', 'Lights on. Kettle on. Off we go.'],
+      [18, '18:00', A, 'carousel', 'funnal', 'draft', 'Open day', 'Doors at 10. Coffee at 10.01. Bring a friend.'],
+      [21, '18:30', T, 'reel', 'funnal', 'draft', 'Guess how long', 'How long did this one take us? Answer on Friday. No cheating.'],
+      [23, '12:00', A, 'post', 'funnal', 'idea', 'Customer spotlight', 'Idea: let a happy customer do the talking. Thirty seconds, one question.'],
+      [25, '18:00', A, 'carousel', 'funnal', 'idea', 'Three quick tips', 'Idea: three things people can try at home before they call you.'],
+      [28, '18:30', T, 'reel', 'funnal', 'idea', 'A myth, busted', 'Idea: the one thing everybody gets wrong about what you do.'],
+      [30, '12:00', A, 'carousel', 'funnal', 'idea', 'Small job, big smile', 'Idea: the tiny jobs that made somebody\u2019s week.'],
+      [32, '18:00', A, 'post', 'funnal', 'idea', 'Ask us anything', 'Idea: a question box on Monday, answers on Friday.'],
+      [-28, '18:30', T, 'reel', 'funnal', 'posted', 'The tidy-up', 'So satisfying we watched it twice.'], [-26, '12:00', A, 'carousel', 'funnal', 'posted', 'Three quick wins', 'Small changes. Big difference.'], [-24, '18:00', A, 'post', 'funnal', 'posted', 'Team photo', 'Took 46 attempts. Somebody always blinks.'],
+      [-21, '18:30', T, 'reel', 'funnal', 'posted', 'Wait for it', 'Watch to the end. Trust us.'], [-19, '12:00', A, 'carousel', 'funnal', 'posted', 'Then and now', 'Where we started, and where we are.'], [-17, '18:00', A, 'post', 'funnal', 'posted', 'Thank you', 'For every order, message and wave through the window.'],
+      [-14, '18:30', T, 'reel', 'funnal', 'posted', 'The one minute tour', 'Come in. Mind the step.'], [-12, '12:00', A, 'carousel', 'funnal', 'posted', 'How to choose', 'Four questions to ask before you buy.'], [-10, '18:00', A, 'post', 'funnal', 'posted', 'Friday feeling', 'Kettle on. Feet up. Nearly.'],
+      [-7, '18:30', T, 'reel', 'funnal', 'posted', '5am club', 'Not by choice.'], [-5, '12:00', A, 'carousel', 'funnal', 'posted', 'Our favourites', 'We asked the team to pick one each. It got heated.'], [-3, '18:00', A, 'post', 'funnal', 'posted', 'Christmas hours', 'When we\u2019re open, when we\u2019re not, and when we\u2019re eating cheese.']
     ];
     seed.forEach(function (s, i) {
       var k = iso(addDays(mon, s[0])), past = k < iso(today), st = past ? 'posted' : s[5] === 'posted' ? 'scheduled' : s[5];
@@ -249,7 +249,7 @@
   /* ---------------- state ---------------- */
   var S = {
     me: null, member: null, clients: [], client: null, posts: [], dates: [], urls: {}, cmeta: {}, brand: window.CC_BRAND || null,
-    view: (function () { try { return localStorage.getItem('cc-view') || (innerWidth < 760 ? 'list' : 'month'); } catch (e) { return 'month'; } })(),
+    view: innerWidth < 760 ? 'list' : 'month',
     cursor: demoMonth(),
     sel: iso(addDays(demoMonth(), 4 - (demoMonth().getDay() + 6) % 7)), filters: { platforms: [], poster: '', status: [], keyDates: true, payments: true, q: '' }, showFilters: false,
     open: null, rendered: null, flash: null, mine: {}, seq: 0, sig: '', lastPct: 0, loadedAt: 0
@@ -676,7 +676,7 @@
     return '<button class="cc-post ' + p.status + (p.added_by === 'client' ? ' theirs' : '') + popCls(p) + '" data-id="' + p.id + '" draggable="true" title="' + esc(p.title || TYPES[p.post_type]) + ' · ' + esc(STATUS[p.status].n) + (p.added_by === 'client' ? ' · added by ' + esc(clientName()) : '') + '">' +
       (un ? '<span class="cb" aria-label="New comment"></span>' : '') +
       '<span class="t">' + (done ? '<span class="tick" aria-label="' + esc(STATUS[p.status].n) + '">' + ICON.check + '</span>' : '') + esc(p.title || TYPES[p.post_type]) + '</span>' +
-      '<span class="m"><span class="plats">' + p.platforms.map(plat).join('') + '</span>' + esc(TYPES[p.post_type]) + (t ? ' · ' + t : '') + (m ? ' · <span class="cn">' + ICON.chat + m.n + '</span>' : '') + '</span></button>';
+      '<span class="m"><span class="plats">' + p.platforms.map(plat).join('') + '</span>' + esc(TYPES[p.post_type]) + (t ? ' · ' + t : '') + (m ? ' · <span class="cn">' + ICON.chat + m.n + '</span>' : '') + '</span>' + (p.caption ? '<span class="cap">' + esc(p.caption) + '</span>' : '') + '</button>';
   }
 
   function renderMonth() {

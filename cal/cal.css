@@ -534,3 +534,7 @@ textarea.cc-in{min-height:120px;resize:vertical;line-height:1.5}
 .cc-notes .cc-kd:not(.own){padding:5px 0}
 #cc-root .cc-kd.own{font-size:11px;font-weight:600;line-height:1.25}
 #cc-root .cc-notes .cc-kd{font-size:12.5px}
+
+/* the demo shows a little of each caption in the month view too */
+.cc-post .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35;color:var(--c-tx);margin-top:2px}
+.cc-post.idea .cap{color:var(--c-mu)}.cc-post.posted .cap{color:var(--c-mu)}
