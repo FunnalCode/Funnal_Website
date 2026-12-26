@@ -6,10 +6,14 @@ html.cp-page,html.cp-page body{margin:0;background:var(--bg);min-height:100%}
 html.cp-lock{overflow:hidden}
 #cp-root{font:400 15px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;--side:248px}
 #cp-root *,.cp-toast,.cp-conf *{box-sizing:border-box}
-:where(#cp-root) :where(h1,h2,p,ul,ol,li,fieldset,legend){margin:0;padding:0;border:0;list-style:none}
-:where(#cp-root) :where(h1,h2,b,strong){color:var(--ink);font-weight:600}
-:where(#cp-root) :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:where(#cp-root) :where(a){color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cp-page :where(h1,h2,h3,p,ul,ol,li,b,strong,em,i,u,small,span,a,label,fieldset,legend,form,button){margin:0;padding:0;border:0;list-style:none;color:inherit;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;font-weight:inherit;text-decoration:none}
+.cp-page :where(h1,h2,h3,b,strong){color:var(--ink);font-weight:600}
+.cp-page :where(p,ul,ol,li,a,label,i,u,em){font-weight:400}
+.cp-page :where(b a,p b,a b,a){font-weight:inherit}
+.cp-page :where(p b,a b,li b){font-weight:600}
+.cp-page :where(button){background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cp-page :where(a){-webkit-tap-highlight-color:transparent;max-width:none}
+.cp-page :where(input,textarea){margin:0}
 #cp-root svg{width:1.35em;height:1.35em;flex:none;display:block}
 #cp-root :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #cp-root main:focus{outline:0}
@@ -213,3 +217,4 @@ button.cp-ck::after{content:"";position:absolute;inset:-8px}
 #cp-root:not(.lg):not(.adm)~.cp-toast,.cp-toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){#cp-root *,.cp-toast{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+.cp-tiles>*,.cp-docs>*{min-width:0}
