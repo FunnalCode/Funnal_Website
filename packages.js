@@ -122,30 +122,23 @@
   var PI = {Instagram: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077', Facebook: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z', LinkedIn: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z', TikTok: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z', Pinterest: 'M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z'};
   var PLAT = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'Pinterest'];
   var MAIN = [
-    { k: 'web', ob: 'web', n: 'Website', t: 'Designed around how your customers find you, look around and get in touch.', price: '\u00A399 a month care plan', inc: ['A custom design, not a theme', 'Works beautifully on every phone', 'The SEO basics, done for you', 'Care plan: \u00A399 a month, 12 months minimum. Webflow hosting is paid to them.', 'After 12 months, it\u2019s all yours'] },
-    { k: 'crm', ob: 'crm', n: 'CRM System', t: 'Enquiries, follow-ups, quotes and bookings, all in one connected system.', price: 'Quoted individually', demo: 1, inc: ['Every enquiry saved the moment it arrives', 'An instant, personal reply', 'Reminders, so nobody is forgotten', 'Works on your phone', 'After 12 months, it\u2019s all yours'],
+    { k: 'web', ob: 'web', n: 'Website', t: 'A site that looks the part and makes it easy to ask.', price: '\u00A399 a month care plan', inc: ['A custom design, not a theme', 'Works beautifully on every phone', 'The SEO basics, done for you', 'Care plan: \u00A399 a month, 12 months minimum. Webflow hosting is paid to them.', 'After 12 months, it\u2019s all yours'] },
+    { k: 'crm', ob: 'crm', n: 'CRM System', t: 'Every enquiry, quote and booking in one tidy place.', price: 'Quoted individually', demo: 1, inc: ['Every enquiry saved the moment it arrives', 'An instant, personal reply', 'Reminders, so nobody is forgotten', 'Works on your phone', 'After 12 months, it\u2019s all yours'],
       ol: 'Which level suits you?', o: [
         { n: 'Starter CRM', s: 'The essentials, ready quickly.', l: ['Website enquiries land as leads', 'A simple pipeline', 'Notes and reminders', 'Instant replies'] },
         { n: 'Bespoke Advanced CRM', s: 'Built around exactly how you work.', l: ['Everything in Starter', 'Quotes from your own price list', 'Bookings, calendars and team logins', 'A live dashboard, and your data moved across'] }] },
-    { k: 'brand', ob: 'brand', n: 'Branding', t: 'A look that\u2019s unmistakably yours, from your logo to your van.', price: 'Quoted individually', inc: ['Logo, colours and fonts', 'A brand board that keeps it consistent', 'Templates you can use yourself', 'All yours once it\u2019s finished'] },
-    { k: 'social', ob: 'social', n: 'Social Media', t: 'Content planned, made and posted for you. You approve every post first.', price: 'From \u00A3399 a month', inc: ['A calendar where you approve every post', 'Captions and hashtags written for you', 'Planned in four-week blocks', 'Three months minimum'],
+    { k: 'brand', ob: 'brand', n: 'Branding', t: 'Look like the business you\u2019re becoming.', price: 'Quoted individually', inc: ['Logo, colours and fonts', 'A brand board that keeps it consistent', 'Templates you can use yourself', 'All yours once it\u2019s finished'] },
+    { k: 'social', ob: 'social', n: 'Social Media', t: 'Planned, made and posted for you. You just approve it.', price: 'From \u00A3399 a month', inc: ['A calendar where you approve every post', 'Captions and hashtags written for you', 'Planned in four-week blocks', 'Three months minimum'],
       ol: 'Which plan suits you?', foot: 'Billed monthly, with a three-month minimum. Content is planned in four-week blocks.', o: [
         { n: 'Starter', p: 399, m: [12, 4, 2] }, { n: 'Growth', p: 649, m: [16, 8, 3], rec: 1 }, { n: 'Premium', p: 999, m: ['20+', '12+', 5] }] }];
-  var GL = {
-    ads: '<svg viewBox="0 0 64 48"><circle cx="32" cy="24" r="20"/><circle cx="32" cy="24" r="12"/><circle class="f" cx="32" cy="24" r="4"/><path class="m1" d="M58 4 35 22M58 4v7M58 4h-7"/></svg>',
-    email: '<svg viewBox="0 0 64 48"><path d="M10 14h44v28H10z"/><path class="m1" d="m10 14 22 16 22-16"/><circle class="f m2" cx="54" cy="13" r="6"/></svg>',
-    seo: '<svg viewBox="0 0 64 48"><path class="q" d="M10 9h44M10 24h44M10 39h44"/><path class="k" d="M10 39h44"/></svg>',
-    land: '<svg viewBox="0 0 64 48"><rect x="12" y="4" width="40" height="40" rx="5"/><path class="q" d="M20 14h24M20 21h16"/><rect class="f m1" x="20" y="29" width="24" height="8" rx="4"/></svg>',
-    auto: '<svg viewBox="0 0 64 48"><g class="t1"><circle cx="24" cy="26" r="10"/><path d="M24 11v5M24 36v5M9 26h5M34 26h5M13.400 15.400l3.500 3.500M31.100 33.100l3.500 3.500M34.600 15.400l-3.500 3.500M16.900 33.100l-3.500 3.500"/></g><g class="t2"><circle cx="47" cy="14" r="5"/><path d="M47 5.500v3.500M47 19v3.500M38.500 14H42M52 14h3.500"/></g></svg>',
-    integ: '<svg viewBox="0 0 64 48"><rect x="6" y="14" width="20" height="20" rx="6"/><rect x="38" y="14" width="20" height="20" rx="6"/><path class="m1" d="M26 24h12"/><circle class="f m2" cx="32" cy="24" r="4"/></svg>'
-  };
+  var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>';
   var ADD = [
-    { k: 'ads', n: 'Paid Advertising', t: 'Reach more of the right people with targeted Google and Meta campaigns.' },
-    { k: 'email', n: 'Email Marketing', t: 'Turn past customers into repeat ones, with emails worth opening.' },
-    { k: 'seo', n: 'SEO Growth', t: 'Climb the search results, month by month, and bring in better visitors.' },
-    { k: 'land', n: 'Landing Pages', t: 'One focused page for a campaign, service or offer, designed to convert.' },
-    { k: 'auto', n: 'Additional Automations', t: 'Hand over the repetitive jobs, from chasing quotes to asking for reviews.' },
-    { k: 'integ', n: 'Bespoke Integrations', t: 'Connect the software you already use, so nothing gets typed twice.' }];
+    { k: 'ads', n: 'Paid Advertising', t: 'Your best offer, in front of the right people on Google and Meta.' },
+    { k: 'email', n: 'Email Marketing', t: 'Bring past customers back, with emails worth opening.' },
+    { k: 'seo', n: 'SEO Growth', t: 'Climb the search results, month by month.' },
+    { k: 'land', n: 'Landing Pages', t: 'One focused page for each offer or campaign.' },
+    { k: 'auto', n: 'Additional Automations', t: 'Hand over the jobs you keep forgetting to do.' },
+    { k: 'integ', n: 'Bespoke Integrations', t: 'Connect the tools you already use, so nothing\u2019s typed twice.' }];
   var S = { on: {}, opt: {}, goals: [], start: '' }, SUBS = [], find = function (k) { return MAIN.concat(ADD).filter(function (m) { return m.k === k; })[0]; };
   function emit() { SUBS.forEach(function (f) { f(); }); }
   function pick(k, v) { S.on[k] = v == null ? !S.on[k] : v; if (!S.on[k]) S.opt[k] = ''; emit(); }
@@ -161,19 +154,34 @@
   host.appendChild(el('<div class="px-mode"><h2 class="px-big">Build your package</h2><div class="px-sg" role="group" aria-label="How would you like to choose?"><button type="button" aria-pressed="true">I know what I need</button><button type="button" aria-pressed="false">Help me decide</button><span></span></div></div>'));
   var quiz = el('<div class="px-qz" hidden></div>'); host.appendChild(quiz);
 
-  /* ---- the four services ---- */
+  /* ---- the four services: each one shows its "before" until it's picked, then the "after" plays out ---- */
+  var CHIP = function (c, i, t, s) { return '<p class="px-cx ' + c + '"><i>' + i + '</i><span><b>' + t + '</b>' + s + '</span></p>'; };
+  var EXTRA = {
+    social: CHIP('c1', OK, 'Approved by you', 'Friday\u2019s reel') + CHIP('c2', HEART, 'New message', 'Is that oak?'),
+    web: CHIP('c1', ic('<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>'), 'New enquiry', 'Sarah Mellor'),
+    brand: '<div class="px-bd"><section class="k1">' + MARK + '</section><section class="k2">' + TEN + '</section><section class="k3">Aa<small>Mona Sans</small></section><section class="k4"><i></i><i></i><i></i><i></i></section></div>'
+  };
+  // what plays once a card is picked: [moment, how long it stays]
+  var PLAY = { web: [[0, 1900], [1, 3000], [2, 4600]], crm: [[2, 1700], [3, 3000], [4, 4200]], brand: [[3, 3200], [5, 4200]], social: [[0, 1500], [1, 1900], [2, 5200]] };
   var g1 = el('<div class="px-g1"></div>'); host.appendChild(g1);
   MAIN.forEach(function (m, i) {
-    var c = el('<div class="px-card" data-k="' + m.k + '"><div class="px-vz px-vz-' + m.ob + ' p0 p1 p2 p3 p4 p5" aria-hidden="true"><div class="px-ly px-a">' + obj(m.ob, 'a') + '</div><div class="px-ly px-b">' + obj(m.ob, 'b') + '</div></div>' +
-      '<button type="button" class="px-tg" aria-pressed="false"><span>See before</span></button>' +
+    var c = el('<div class="px-card" data-k="' + m.k + '"><div class="px-vz px-vz-' + m.ob + '" aria-hidden="true"><div class="px-ly px-b">' + obj(m.ob, 'b') + '</div><div class="px-ly px-a">' + obj(m.ob, 'a') + (EXTRA[m.ob] || '') + '</div><span class="px-tg"><u>Before</u><u>After</u></span></div>' +
       '<div class="px-cb"><button type="button" class="px-pick" aria-pressed="false"><i>' + OK + '</i><b>' + m.n + '</b></button><p>' + m.t + '</p><div class="px-cf"><span>' + m.price + '</span>' + (m.demo ? '<a href="/crm-systems-demo">Try a demo</a>' : '') + '<button type="button" class="px-more" aria-expanded="false">What\u2019s included' + CHEV + '</button></div><div class="px-inc"><ul>' + m.inc.map(function (t) { return '<li>' + OK + '<span>' + t + '</span></li>'; }).join('') + '</ul></div></div></div>');
     g1.appendChild(c);
-    var tg = $('.px-tg', c), more = $('.px-more', c), pk = $('.px-pick', c);
+    var more = $('.px-more', c), pk = $('.px-pick', c), vz = $('.px-vz', c), seq = PLAY[m.ob], n = -1, tm = 0, seen = false;
+    function at(v, cut) { if (cut) vz.classList.add('px-cut'); vz.setAttribute('data-at', v); for (var q = 0; q < 6; q++) vz.classList.toggle('p' + q, q <= v); if (cut) { void vz.offsetWidth; vz.classList.remove('px-cut'); } }
+    function turn() { clearTimeout(tm); if (!seen || !S.on[m.k]) return; n = (n + 1) % seq.length; at(seq[n][0], n === 0 && m.ob !== 'brand'); if (still) { at(seq[seq.length - 1][0]); return; } tm = setTimeout(turn, seq[n][1]); }
+    at(seq[0][0], true);
     pk.onclick = function () { play(); pick(m.k); };
-    tg.onclick = function () { play(); var v = !c.classList.contains('px-bf'); c.classList.toggle('px-bf', v); tg.setAttribute('aria-pressed', v ? 'true' : 'false'); tg.firstChild.textContent = v ? 'See after' : 'See before'; };
     more.onclick = function () { play(); var v = !c.classList.contains('px-op'), mate = innerWidth > 719 ? { web: 'crm', crm: 'web', brand: 'social', social: 'brand' }[m.k] : ''; [m.k, mate].forEach(function (k) { var q = k && $('[data-k=' + k + ']', g1); if (!q) return; q.classList.toggle('px-op', v); $('.px-more', q).setAttribute('aria-expanded', v ? 'true' : 'false'); }); };
-    watch($('.px-vz', c), function (v) { c.classList.toggle('px-in', v); if (v) $$('.px-vz img', c).forEach(function (q) { q.loading = 'eager'; }); }, { rootMargin: '300px 0px' });
-    SUBS.push(function () { c.classList.toggle('on', !!S.on[m.k]); pk.setAttribute('aria-pressed', S.on[m.k] ? 'true' : 'false'); });
+    watch(vz, function (v) { if (v) $$('img', vz).forEach(function (q) { q.loading = 'eager'; }); }, { rootMargin: '400px 0px' });
+    watch(vz, function (v) { seen = v; c.classList.toggle('px-in', v); if (v) turn(); else clearTimeout(tm); }, { threshold: .2 });
+    // a glimpse of the "after" the first time a card comes into view, so people know there's something to tap
+    if (!still) { var once = false; watch(vz, function (v) { if (!v || once) return; once = true; setTimeout(function () { if (S.on[m.k]) return; c.classList.add('px-pk'); setTimeout(function () { c.classList.remove('px-pk'); }, 1150); }, 500 + (i % 2) * 260); }, { threshold: .75 }); }
+    // the picture leans towards the pointer
+    if (!still && matchMedia('(hover:hover)').matches) { c.addEventListener('pointermove', function (e) { var r = vz.getBoundingClientRect(); vz.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); vz.style.setProperty('--my', (Math.min(1, (e.clientY - r.top) / r.height) - .5).toFixed(3)); }); c.addEventListener('pointerleave', function () { vz.style.setProperty('--mx', 0); vz.style.setProperty('--my', 0); }); }
+    var was = false;
+    SUBS.push(function () { var v = !!S.on[m.k]; c.classList.toggle('on', v); pk.setAttribute('aria-pressed', v ? 'true' : 'false'); if (v === was) return; was = v; clearTimeout(tm); if (v) { c.classList.remove('px-pk'); n = -1; turn(); } });
     if (!m.o) return;
     var o = el('<div class="px-ops px-ops-' + m.k + '" hidden><p class="px-ol">' + m.ol + '</p><div class="px-or" role="radiogroup" aria-label="' + m.ol + '">' + m.o.map(function (q) {
       return '<button type="button" role="radio" aria-checked="false" class="px-opt">' + (q.rec ? '<em>Recommended</em>' : '') + '<i class="px-rd">' + OK + '</i><b>' + q.n + '</b>' + (q.p ? '<strong>\u00A3' + q.p + '<small> a month</small></strong><span class="px-pl" role="img" aria-label="' + PLAT.slice(0, q.m[2]).join(', ') + '">' + PLAT.slice(0, q.m[2]).map(function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PI[n] + '"/></svg>'; }).join('') + '</span><span class="px-nm"><u><b>' + q.m[0] + '</b> posts</u><u><b>' + q.m[1] + '</b> reels</u><u><b>' + q.m[2] + '</b> platforms</u></span>' : '<span>' + q.s + '</span><span class="px-li">' + q.l.map(function (t) { return '<u>' + OK + t + '</u>'; }).join('') + '</span>') + '</button>';
@@ -185,10 +193,52 @@
   // rows of two on a computer: both cards, then whichever options are open
   ['web', 'crm', 'brand', 'social'].forEach(function (k, i) { $('[data-k=' + k + ']', g1).style.order = i < 2 ? 1 : 3; }); $('.px-ops-crm', g1).style.order = 2; $('.px-ops-social', g1).style.order = 4;
 
-  /* ---- the extras ---- */
-  host.appendChild(el('<h2 class="fn-sh px-h2">Anything to add?</h2>'));
-  var g2 = el('<div class="px-g2 fn-bp-grid"></div>'); host.appendChild(g2); // fn-bp-grid tells funnal.js the builder is already here
-  ADD.forEach(function (a) { var b = el('<button type="button" class="px-add" data-k="' + a.k + '" aria-pressed="false"><span class="px-at"><i class="px-rd">' + OK + '</i><b>' + a.n + '</b><span class="px-gl" aria-hidden="true">' + GL[a.k] + '</span></span><span class="px-ap">' + a.t + '</span></button>'); b.onclick = function () { play(); pick(a.k); }; g2.appendChild(b); SUBS.push(function () { b.classList.toggle('on', !!S.on[a.k]); b.setAttribute('aria-pressed', S.on[a.k] ? 'true' : 'false'); }); });
+  /* ---- the extras: a little scene in each one to play with, and a button to add it ---- */
+  host.appendChild(el('<div class="px-h2"><h2 class="px-big">Anything to add?</h2><p>Have a play with them. Tap a name to add it.</p></div>'));
+  var g2 = el('<div class="px-g2 fn-bp-grid"></div>'), dots = el('<div class="px-dots" aria-hidden="true">' + ADD.map(function () { return '<i></i>'; }).join('') + '</div>'); host.appendChild(g2); host.appendChild(dots); // fn-bp-grid tells funnal.js the builder is already here
+  var HOUSE = [[34, 40], [62, 74], [88, 34], [104, 92], [46, 118], [76, 142], [118, 58], [138, 30], [132, 118], [112, 160], [188, 36], [206, 70], [226, 28], [196, 122], [178, 158], [222, 104], [244, 66], [262, 118], [286, 48], [240, 150], [282, 156], [300, 98], [22, 86], [28, 164], [150, 176], [160, 22], [258, 20], [306, 22], [210, 180], [58, 178]];
+  var SCENE = {
+    ads: { html: '<button type="button" class="px-map" aria-label="Widen the area the ad reaches"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="rd"><path d="M-10 58C60 40 92 110 160 100S262 40 332 70"/><path d="M128-10C120 60 170 70 160 100s-40 60-34 112"/><path d="M-10 150c70-24 120 16 170-50"/><path d="M160 100c60 6 80 60 172 44"/></g><path class="rv" d="M-10 104c50 20 70-34 120-30s60 90 110 92 60-60 112-62"/><g class="pin"><circle class="rg r1" r="100"/><circle class="rg r2" r="100"/></g><g class="hs">' + HOUSE.map(function (h) { return '<g transform="translate(' + h[0] + ' ' + h[1] + ')"><path d="M-5 5V-1L0-5.500 5-1V5z"/></g>'; }).join('') + '</g></svg><span class="px-me3">' + MARK + '</span></button><p class="px-ad2" aria-hidden="true">' + img('kit') + '<span><small>Sponsored</small><b>New kitchen this year?</b></span></p><span class="px-mi2" aria-hidden="true"><b>5</b> miles</span>' },
+    email: { html: '<button type="button" class="px-env" aria-label="Open the example email" aria-expanded="false"><span class="bk"></span><span class="lt">' + img('kl') + '<b>Time for a pantry to match, Sarah?</b><u>See ideas</u></span><span class="fr"><svg viewBox="0 0 180 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 90 66 180 12V102a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z"/></svg></span><span class="fp"><svg viewBox="0 0 180 72" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0h172c4 0 5 4 2 6L96 69c-4 3-8 3-12 0L2 6C-1 4 0 0 4 0z"/></svg></span><em>1</em></button>' },
+    seo: { html: '<button type="button" class="px-ser" aria-label="Move Tenon up the search results"><span class="sq">' + ic('<path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/>') + 'kitchen fitter near me</span>' + [0, 1, 2, 3].map(function (i) { return '<span class="rw" data-r="' + i + '"><s></s><s></s></span>'; }).join('') + '<span class="rw me">' + MARK + '<b>Tenon. Kitchens worth staying in for</b><em>' + STAR + '</em></span></button>' },
+    land: { html: '<div class="px-lp"><div class="px-lpw" aria-hidden="true">' + ['kit', 'loft', 'barn'].map(img).join('') + '<p class="px-lpt"><b></b></p><p class="px-lpb"><span></span></p></div><div class="px-lps" role="group" aria-label="Show the page for">' + ['Kitchens', 'Lofts', 'Doors'].map(function (t) { return '<button type="button" aria-pressed="false">' + t + '</button>'; }).join('') + '<span></span></div></div>' },
+    auto: { html: '<div class="px-au">' + [['Chase the quote', 'Sent, 9:00am'], ['Remind them the day before', 'Sent, 6:00pm'], ['Ask for a review', 'Five stars, 8:14pm']].map(function (a) { return '<button type="button" role="switch" aria-checked="false"><span><b>' + a[0] + '</b><small><u>Waiting on you</u><u>' + a[1] + '</u></small></span><i></i></button>'; }).join('') + '</div>' },
+    integ: { html: '<svg class="px-cb2" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true">' + ['M62 54C110 54 110 100 160 100', 'M258 54C210 54 210 100 160 100', 'M62 146C110 146 110 100 160 100', 'M258 146C210 146 210 100 160 100'].map(function (p) { return '<path d="' + p + '"/><path class="lv" pathLength="100" d="' + p + '"/><path class="pu" pathLength="100" d="' + p + '"/>'; }).join('') + '</svg><span class="px-hub" aria-hidden="true">' + MARK + '</span>' + [['Calendar', CAL], ['Accounts', ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.500 8h5M9.500 12h5"/>')], ['Email', ic('<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>')], ['Payments', ic('<path d="M3 6h18v12H3zM3 10h18M6.500 14.500h4"/>')]].map(function (a, i) { return '<button type="button" class="px-pg3 g' + i + '" aria-pressed="false"><i>' + a[1] + '</i>' + a[0] + '</button>'; }).join('') }
+  };
+  // each scene hands back one move, used by both the person's tap and the quiet demo that plays until they touch it
+  var ACT = {
+    ads: function (c) {
+      var svg = $('svg', c), hs = $$('.hs g', c), pin = $('.pin', c), mk = $('.px-me3', c), mi = $('.px-mi2 b', c), lv = 1, p = [160, 100], R = [0, 46, 84, 132];
+      function draw() { pin.setAttribute('transform', 'translate(' + p + ')'); var k = $('.px-map', c), W = k.clientWidth, H = k.clientHeight, sc = Math.max(W / 320, H / 200); mk.style.left = (W - 320 * sc) / 2 + p[0] * sc + 'px'; mk.style.top = (H - 200 * sc) / 2 + p[1] * sc + 'px'; c.style.setProperty('--pxr', R[lv] / 100); c.setAttribute('data-lv', lv); mi.textContent = [0, 5, 10, 20][lv]; hs.forEach(function (h, i) { var q = Math.hypot(HOUSE[i][0] - p[0], HOUSE[i][1] - p[1]), v = lv > 0 && q < R[lv]; h.classList.toggle('lit', v); h.style.transitionDelay = v ? Math.round(q * 4) + 'ms' : '0ms'; }); }
+      $('.px-map', c).addEventListener('click', function (e) { if (e.clientX) { var m = svg.getScreenCTM().inverse(), t = [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; if (Math.hypot(t[0] - p[0], t[1] - p[1]) > 26) { p = [Math.round(t[0]), Math.round(t[1])]; } } lv = lv % 3 + 1; draw(); });
+      if (window.ResizeObserver) new ResizeObserver(draw).observe(c); draw();
+      return [function (rs) { if (rs) { lv = 0; p = [160, 100]; } lv = lv % 3 + 1; draw(); }, function () { return mk; }];
+    },
+    email: function (c) { var b = $('.px-env', c), f = function (v) { c.classList.toggle('open', v); b.setAttribute('aria-expanded', v ? 'true' : 'false'); }; b.onclick = function () { f(!c.classList.contains('open')); }; return [function (rs) { f(rs ? true : !c.classList.contains('open')); }, function () { return $('.fr', c); }]; },
+    seo: function (c) { var b = $('.px-ser', c), r = 4, rows = $$('.rw:not(.me)', c), me2 = $('.me', c), f = function () { me2.style.setProperty('--i', r); c.classList.toggle('top', r === 0); rows.forEach(function (w, i) { w.style.setProperty('--i', i < r ? i : i + 1); }); }; f(); b.onclick = function () { r = r ? r - 1 : 4; f(); }; return [function (rs) { r = rs ? 3 : r ? r - 1 : 4; f(); }, function () { return me2; }]; },
+    land: function (c) {
+      var T2 = [['Kitchens worth staying in for.', 'Start a project'], ['A new bedroom, up in the roof.', 'See what fits'], ['Oak doors, made to measure.', 'Get yours measured']], im = $$('.px-lpw img', c), bs = $$('.px-lps button', c), at = -1;
+      function f(i) { if (i === at) return; at = i; c.style.setProperty('--pxt', i); im.forEach(function (q, n) { q.classList.toggle('on', n === i); }); bs.forEach(function (q, n) { q.setAttribute('aria-pressed', n === i ? 'true' : 'false'); }); var t = $('.px-lpt', c), b = $('.px-lpb', c); t.firstChild.textContent = T2[i][0]; b.firstChild.textContent = T2[i][1]; if (!still && t.animate) { t.animate([{ opacity: 0, transform: 'translateY(1.2em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 120, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.2,1)' }); b.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 340, fill: 'backwards', easing: 'cubic-bezier(.34,1.56,.64,1)' }); } }
+      f(0); bs.forEach(function (q, i) { q.onclick = function () { f(i); }; }); return [function (rs) { f(rs ? 0 : (at + 1) % 3); }, function () { return bs[(at + 1) % 3]; }];
+    },
+    auto: function (c) { var bs = $$('button', c), f = function (b, v) { b.setAttribute('aria-checked', v ? 'true' : 'false'); }, n = function (b) { return b.getAttribute('aria-checked') === 'true'; }; bs.forEach(function (b) { b.onclick = function () { f(b, !n(b)); }; }); return [function (rs) { if (rs) bs.forEach(function (b) { f(b, false); }); var off = bs.filter(function (b) { return !n(b); }); if (off.length) f(off[0], true); else bs.forEach(function (b) { f(b, false); }); }, function () { var o = bs.filter(function (b) { return !n(b); })[0]; return o && o.lastChild; }]; },
+    integ: function (c) { var bs = $$('.px-pg3', c), ln = $$('.lv', c), pu = $$('.pu', c), f = function (i, v) { bs[i].setAttribute('aria-pressed', v ? 'true' : 'false'); ln[i].classList.toggle('on', v); pu[i].classList.toggle('on', v); c.classList.toggle('any', bs.some(n)); }, n = function (b) { return b.getAttribute('aria-pressed') === 'true'; }; bs.forEach(function (b, i) { b.onclick = function () { f(i, !n(b)); }; }); return [function (rs) { if (rs) bs.forEach(function (b, i) { f(i, false); }); var o = bs.map(n).indexOf(false); if (o > -1) f(o, true); else bs.forEach(function (b, i) { f(i, false); }); }, function () { var o = bs.filter(function (b) { return !n(b); })[0]; return o && o.firstChild; }]; }
+  };
+  ADD.forEach(function (a, ix) {
+    var s = SCENE[a.k], c = el('<div class="px-add" data-k="' + a.k + '"><div class="px-sc px-sc-' + a.k + '">' + s.html + '<span class="px-tp" aria-hidden="true"></span></div><button type="button" class="px-ak" aria-pressed="false"><i class="px-rd">' + OK + '</i><b>' + a.n + '</b><span>' + a.t + '</span></button></div>'); g2.appendChild(c);
+    var sc = $('.px-sc', c), both = ACT[a.k](sc), act = both[0], tp = $('.px-tp', c), tm = 0, mine = false, seen = false, was = false;
+    function tick(d1) { clearTimeout(tm); if (still || mine || !seen) return; tm = setTimeout(function () { finger(); tm = setTimeout(function () { act(); tick(2100); }, still ? 0 : 620); }, d1); }
+    function finger() { var t = both[1](), r = sc.getBoundingClientRect(), q; if (!t || !tp.animate) return; q = t.getBoundingClientRect(); tp.style.left = q.left - r.left + q.width / 2 + 'px'; tp.style.top = q.top - r.top + q.height / 2 + 'px'; tp.animate([{ opacity: 0, transform: 'translate(-50%,-50%) translate(14px,22px) scale(1.25)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .42 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.72)', offset: .58 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.05)', offset: .72 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)' }], { duration: 1050, easing: 'ease-out' }); }
+    sc.addEventListener('click', function (e) { if (!e.target.closest('button')) return; play(); mine = true; clearTimeout(tm); tp.style.display = 'none'; });
+    ['pointerenter', 'pointerdown'].forEach(function (n) { sc.addEventListener(n, function () { clearTimeout(tm); }); }); ['pointerleave', 'pointercancel'].forEach(function (n) { sc.addEventListener(n, function () { tick(1600); }); });
+    $('.px-ak', c).onclick = function () { play(); pick(a.k); };
+    watch(sc, function (v) { if (v) $$('img', sc).forEach(function (q) { q.loading = 'eager'; }); }, { rootMargin: '500px 400px' });
+    watch(sc, function (v) { seen = v; sc.classList.toggle('px-in', v); if (v) tick(900 + ix % 3 * 500); else clearTimeout(tm); }, { threshold: .5 });
+    if (still) act(true);
+    SUBS.push(function () { var v = !!S.on[a.k]; c.classList.toggle('on', v); $('.px-ak', c).setAttribute('aria-pressed', v ? 'true' : 'false'); if (v && !was && !mine && !still) { act(true); tick(2100); } was = v; });
+  });
+  // on a phone the extras are a row to swipe
+  (function () { var ds = $$('i', dots), f = function () { var w = g2.scrollWidth - g2.clientWidth, i = w > 4 ? Math.round(g2.scrollLeft / w * (ADD.length - 1)) : 0; ds.forEach(function (q, n) { q.classList.toggle('on', n === i); }); }; g2.addEventListener('scroll', f, { passive: true }); f(); })();
 
   /* ================= help me decide ================= */
   var Q = { step: 0, a: {} };
@@ -239,62 +289,28 @@
   function mode(i) { sg.forEach(function (b, n) { b.setAttribute('aria-pressed', n === i ? 'true' : 'false'); }); $('.px-sg', host).classList.toggle('two', i === 1); quiz.hidden = i !== 1; host.classList.toggle('px-quiz', i === 1); if (i === 1) drawQuiz(); }
   sg.forEach(function (b, i) { b.onclick = function () { play(); if (i === 1 && Q.step >= steps().length) { Q.step = 0; Q.a = {}; } mode(i); }; });
 
-  /* ================= how it works together ================= */
-  var note = function (i, t, s, e) { return '<p class="px-pd px-nv2"><i>' + i + '</i><span><b>' + t + '</b>' + s + '</span>' + (e ? '<em>' + e + '</em>' : '') + '</p>'; };
-  var BELL = ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'), MAILI = ic('<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>'), STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>';
-  var VIEW = {
-    reel: function () { return '<div class="px-o px-social">' + OB.social.a + '</div>'; },
-    search: function (ad) { return '<div class="px-o px-srch"><div><p class="px-sq">' + ic('<path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/>') + 'kitchen fitter near me</p><div class="px-s1">' + (ad ? '<small>Sponsored</small>' : '') + '<b>' + MARK + 'Tenon. Kitchens worth staying in for</b><span>Handmade in Holmfirth. See our latest kitchens and start your project.</span></div><s></s><s></s><s></s><s></s></div></div>'; },
-    site: function () { return '<div class="px-o px-web">' + OB.web.a + '</div>'; },
-    inbox: function () { return '<div class="px-o px-paid">' + note(MAILI, 'New enquiry', 'Sarah Mellor, new kitchen', 'Now') + '</div>'; },
-    crm: function () { return '<div class="px-o px-crm">' + OB.crm.a + '</div>'; },
-    remind: function () { return '<div class="px-o px-paid">' + note(BELL, 'Time to follow up', 'Sarah Mellor, kitchen in Honley', 'Today') + '</div>'; },
-    quote: function () { return '<div class="px-o px-qt"><div><p>' + TEN + '<span>Quote for Sarah Mellor</span></p>' + img('kit') + '<u><b>Oak kitchen and island</b><i></i></u><u><b>Worktops and fitting</b><i></i></u><u><b>Tiling</b><i></i></u><em>' + OK + 'Accepted. Booking confirmed.</em></div></div>'; },
-    mail: function () { return '<div class="px-o px-ml2"><div><p><b>Tenon</b><span>Time for a pantry to match, Sarah?</span></p>' + img('kl') + '<u>See ideas</u></div></div>'; },
-    review: function () { return '<div class="px-o px-paid"><p class="px-pd px-rv"><span><b>How did we do, Sarah?</b><i>' + STAR + STAR + STAR + STAR + STAR + '</i></span></p></div>'; }
-  };
-  function phases(s) {
-    var o = function (k) { return !!s.on[k]; }, adv = s.opt.crm === 'Bespoke Advanced CRM', crm = o('crm') ? (s.opt.crm || 'CRM System') : '', by = function (a) { return a.filter(o).map(function (k) { return k === 'crm' ? crm : find(k).n; }); };
-    var P = [
-      { n: 'Discovery', i: '<path d="M11 18.500a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15zM16.500 16.500 21 21"/>', by: by(['social', 'ads', 'seo']), t: 'They find you', s: o('social') ? 'Your latest post stops them mid-scroll.' : o('ads') ? 'Your ad reaches people who are already looking.' : 'You come up when they search.', v: o('social') ? 'reel' : 'search', ad: !o('social') && o('ads'), gap: 'Right now, you\u2019re relying on people already knowing you.', fix: 'social' },
-      { n: 'Engagement', i: '<path d="M3 5h18v14H3zM3 9.500h18M6 7.200h.01M8.500 7.200h.01"/>', by: by(['web', 'land']), t: 'They like what they see', s: o('web') ? 'Your website shows your best work and makes it easy to ask.' : 'One page, built around one offer, with a clear next step.', v: 'site', gap: 'They\u2019ll want somewhere to look around.', fix: 'web' },
-      { n: 'Enquiry', i: '<path d="M4 5h16v11H10l-5 4v-4H4zM8.500 10.500h7"/>', by: by(['crm']), t: 'They get in touch', s: adv ? 'Their record is created, a personal reply goes out and you have all you need to quote.' : 'Their details are saved and a personal reply goes straight out.', v: 'crm', gap: 'Enquiries still wait for you to spot them.', fix: 'crm' },
-      { n: 'Conversion', i: '<path d="M6 3h9l4 4v14H6zM9 13l2.500 2.500L16 11"/>', by: by(['crm', 'auto']), t: 'They say yes', s: adv ? 'You send a quote from your own price list. If they go quiet, it follows up for you.' : crm ? 'You get a nudge at the right moment, so nobody goes cold.' : 'Follow-ups go out by themselves, so nobody goes cold.', v: adv ? 'quote' : 'remind', gap: 'Following up is still down to your memory.', fix: 'crm' },
-      { n: 'Retention', i: '<path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v4.500h-4.500"/>', by: by(['email', 'auto']), t: 'They come back', s: o('email') ? 'The right email, months later, brings them back.' : 'When the job\u2019s done, a review request goes out by itself.', v: o('email') ? 'mail' : 'review', gap: 'Happy customers won\u2019t hear from you again.', fix: 'email' }];
-    if (!P[0].by.length && o('web')) { P[0].by = ['Website']; P[0].s = 'Your website launches with the SEO basics in place, so people can find it.'; }
-    if (!P[2].by.length && (o('web') || o('land'))) { P[2].by = [o('web') ? 'Website' : 'Landing Pages']; P[2].s = 'Their message lands in your inbox, ready for you to answer.'; P[2].v = 'inbox'; P[2].tip = 'crm'; }
-    return P;
-  }
+  /* ================= yours, joined up ================= */
+  var NODE = [
+    ['Found', ['social', 'ads', 'seo'], '<path d="M11 18.500a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15zM16.500 16.500 21 21"/>'],
+    ['Loved', ['web', 'land'], '<path d="M3 5h18v14H3zM3 9.500h18M6 7.200h.01M8.500 7.200h.01"/>'],
+    ['Answered', ['crm', 'auto', 'integ'], '<path d="M4 5h16v11H10l-5 4v-4H4zM8.500 10.500h7"/>'],
+    ['Remembered', ['brand'], '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>'],
+    ['Back again', ['email'], '<path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v4.500h-4.500"/>']];
+  var TINY = { social: 'Social', ads: 'Ads', seo: 'SEO', web: 'Website', land: 'Landing page', crm: 'CRM', auto: 'Automations', integ: 'Integrations', brand: 'Branding', email: 'Email' };
   var SAY = { w: 'A site they\u2019ll love. Now, who\u2019s sending people to it?', c: 'Nobody gets forgotten. Now let\u2019s find you more of them.', b: 'You look the part. Now let\u2019s show people.', s: 'People will find you. Now give them somewhere to land.', wc: 'Every enquiry from your site lands straight in your system.', wb: 'A site that looks like you, and nobody else.', ws: 'They see you, they tap, they land somewhere lovely.', cb: 'Sharp on the outside. Organised on the inside.', cs: 'People find you, and every one of them gets a reply.', bs: 'They\u2019ll know it\u2019s you before they read the name.', wcb: 'All joined up. Social would bring more people to the door.', wcs: 'Found, answered, booked. That\u2019s the good stuff.', wbs: 'Looks great everywhere. A CRM would catch every enquiry it brings.', cbs: 'Nearly there. A website ties these together.', wcbs: 'The full Funnal. Everything talks to everything.' };
-  var join = el('<section class="px-jn" aria-labelledby="px-jh"><div class="px-jh"><h2 id="px-jh">How your package works together</h2><p></p></div><div class="px-jr" role="group" aria-label="Your customer\u2019s journey"></div><div class="px-jb2"><i></i><span>Branding runs through all of it</span><i></i></div><div class="px-jp"><div class="px-jt" aria-live="polite"></div><div class="px-jv p0 p1 p2 p3 p4 p5" aria-hidden="true"></div></div></section>');
+  var join = el('<section class="px-jn" aria-labelledby="px-jh"><h2 class="fn-sh" id="px-jh">Yours, joined up</h2><div class="px-jr">' + NODE.map(function (n, i) { return (i ? '<i class="px-wr"><u></u></i>' : '') + '<div class="px-nd"><span>' + ic(n[2], 1.800) + '</span><b>' + n[0] + '</b><small></small></div>'; }).join('') + '</div><p class="px-js" aria-live="polite"></p></section>');
   host.appendChild(join);
   (function () {
-    var row = $('.px-jr', join), txt = $('.px-jt', join), vw = $('.px-jv', join), sub = $('.px-jh p', join), at = 0, P = [], demo = false, tm = 0, run = false, hold = 0, sig = '';
-    var DEMO = { on: { web: 1, crm: 1, brand: 1, social: 1, email: 1, auto: 1 }, opt: { crm: 'Bespoke Advanced CRM' } };
-    for (var i = 0; i < 5; i++) row.appendChild(el((i ? '<i class="px-wr"><u></u></i>' : '') ? '<span class="px-ws"><i class="px-wr"><u></u></i></span>' : '<span hidden></span>')), row.appendChild(el('<button type="button" class="px-nd"><span></span><b></b></button>'));
-    var nd = $$('.px-nd', row), wr = $$('.px-wr', row);
-    function draw() {
-      var any = list().length > 0; if (any) demo = false; var s = any ? S : demo ? DEMO : { on: {}, opt: {} }; P = phases(s);
-      var k = ['web', 'crm', 'brand', 'social'].map(function (q, i) { return s.on[q] ? 'wcbs'[i] : ''; }).join('');
-      sub.textContent = demo ? 'An example: everything, working together.' : any ? SAY[k] || 'Nice extras. Pick a main service to plug them into.' : 'Pick a service above and watch your customer\u2019s journey build.';
-      nd.forEach(function (b, i) { b.firstChild.innerHTML = ic(P[i].i, 1.800); b.lastChild.textContent = P[i].n; b.classList.toggle('lit', P[i].by.length > 0); });
-      wr.forEach(function (e, i) { e.classList.toggle('on', P[i].by.length > 0 && P[i + 1].by.length > 0); });
-      join.classList.toggle('px-br2', !!s.on.brand); join.classList.toggle('px-none', !any && !demo);
-      var g = JSON.stringify([s.on, s.opt, demo]); if (g !== sig) { sig = g; if (!P[at].by.length) { var f = P.map(function (p) { return p.by.length > 0; }).indexOf(true); if (f > -1) at = f; } show(at); }
-    }
-    function show(i) {
-      at = i; var p = P[i], lit = p.by.length > 0, any = list().length > 0 || demo; nd.forEach(function (b, n) { b.classList.toggle('at', any && n === i); b.setAttribute('aria-pressed', any && n === i ? 'true' : 'false'); });
-      if (!any) { txt.innerHTML = '<h3>See it with everything on</h3><p>From the first scroll to the second sale.</p><button type="button" class="fn-cta px-lt" data-d>Show me an example' + NEXT + '</button>'; $('[data-d]', txt).onclick = function () { play(); demo = true; at = 0; draw(); hold = 0; next(); }; vw.innerHTML = VIEW.crm(); vw.className = 'px-jv p0 p1 p2 p3 p4 p5 px-dim'; return; }
-      var add = function (k) { return '<button type="button" class="px-ad" data-a="' + k + '">' + PLUS + 'Add ' + (k === 'crm' ? 'a CRM System' : k === 'web' ? 'a Website' : find(k).n) + '</button>'; };
-      txt.innerHTML = '<small>' + p.n + '</small><h3>' + (lit ? p.t : 'There\u2019s a gap here') + '</h3><p>' + (lit ? p.s : p.gap) + '</p>' + (lit ? '<p class="px-by">' + p.by.map(function (b) { return '<span>' + b + '</span>'; }).join('') + '</p>' : '') + (!demo && (!lit || p.tip) ? add(lit ? p.tip : p.fix) : '');
-      var a = $('[data-a]', txt); if (a) a.onclick = function () { play(); hold = Date.now() + 6000; pick(a.dataset.a, true); };
-      vw.className = 'px-jv p0 p1 p2 p3 p4 p5 px-in' + (lit ? '' : ' px-dim'); vw.innerHTML = lit ? VIEW[p.v](p.ad) : '<div class="px-gap">' + ic(p.i, 1.200) + '</div>'; $$('img', vw).forEach(function (q) { q.loading = 'eager'; });
-      rise(txt); if (!still && vw.animate) vw.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.9,.2,1)' });
-    }
-    function next() { clearTimeout(tm); if (!run || still) return; tm = setTimeout(function () { if (Date.now() >= hold && (list().length || demo)) { for (var n = 1; n <= 5; n++) { var j = (at + n) % 5; if (P[j].by.length) { if (j !== at) show(j); break; } } } next(); }, 4200); }
-    nd.forEach(function (b, i) { b.onclick = function () { if (!list().length && !demo) demo = true, draw(); play(); hold = Date.now() + 12000; show(i); }; });
-    watch(join, function (v) { run = v; join.classList.toggle('px-go2', v); if (v) next(); else clearTimeout(tm); }, { threshold: .3 });
+    var nd = $$('.px-nd', join), wr = $$('.px-wr', join), js = $('.px-js', join);
     SUBS.push(draw); draw();
+    function draw() {
+      var lit = NODE.map(function (n) { return n[1].filter(function (k) { return S.on[k]; }); }), k = ['web', 'crm', 'brand', 'social'].map(function (q, i) { return S.on[q] ? 'wcbs'[i] : ''; }).join(''), any = list().length > 0;
+      nd.forEach(function (e, i) { e.classList.toggle('on', lit[i].length > 0); $('small', e).textContent = lit[i].map(function (q) { return TINY[q]; }).join(' + '); });
+      wr.forEach(function (e, i) { e.classList.toggle('on', lit[i].length > 0 && lit[i + 1].length > 0); });
+      var t = !k && any ? 'Nice extras. Pick a main piece to plug them into.' : SAY[k] || 'Pick something above and watch it join up.'; if (js.textContent === t) return; js.textContent = t;
+      if (!still && js.animate) js.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    watch(join, function (v) { join.classList.toggle('px-go2', v); }, { threshold: .15 });
   })();
 
   /* ================= real examples ================= */
