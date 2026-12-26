@@ -4,7 +4,10 @@
 @font-face{font-family:"Px Comic";src:url(assets/fonts/comic.woff2) format("woff2");font-weight:700;font-display:swap}
 .px-sec{padding-bottom:clamp(64px,8vw,104px)}
 .px-sec *,.px-vz *,.px-bk *{box-sizing:border-box}
-.px-ly p,.px-cp p,.px-ft,.px-bk p,.px-jn p{margin:0}
+/* the site styles bare tags, so start every piece from a clean slate (weaker than any class below) */
+:where(.px-ly,.px-cp,.px-bk,.px-jn) p{margin:0;max-width:none;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;font-weight:inherit;text-wrap:wrap}
+.px-ly{font-weight:400;letter-spacing:0;text-align:left}.px-ly img{max-width:none}.px-bk,.px-jn,.px-cp{line-height:1.4}
+.px-ft{margin:0;max-width:none}
 .px-sec img,.px-vz img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .px-sec svg,.px-vz svg,.px-jn svg,.px-bk svg{display:block}
 
@@ -39,7 +42,7 @@
 .px-dv i{position:absolute;left:50%;top:46%;width:48px;height:48px;margin:-24px;border-radius:99px;display:grid;place-items:center;background:#fff;color:#24323b;box-shadow:0 10px 26px -8px rgba(8,18,32,.6);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
 .px-dv svg{width:24px;height:24px}.px-dv:hover i,.px-dr .px-dv i{transform:scale(1.1)}.px-dv:focus-visible i{outline:3px solid #8CCBE6;outline-offset:3px}
 .px-sw{position:absolute;left:50%;bottom:max(12px,1.6cqw);transform:translateX(-50%);z-index:7;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 14px 30px -14px rgba(8,18,32,.7)}
-.px-sw button{position:relative;z-index:1;border:0;background:none;padding:0 18px;min-height:40px;min-width:118px;border-radius:99px;font:600 14px/1 inherit;font-family:inherit;letter-spacing:-.01em;color:#52616b;cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
+.px-sw button{position:relative;z-index:1;border:0;background:none;padding:0 18px;min-height:40px;min-width:118px;border-radius:99px;font-family:inherit;font-weight:600;font-size:14px;line-height:1;letter-spacing:-.01em;color:#52616b;cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
 .px-sw button[aria-pressed=true]{color:#fff}
 .px-sw>span{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:99px;background:#3F5160;transition:transform .5s cubic-bezier(.34,1.4,.5,1)}
 .px-is-a .px-sw>span{transform:translateX(100%)}
@@ -50,7 +53,7 @@
 .px-say small{font-size:14px;color:var(--mu);margin-bottom:4px}
 .px-say b{font-size:clamp(21px,2.3vw,30px);line-height:1.15;font-weight:600;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
 .px-bt{display:flex;gap:6px}
-.px-bt button{border:0;background:none;font:500 13px/1 inherit;font-family:inherit;color:var(--mu);padding:14px 8px 12px;cursor:pointer;white-space:nowrap;min-width:84px;text-align:left;transition:color .3s;-webkit-tap-highlight-color:transparent}
+.px-bt button{border:0;background:none;font-family:inherit;font-weight:500;font-size:13px;line-height:1.2;color:var(--mu);padding:14px 8px 12px;cursor:pointer;white-space:nowrap;min-width:84px;text-align:left;transition:color .3s;-webkit-tap-highlight-color:transparent}
 .px-bt i{display:block;height:4px;border-radius:9px;background:var(--line);margin-bottom:10px;overflow:hidden;position:relative}
 .px-bt i:after{content:"";position:absolute;inset:0;border-radius:9px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 .px-bt .was i:after{transform:none}.px-bt .on{color:var(--ink)}.px-run .px-bt .on i:after{animation:pxFill 3.5s linear both}.px-run .px-bt .on:last-child i:after{animation-duration:4.6s}
