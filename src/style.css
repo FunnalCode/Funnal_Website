@@ -2644,3 +2644,22 @@ html[data-hc-theme=dark] .fthXCard{background:#2A2F33;border-color:#3A4045}html[
 .paper .hStormBoss{font-size:13px;margin:6px 0}
 .paper .hStormRev{margin:8px 0 0;padding:8px 10px;border-left:4px solid #7A2A2A;background:rgba(122,42,42,.07);font-style:italic}
 .paper .hStormRev p{margin:0 0 4px}.paper .hStormRev small{font-style:normal;color:#5a4a30}.paper .hStormNote{color:#5a4a30;margin:6px 0 0}
+
+/* 26 Dec: social analytics */
+#crm .cSocial .cPanelH .crmGhost{height:34px;padding:0 13px;font-size:13px;flex:none}
+#crm .cSocGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+#crm .cSocCard{border:1px solid var(--c-line);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;min-width:0;animation:cUp .6s var(--c-spring) both;animation-delay:calc(var(--i)*60ms + 120ms)}
+#crm .cSocCard.off{background:var(--c-sunk);border-color:transparent;gap:6px;align-items:flex-start}#crm .cSocCard.off .cSetP{margin:2px 0 4px}
+#crm .cSocHead{display:flex;align-items:center;gap:8px;min-width:0}#crm .cSocHead b{font-size:14px;font-weight:650}#crm .cSocHead small{color:var(--c-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#crm .cSocDot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px var(--c-surface)}
+#crm .cSocBig{display:flex;align-items:baseline;gap:6px;margin-top:12px}#crm .cSocBig b{font-size:32px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}#crm .cSocBig span{font-size:13px;color:var(--c-muted)}
+#crm .cSocGain{margin:4px 0 0;font-size:12.5px;color:var(--c-muted)}
+#crm .cSocKV{margin-top:10px;gap:8px}#crm .cSocKV>div{padding:10px 11px;border-radius:12px}#crm .cSocKV b{font-size:19px}#crm .cSocKV em{font-size:11.5px}
+#crm .cSocErr{margin:10px 0 0;font-size:12.5px;color:var(--c-red)}
+#crm .cSocIntro{margin-top:4px}
+#crm .cSocSteps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.55;color:var(--c-ink2)}#crm .cSocSteps li{margin-bottom:6px}
+#crm .cSocCode{display:inline-block;margin-top:4px;font-size:11.5px;background:var(--c-sunk);padding:4px 7px;border-radius:7px;word-break:break-all;user-select:all;-webkit-user-select:all}
+#crm .cSocForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+#crm .cSocMore{margin-top:12px}#crm .cSocMore summary{cursor:pointer;font-size:13px;color:var(--c-muted);margin-bottom:10px}
+@media (max-width:900px){#crm .cSocGrid{grid-template-columns:1fr}#crm .cSocForm{grid-template-columns:1fr}#crm .cSocForm .crmGhost{justify-self:start}}
+@media (prefers-reduced-motion:reduce){#crm .cSocCard{animation:none}}
