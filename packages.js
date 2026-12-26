@@ -307,7 +307,7 @@
       var lit = NODE.map(function (n) { return n[1].filter(function (k) { return S.on[k]; }); }), k = ['web', 'crm', 'brand', 'social'].map(function (q, i) { return S.on[q] ? 'wcbs'[i] : ''; }).join(''), any = list().length > 0;
       nd.forEach(function (e, i) { e.classList.toggle('on', lit[i].length > 0); $('small', e).textContent = lit[i].map(function (q) { return TINY[q]; }).join(' + '); });
       wr.forEach(function (e, i) { e.classList.toggle('on', lit[i].length > 0 && lit[i + 1].length > 0); });
-      var t = !k && any ? 'Nice extras. Pick a main piece to plug them into.' : SAY[k] || 'Pick something above and watch it join up.'; if (js.textContent === t) return; js.textContent = t;
+      var found = S.on.ads || S.on.seo, FND = { w: 'They\u2019re looking, they find you, and they like what they see.', c: 'People find you, and nobody gets forgotten.', b: 'People find you, and they remember you.', wb: 'Easy to find. Hard to forget.', wcb: 'Found, loved, answered, remembered. That\u2019s the good stuff.' }, t = found && FND[k] ? FND[k] : !k && any ? 'Nice extras. Pick a main piece to plug them into.' : SAY[k] || 'Pick something above and watch it join up.'; if (js.textContent === t) return; js.textContent = t;
       if (!still && js.animate) js.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     watch(join, function (v) { join.classList.toggle('px-go2', v); }, { threshold: .15 });
