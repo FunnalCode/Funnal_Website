@@ -1,0 +1,14 @@
+create role anon nologin; create role authenticated nologin;
+create schema auth; grant usage on schema auth, public to anon, authenticated;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;
+create table cc_clients(id uuid primary key default gen_random_uuid(), name text, slug text);
+create table cc_members(email text primary key, client_id uuid, role text, name text);
+alter table cc_clients enable row level security; alter table cc_members enable row level security;
+create function cc_is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from cc_members where email=lower(auth.jwt()->>'email') and role='admin') $$;
+create function cc_can(c uuid) returns boolean language sql stable security definer set search_path=public as $$ select cc_is_admin() or exists(select 1 from cc_members where email=lower(auth.jwt()->>'email') and client_id=c) $$;
+create function cc_touch() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end $$;
+insert into cc_clients(name,slug) values ('A','wildflowers'),('B','funnal');
+insert into cc_members values ('amy@x',(select id from cc_clients where slug='wildflowers'),'client','Amy'),('sam@x',null,'admin','Sam');
