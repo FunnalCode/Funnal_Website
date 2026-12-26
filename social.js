@@ -1,4 +1,4 @@
-// Social Media Management page: reels in the hero, the wall of posts, a live demo of the real Content Calendar and the package months.
+// Social Media Management page: reels in the hero, the wall of posts, a live demo of the real Content Calendar and the package calendars.
 // Loaded only on /social-media-management, and BEFORE funnal.min.js (it takes out the two old sections before they start).
 (function () {
   var d = document, me = d.currentScript, B = (me && me.src || '').replace(/[^/]*$/, '') + 'assets/social/';
@@ -175,12 +175,12 @@
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') big(false); });
   window.addEventListener('resize', function () { if (innerWidth > 899) big(false); });
 
-  /* ---- packages: what a month looks like, as a month ---- */
-  var PK = [[[0, 2, 4], [5], '12', '4'], [[0, 1, 3, 4], [2, 5], '16', '8'], [[0, 1, 2, 3, 4], [2, 5, 6], '20+', '12+']];
+  /* ---- packages: what four weeks looks like. Posts only: Sam doesn't want reels counted separately ---- */
+  var PK = [[[0, 2, 4], '12'], [[0, 1, 3, 4], '16'], [[0, 1, 2, 3, 4], '20+']];
   $$('#investment .fn-pcard').forEach(function (c, i) {
     var k = PK[i], o = $('[data-pk]', c), name = ($('.fn-pc-n', c) || {}).textContent || ''; if (!k) return;
-    var h = ''; for (var n = 0; n < 28; n++) { var w = n % 7, po = k[0].indexOf(w) > -1, re = k[1].indexOf(w) > -1; h += '<i class="' + (po && re ? 'so-b2' : re ? 'so-re' : po ? 'so-po' : '') + '" style="--i:' + n + '"></i>'; }
-    var m = el('<div class="so-dm" role="img" aria-label="A month with ' + name + ': ' + k[2] + ' posts and ' + k[3] + ' reels"><div>' + h + '</div><p aria-hidden="true"><span><i class="so-po"></i><b>' + k[2] + '</b> posts</span><span><i class="so-re"></i><b>' + k[3] + '</b> reels</span></p></div>');
+    var h = ''; for (var n = 0; n < 28; n++) h += '<i class="' + (k[0].indexOf(n % 7) > -1 ? 'so-po' : '') + '" style="--i:' + n + '"></i>';
+    var m = el('<div class="so-dm" role="img" aria-label="Four weeks with ' + name + ': ' + k[1] + ' posts"><div>' + h + '</div><p aria-hidden="true"><span><i class="so-po"></i><b>' + k[1] + '</b> posts every four weeks</span></p></div>');
     var pr = $('.fn-pc-p', c); if (pr) pr.parentNode.insertBefore(m, pr); seen(m, function () { m.classList.add('so-in'); }, .3);
     if (o) { var a = d.createElement('a'); a.className = 'fn-cta' + (i === 1 ? '' : ' fn-ghost') + ' so-go'; a.href = GO; a.textContent = 'Choose ' + name.trim(); o.replaceWith(a); }
   });

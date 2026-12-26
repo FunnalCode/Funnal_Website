@@ -85,12 +85,12 @@
 .so-full iframe{flex:1;width:100%;height:auto;transform:none;min-height:0;pointer-events:auto}.so-app .so-full .so-try{display:none}
 .so-steps{flex-direction:column}}
 
-/* packages: the month as a month */
+/* packages: four weeks of posts */
 .so-dm>div{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,.5vw,6px)}.so-dm>div i{aspect-ratio:1;border-radius:28%;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden}
 .so-dm>div i:before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transform:scale(.4)}
-.so-dm .so-po:before{background:color-mix(in srgb,var(--t) 38%,var(--surf))}.so-dm .so-re:before{background:var(--t)}.so-dm .so-b2:before{background:linear-gradient(135deg,color-mix(in srgb,var(--t) 38%,var(--surf)) 50%,var(--t) 50%)}
+.so-dm .so-po:before{background:var(--t)}
 .so-dm.so-in i:before{opacity:1;transform:none;transition:transform .5s calc(var(--i)*18ms) cubic-bezier(.2,1.4,.4,1),opacity .3s calc(var(--i)*18ms)}
-.so-dm p{display:flex;gap:18px;margin:12px 0 0;font-size:14.5px;color:var(--tx)}.so-dm p span{display:flex;align-items:center;gap:7px}.so-dm p b{color:var(--ink);font-weight:600}.so-dm p i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--t) 38%,var(--surf))}.so-dm p i.so-re{background:var(--t)}
+.so-dm p{display:flex;gap:18px;margin:12px 0 0;font-size:14.5px;color:var(--tx)}.so-dm p span{display:flex;align-items:center;gap:7px}.so-dm p b{color:var(--ink);font-weight:600}.so-dm p i{width:14px;height:14px;border-radius:4px;background:var(--t)}
 .so-go{width:100%}
 /* Webflow's own list styles must not touch the three steps */
 .so-app .so-steps>li{margin:0!important;padding:0!important;text-indent:0;list-style:none!important}.so-app .so-steps>li::before,.so-app .so-steps>li::after,.so-app .so-steps::before,.so-app .so-steps::after{display:none!important;content:none!important}
