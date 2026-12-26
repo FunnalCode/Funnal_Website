@@ -1,6 +1,7 @@
 // Website enquiries into the client pipeline (26 Dec 2026).
 // Webflow calls this each time a form on funnal.co.uk is sent (webhook: form_submission). It adds one card to hl_prospects.
-// - Real people always tick the privacy box and have a category. Bots post neither, so they never reach the pipeline (Sam still gets the email).
+// - Real people always tick the privacy box and have a category. Bots post neither, so they never reach the pipeline.
+// - Random letters, anything posted without using the page, and clear sales pitches are left out too. Nothing here stops the email.
 // - Someone already in the pipeline (same email) gets a note on their card instead of a second card.
 // - The card's id comes from the submission's id, so if Webflow sends the same one twice nothing is doubled.
 // It never returns anything about a prospect. Nothing personal belongs in this file: the repo is public.
@@ -8,13 +9,41 @@ const SITE = '64b161c27205c935da21722a', FORM = 'b6ee2e7d-c0c2-41e0-b5b7-98021e7
 
 export const clean = (v: unknown, n: number) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim().slice(0, n);
 
+// one long run of letters, like pPtcFbTPFZcRjGQWHiVYbIjd
+export const gibberish = (t: string) => /^[A-Za-z0-9]{12,}$/.test(t) && ((t.match(/[a-z][A-Z]/g) || []).length > 2 || /\d{5}/.test(t) || !/[aeiouy]/i.test(t));
+
+// People selling to Funnal. Each sign adds up and it takes 3 points, so one phrase a real customer might use is never enough.
+const SIGNS: [number, RegExp][] = [
+  [3, /unsubscribe|intimate photos|\bcasino\b|airbnb hosts|commission[- ]only|free shipping|\d% off\b/i],
+  [3, /white[- ]?label|guest posts?\b|back ?links?\b|link[- ]building|classified (sites|boards|ads?)/i],
+  [2, /lending money|soft loans?|interest rate|investment company|raising capital|company database/i],
+  [2, /\b(tinyurl|bit\.ly|t\.me|vercel\.app|workers\.dev)\b/i],
+  [2, /\bSEO (services?|strateg\w+|improvements?|opportunit\w+|analysis|audit|solutions?|issues?)\b/i],
+  [2, /\byour (web ?site|site|pages|business|listing)\b[^.?!]{0,90}\b(rank\w*|google|traffic|visibility|optimi[sz]\w+)\b/i],
+  [2, /\b(could|can) handle (your )?(overflow|extra)|backup \w+ support|scale delivery|behind the scenes with/i],
+  [2, /\b(we|i|our (team|agency|company|platform)) (can |could )?(help|support|work with) (brands|agencies|marketing agencies|companies like yours|you (work|get|grow|reach|rank|scale))\b/i],
+  [2, /\bagenc(y|ies)\b[^.?!]{0,60}\b(partner(ship)?s?|select group|outsourc\w+)\b|select group of agencies/i],
+  [1, /\b(came across|review(ed|ing)|looking (at|over|through)|stumbled (on|upon)|noticed) (your|funnal)/i],
+  [1, /\byour (customers|clients|team|agency|competitors|inbox)\b/i],
+  [1, /\binterested\?|would you like (me|us) to|want me to|would you like to see|worth a (quick )?(chat|call)\?/i],
+  [1, /\b(cold emails?|lead lists?|lead generation|outreach|prospect(ing| research))\b/i],
+  [1, /\bget more customers\b|spending money|get(ting)? you more/i],
+];
+// a customer talks about their own business or asks us for something, and that outweighs a few sales words
+const BUYER = /\b(my|our) (web ?site|site|shop|business|brand(ing)?|instagram|facebook|socials|clients ask)\b|\b(we|i)('re|\u2019re|'m|\u2019m| are| am) (looking for (a|an|some|help|ways)|after an?)\b|\b(we|i)('d|\u2019d| would) (like|love) (a|an|some|branding|help with)\b|\b(we|i) (really )?need (a|an|some|someone|help|your|branding)\b|\b(do you|can you) (do|offer|make|build|design|help (us|me)|improve (our|my))\b|\bhow much\b|what would it cost/i;
+export const pitch = (t: string) => SIGNS.reduce((n, x) => n + (x[1].test(t) ? x[0] : 0), 0) - (BUYER.test(t) ? 3 : 0);
+
 export function parse(p: any) {
   const d = (p && (p.data || p.formResponse)) || {};
   const name = clean(d.Name, 120), email = clean(d.Email, 200).toLowerCase(), cat = clean(d.Category, 1500), msg = clean(d.Message, 4000);
   if (!p || p.siteId !== SITE || (p.formElementId && p.formElementId !== FORM)) return { skip: 'other form' };
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { skip: 'no name or email' };
+  // posted straight to Webflow without the page: the form's hidden button comes along as "0", and Webflow can't say which form it was
+  if ('0' in d || p.formId === null || p.pageId === null) return { skip: 'did not use the page' };
   if (!/^(yes|true|on)$/i.test(clean(d['Agreed to privacy policy'], 10)) || !cat) return { skip: 'looks automated' };
+  if (gibberish(msg) || gibberish(name)) return { skip: 'random letters' };
   const pack = /^Package builder\./.test(cat);
+  if (!pack && pitch(msg) >= 3) return { skip: 'reads like a sales pitch' }; // the email still reaches Sam
   // the Packages page sends: Package builder. Plan: … . Add-ons: … . Wants to: … . Business: … . Website or Instagram: … . Start: … .
   const part = (k: string, next: string[]) => {
     const i = cat.indexOf(k + ': '); if (i < 0) return '';
