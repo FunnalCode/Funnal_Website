@@ -336,7 +336,7 @@
     if (DEMO) f.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals');
     f.onload = function () { setTimeout(function () { var b = $('.cp-cal'); if (b) b.classList.add('ok'); }, 250); };
     f.srcdoc = '<!doctype html><html lang="en-GB" class="cc-page" data-theme="' + theme() + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@font-face{font-family:Inter;src:url(' + B + 'fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}</style><link rel="stylesheet" href="' + (DEMO ? K + '.css' : K + 'cc.css') + '"><style>' + css + '</style></head><body><div id="cc-root"></div>' +
-      (DEMO ? S1 + ' src="' + K + '.js">' + S2 : S1 + '>window.CC_CONFIG=' + js({ url: cfg.url, key: cfg.key }) + ';window.CC_CLIENT=' + js(c.slug || '') + ';' + S2 + S1 + ' src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js">' + S2 + S1 + ' src="' + K + 'cc-app.js">' + S2) + '</body></html>';
+      (DEMO ? S1 + ' src="' + K + '.js">' + S2 : S1 + '>window.CC_CONFIG=' + js({ url: cfg.url, key: cfg.key }) + ';window.CC_CLIENT=' + js(c.slug || '') + ';' + S2 + S1 + ' src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js">' + S2 + S1 + ' src="' + K + 'cc-app.js">' + S2) + '</body></html>';
   }
 
   /* ---- what Sam and James see ---- */
