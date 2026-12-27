@@ -6,6 +6,8 @@
   var B = (document.currentScript && document.currentScript.src || '').replace(/portal(\.min)?\.js.*$/, '');
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var DEMO = (function () { try { var q = new URLSearchParams(location.search); return q.has('demo') ? (q.get('demo') === 'team' ? 'team' : 'client') : ''; } catch (e) { return ''; } })();
+  // Embedded in the Packages page: the demo without its strip and account buttons, showing the spaces picked there
+  var EMBED = (function () { try { return !!DEMO && new URLSearchParams(location.search).has('embed') && window.top !== window; } catch (e) { return false; } })(), WITH = null;
   var $ = function (s, n) { return (n || root).querySelector(s); }, $$ = function (s, n) { return [].slice.call((n || root).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safe(u) { return /^https:\/\/[^\s"'<>]+$/i.test(u || '') ? esc(u) : ''; }
@@ -77,7 +79,7 @@
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .04, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(g0); o.start(t); o.stop(t + dur + .03);
     }
     var L = { tap: function () { tone(1700, 0, .04, 'sine', .024); }, open: function () { tone(430, 0, .17, 'sine', .04, 780); }, close: function () { tone(660, 0, .13, 'sine', .03, 390); }, save: function () { tone(784, 0, .12, 'sine', .045); tone(1175, .075, .22, 'sine', .04); }, off: function () { tone(660, 0, .1, 'sine', .03, 440); }, all: function () { [523.250, 659.250, 783.990, 1046.500].forEach(function (f, i) { tone(f, i * .07, .34, 'triangle', .045); }); }, err: function () { tone(330, 0, .12, 'triangle', .045); tone(247, .11, .2, 'triangle', .045); }, hello: function () { [392, 523.250, 659.250].forEach(function (f, i) { tone(f, i * .09, .3, 'sine', .035); }); } };
-    function p(n) { if (on) try { L[n](); } catch (e) {} }
+    function p(n) { if (EMBED) try { if (localStorage.getItem('fnl-sound') === '0') return; } catch (e) {} if (on) try { L[n](); } catch (e) {} }
     p.on = function () { return on; }; p.set = function (v) { on = v; try { localStorage.setItem('cc-sound', v ? 'on' : 'off'); } catch (e) {} if (v) p('tap'); };
     return p;
   })();
@@ -151,7 +153,7 @@
     var db = { clients: cl, portals: cl.map(function (c) { return { client_id: c.id, is_open: c._open, spaces: c._sp, note: null, note_at: null, contacts: [], drive_url: null, stripe_url: null }; }), projects: [], tasks: [], docs: [], payments: [] };
     var L = db.portals[0]; L.note = 'The barn photos are gorgeous. We\u2019ve put the sunset one right at the top of your new home page.'; L.note_at = new Date().toISOString(); L.drive_url = 'https://drive.google.com/'; L.stripe_url = 'https://stripe.com/';
     function P(c, k, s, x) { db.projects.push(Object.assign({ id: nid(), client_id: c, kind: k, name: '', stage: s, url: null, note: null, live_on: null, sort: 0 }, x || {})); }
-    P('larkmoor', 'website', 2, { url: 'https://www.funnal.co.uk/website', note: 'Round one is ready. Look for the new viewings page.' }); P('larkmoor', 'crm', 4, { url: 'https://www.funnal.co.uk/crm-systems-demo', live_on: D(-24) });
+    P('larkmoor', 'website', 2, { url: 'https://www.funnal.co.uk/website', note: 'Round one is ready. Look for the new viewings page.' }); P('larkmoor', 'branding', 3, { note: 'Your new logo files are nearly ready.' }); P('larkmoor', 'crm', 4, { url: 'https://www.funnal.co.uk/crm-systems-demo', live_on: D(-24) });
     P('tenon', 'crm', 1); P('orlestone', 'website', 0); P('orlestone', 'branding', 2);
     function Tk(c, l) { l.forEach(function (x, i) { db.tasks.push({ id: nid(), client_id: c, title: x[0], detail: x[1], owner: x[2] ? 'funnal' : 'client', optional: !!x[4], link: null, link_label: null, sort: i, done_at: x[3] ? D(-x[3]) : null }); }); }
     Tk('larkmoor', [['Sign your agreement', 'All signed. Thank you.', 0, 21], ['Upload your logo and brand files', 'Got them. Lovely green.', 0, 19], ['Give us access to Instagram and Facebook', 'We\u2019re in.', 0, 18], ['Design your home page', 'Ready to look at in your website space.', 1, 3], ['Check your new home page', 'Have a look round and tell us what to change.', 0, 0], ['Upload your summer photos', 'The original, full-size ones please. Not screenshots or WhatsApp copies.', 0, 0], ['Show us venues you love', 'And what you like about them.', 0, 0, 1], ['Move your bookings into the CRM', 'We\u2019re on it. Nothing for you to do.', 1, 0]]);
@@ -193,7 +195,7 @@
   }
   function steps(id) { var t = of('tasks', id), n = t.filter(function (x) { return x.done_at; }).length; return { all: t, done: n, pc: t.length ? n / t.length : 0, must: t.filter(function (x) { return !x.done_at && x.owner === 'client' && !x.optional; }).length, mine: t.filter(function (x) { return !x.done_at && x.owner === 'client'; }) }; }
   function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
-  function setTheme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
+  function setTheme(t, quiet) { document.documentElement.setAttribute('data-theme', t); if (!quiet) try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
 
   /* ---- small pieces ---- */
   function mark(c, k) { return '<span class="cp-mark ' + (k || '') + (c.logo_url && safe(c.logo_url) ? ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(c.logo_url) ? '<img src="' + safe(c.logo_url) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
@@ -225,7 +227,7 @@
     var nav = navOf(r), phone = nav.length > 5 ? nav.slice(0, 4) : nav, rest = nav.slice(phone.length);
     var li = function (n) { return '<a href="' + n.h + '" class="' + (n.on ? 'on' : '') + '"' + (n.on ? ' aria-current="page"' : '') + ' data-k="' + n.k + '">' + I[n.i] + '<span' + (n.sn ? ' data-s="' + n.sn + '"' : '') + '>' + n.n + '</span>' + (n.c ? '<i aria-label="' + n.c + ' waiting">' + n.c + '</i>' : '') + '</a>'; };
     var ini = esc((S.m.name || S.m.email).charAt(0).toUpperCase());
-    root.className = (r.v === 'clients' || r.v === 'edit' ? 'adm ' : '') + (r.v === 'as' ? 'as ' : '') + (DEMO ? 'dem' : '');
+    root.className = (EMBED ? 'emb ' : '') + (r.v === 'clients' || r.v === 'edit' ? 'adm ' : '') + (r.v === 'as' ? 'as ' : '') + (DEMO ? 'dem' : '');
     root.innerHTML = '<a class="cp-skip" href="#cp-main">Skip to content</a>' +
       (r.v === 'as' ? '<div class="cp-strip">This is what ' + esc(r.c.contact_name || r.c.name) + ' sees.<a href="#/client/' + encodeURIComponent(r.c.slug || r.c.id) + '">Back to editing</a></div>' : DEMO ? '<div class="cp-strip">A made-up business. Nothing is saved.<a href="https://www.funnal.co.uk/contact">Say hello</a></div>' : '') +
       '<header class="cp-top"><a class="cp-logo" href="' + nav[0].h + '" aria-label="Funnal, home">' + LOGO + '</a><button class="cp-ib" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-me"><button class="cp-av" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Your account">' + ini + '</button></div></header>' +
@@ -292,7 +294,7 @@
         if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '');
         return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '');
       }).join('');
-      return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (c.contact_name ? ', ' + esc(c.contact_name) : '') + '.<br><span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
+      return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (c.contact_name ? ', ' + esc(c.contact_name) : '') + '. <span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
         (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
         '<div class="cp-two' + (up && has('payments') ? '' : ' one') + '"><section class="cp-card cp-rise"><div class="cp-ch"><h2>Waiting on you</h2>' + (has('start') && st.all.length ? '<a class="cp-lk" href="' + href(r, 'start') + '">See all' + I.arrow + '</a>' : '') + '</div>' +
         (wait.length || list.length ? '<ul class="cp-steps">' + wait.join('') + list.slice(0, 4 - wait.length).map(function (t) { return step(t); }).join('') + '</ul>' : '<div class="cp-clear">' + ring(1, I.tick) + '<p><b>Nothing at all.</b>Go and have a brew. We\u2019ve got it from here.</p></div>') + '</section>' +
@@ -436,8 +438,8 @@
   }
   root.addEventListener('click', async function (e) {
     var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
-    if (DEMO && b.tagName === 'A' && b.target === '_blank' && !/funnal\.co\.uk/.test(b.href)) { e.preventDefault(); toast('In your portal, this opens the real thing.'); return; }
-    if (b.tagName === 'A' && b.getAttribute('href').charAt(0) === '#') { if (b.className === 'cp-skip') { e.preventDefault(); $('#cp-main').focus(); return; } SND('tap'); var m = b.closest('.cp-moreb'); if (m) m.remove(); return; }
+    if (DEMO && b.tagName === 'A' && (/^mailto:/.test(b.href) || b.target === '_blank' && !/funnal\.co\.uk/.test(b.href))) { e.preventDefault(); toast('In your portal, this opens the real thing.'); return; }
+    if (b.tagName === 'A' && b.getAttribute('href').charAt(0) === '#') { if (b.className === 'cp-skip') { e.preventDefault(); $('#cp-main').focus(); return; } SND('tap'); var m = b.closest('.cp-moreb'); if (m) m.remove(); if (EMBED) { e.preventDefault(); location.replace(b.getAttribute('href')); } return; }
     if ('themeTgl' in d) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('tap'); return; }
     if ('menu' in d) { menu(b); return; }
     if ('more' in d) { var o = $('.cp-moreb'); if (o) { o.remove(); return; } SND('open'); var n = document.createElement('div'); n.className = 'cp-moreb'; n.innerHTML = '<nav aria-label="More">' + S.rest + '</nav>'; n.onclick = function (x) { if (x.target === n) n.remove(); }; root.appendChild(n); $$('a', n).forEach(function (a) { a.classList.toggle('on', a.dataset.k === S.r.s); }); return; }
@@ -484,8 +486,19 @@
     S.m = await api.me(S.me.email.toLowerCase()); if (!S.m) { await api.signOut(); login('That login isn\u2019t linked to a portal yet. Please message Sam.'); return; }
     S.D = await api.all(); S.at = Date.now();
     if (!admin() && !S.D.portals.length) { renderNone(); return; }
-    last = ''; render();
+    last = ''; render(); if (EMBED) { try { window.parent.postMessage({ cp: 'ready' }, location.origin); } catch (e) {} if (WITH) show(WITH); }
   }
+  // The Packages page says what has been picked, and the demo shows a portal to match
+  var FULL = null;
+  function show(list) {
+    WITH = list; if (!S.D) return; if (!FULL) FULL = JSON.parse(JSON.stringify(S.D)); S.D = JSON.parse(JSON.stringify(FULL));
+    var has = function (k) { return !list.length || list.indexOf(k) >= 0; }, P = S.D.portals[0], c = S.D.clients[0];
+    P.spaces = ORDER.filter(function (k) { return k === 'calendar' ? has('social') : k === 'website' ? has('web') : k === 'crm' ? has('crm') : k === 'branding' ? list.indexOf('brand') >= 0 : true; });
+    if (!has('social')) { c.billing_amount = null; } if (!has('web')) { S.D.payments = []; P.note = 'Lovely to have you on board. We\u2019ve made a start.'; }
+    S.D.tasks = S.D.tasks.filter(function (t) { return /home page/.test(t.title) ? has('web') : /CRM/.test(t.title) ? has('crm') : /Instagram/.test(t.title) ? has('social') : /photos/.test(t.title) ? has('web') || has('social') : true; });
+    last = ''; render(1);
+  }
+  if (EMBED) addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || e.data.cp !== 1) return; if (e.data.theme) setTheme(e.data.theme === 'dark' ? 'dark' : 'light', 1); if (Array.isArray(e.data.pick)) { var k = e.data.pick.join(); if (!WITH || WITH.join() !== k) show(e.data.pick); } });
   addEventListener('hashchange', function () { if (S.D && S.m) render(); });
   addEventListener('resize', function () { slide(1); });
   // Coming back to the tab after a while quietly fetches anything new
