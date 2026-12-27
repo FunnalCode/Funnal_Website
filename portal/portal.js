@@ -498,6 +498,7 @@
     S.D.tasks = S.D.tasks.filter(function (t) { return /home page/.test(t.title) ? has('web') : /CRM/.test(t.title) ? has('crm') : /Instagram/.test(t.title) ? has('social') : /photos/.test(t.title) ? has('web') || has('social') : true; });
     last = ''; render(1);
   }
+  if (EMBED) document.documentElement.classList.add('cp-emb');
   if (EMBED) addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || e.data.cp !== 1) return; if (e.data.theme) setTheme(e.data.theme === 'dark' ? 'dark' : 'light', 1); if (Array.isArray(e.data.pick)) { var k = e.data.pick.join(); if (!WITH || WITH.join() !== k) show(e.data.pick); } });
   addEventListener('hashchange', function () { if (S.D && S.m) render(); });
   addEventListener('resize', function () { slide(1); });

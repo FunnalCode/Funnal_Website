@@ -222,3 +222,6 @@ button.cp-ck::after{content:"";position:absolute;inset:-8px}
 }
 @media(prefers-reduced-motion:reduce){#cp-root *,.cp-toast{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 .cp-tiles>*,.cp-docs>*{min-width:0}
+
+html.cp-emb{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media(max-width:860px){html.cp-emb{scrollbar-width:none}html.cp-emb::-webkit-scrollbar{display:none}}
