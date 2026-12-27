@@ -191,7 +191,7 @@
     if (c.billing_start && c.billing_amount) o.unshift({ id: 'social', label: 'Social media', amount: c.billing_amount, every: c.billing_every === '4weeks' ? '4weeks' : 'month', starts_on: c.billing_start, paid_to: 'Funnal' });
     return o;
   }
-  function steps(id) { var t = of('tasks', id), n = t.filter(function (x) { return x.done_at; }).length; return { all: t, done: n, pc: t.length ? n / t.length : 0, mine: t.filter(function (x) { return !x.done_at && x.owner === 'client'; }) }; }
+  function steps(id) { var t = of('tasks', id), n = t.filter(function (x) { return x.done_at; }).length; return { all: t, done: n, pc: t.length ? n / t.length : 0, must: t.filter(function (x) { return !x.done_at && x.owner === 'client' && !x.optional; }).length, mine: t.filter(function (x) { return !x.done_at && x.owner === 'client'; }) }; }
   function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function setTheme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
 
@@ -290,7 +290,7 @@
         if (k === 'calendar') return tile(k, ex.next ? 'Next up, ' + fmt(ex.next.post_date, { weekday: 'long' }) : 'Your posts, planned', ex.next && ex.next.title ? esc(ex.next.title) : '', week(ex));
         if (STAGE[k]) { var p = project(c.id, k)[0]; return tile(k, p ? STAGE[k][p.stage][0] : 'Coming soon', '', p ? dots(5, p.stage === 4 ? 5 : p.stage) : ''); }
         if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '');
-        return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : 'All up to date', '');
+        return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '');
       }).join('');
       return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (c.contact_name ? ', ' + esc(c.contact_name) : '') + '.<br><span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
         (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
@@ -347,7 +347,7 @@
       (l.length ? '<div class="cp-cls">' + l.map(function (c) {
         var P = portal(c.id), s = steps(c.id), k = encodeURIComponent(c.slug || c.id), n = upcoming(pays(c), 1)[0];
         return '<a class="cp-cl cp-rise" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
-          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.mine.length ? s.mine.length + ' waiting on them' : 'Waiting on us') + '</small>' : '<small>No checklist</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + '</span></a>';
+          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.must ? s.must + ' waiting on them' : s.all.some(function (t) { return !t.done_at && t.owner === 'funnal'; }) ? 'Waiting on us' : 'Nothing needed') + '</small>' : '<small>No checklist</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + '</span></a>';
       }).join('') + '</div>' : empty('clients', 'No clients yet', 'Add your first one and their portal is ready in a minute.')) +
       (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '');
   }

@@ -192,6 +192,7 @@ button.cp-ck::after{content:"";position:absolute;inset:-8px}
 .cp-pw{position:relative;display:block}.cp-pw .cp-in{padding-right:72px}.cp-pw button{position:absolute;right:6px;top:2px;height:44px;padding:0 12px!important;font-weight:600!important;font-size:13.5px!important;color:var(--ink)!important}
 :root:not([data-theme=dark]) .cp-door .cp-mu{color:#6d6262}
 
+.cp-tiles:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
 @media(max-width:860px){
 .cp-side{display:none}
 #cp-main{padding-bottom:calc(112px + env(safe-area-inset-bottom));padding-top:6px}
