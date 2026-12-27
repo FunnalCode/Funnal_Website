@@ -329,6 +329,23 @@
   builder.parentNode.insertBefore(ex, builder.nextSibling);
   $$('[data-x]', ex).forEach(function (b) { b.onclick = function () { play(); var e = EX[+b.dataset.x]; setAll(e[6], e[7]); mode(0); go(builder); }; });
 
+  /* ================= the client portal: the real one, with a made-up client, showing whatever has been picked above ================= */
+  var pt = el('<section class="fn-wrap fn-sec px-pt" id="portal" aria-labelledby="px-pth"><h2 class="px-big" id="px-pth">One login for all of it</h2><p class="px-il">Every client gets their own portal, so you always know where things are.</p>' +
+    '<div class="px-ptc"><div class="px-ptf"><p class="px-ptb" aria-hidden="true"><i></i><i></i><i></i><span>funnal.co.uk/portal</span></p><div class="px-pts"><iframe title="Live demo of the Funnal client portal" tabindex="-1"></iframe></div></div><a class="fn-cta px-ptg" href="/portal?demo">Try the portal' + NEXT + '</a></div>' +
+    '<p class="px-ptn"><span aria-live="polite"></span><a href="/portal?demo">Open it full screen</a></p></section>');
+  ex.parentNode.insertBefore(pt, ex.nextSibling);
+  (function () {
+    var f = $('iframe', pt), say = $('.px-ptn span', pt), H = d.documentElement, ready = false, small = window.matchMedia ? matchMedia('(max-width:900px)') : { matches: false }, was = '';
+    var tell = function (o) { if (!ready) return; o.cp = 1; try { f.contentWindow.postMessage(o, location.origin); } catch (e) {} };
+    var picked = function () { return MAIN.filter(function (m) { return S.on[m.k]; }); };
+    var sync = function () { var l = picked(), n = l.map(function (m) { return m.n; }), k = l.map(function (m) { return m.k; }), t = n.length ? 'Showing ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' : '') + n[n.length - 1] + ', like your package.' : 'Larkmoor House is made up. Have a nose around.'; tell({ pick: k }); if (t !== was) { was = t; say.textContent = t; rise(say); } };
+    var fit = function () { var b = $('.px-pts', pt), w = b.clientWidth, W = small.matches ? 390 : Math.max(w, 1020), z = w / W; f.style.width = W + 'px'; f.style.height = b.clientHeight / z + 'px'; f.style.transform = z === 1 ? '' : 'scale(' + z + ')'; f.tabIndex = small.matches ? -1 : 0; if (small.matches) f.setAttribute('inert', ''); else f.removeAttribute('inert'); };
+    window.addEventListener('message', function (e) { if (e.origin === location.origin && e.source === f.contentWindow && e.data && e.data.cp === 'ready') { ready = true; pt.classList.add('on'); tell({ theme: H.getAttribute('data-theme'), pick: picked().map(function (m) { return m.k; }) }); } });
+    new MutationObserver(function () { tell({ theme: H.getAttribute('data-theme') }); }).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
+    var went = false; watch(pt, function (v) { if (v && !went) { went = true; fit(); f.src = '/portal?demo&embed'; } }, { rootMargin: '600px 0px' });
+    window.addEventListener('resize', fit); SUBS.push(sync); sync(); enter([$('.px-ptc', pt)], 1);
+  })();
+
   /* ================= the free review ================= */
   var nx = d.getElementById('next'), NOTES = [['Lead with your best kitchen', 'It\u2019s the first thing people came to see.'], ['Make it easy to ask', 'One clear button beats five menu links.'], ['Reply in minutes', 'Whoever answers first usually gets the job.']];
   if (nx) {
