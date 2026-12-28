@@ -210,6 +210,41 @@
       '<div><b>' + esc(t.title) + '</b>' + (t.optional ? '<em>If you like</em>' : '') + (f && !d ? '<em class="u">We\u2019re on it</em>' : '') + (t.detail ? '<p>' + esc(t.detail) + '</p>' : '') + (safe(t.link) && !d ? '<a class="cp-lk" href="' + safe(t.link) + '" target="_blank" rel="noopener">' + esc(t.link_label || 'Open') + I.out + '</a>' : '') + '</div></li>';
   }
 
+  /* ---- the website's own nav bar: on the login screen and the demo, gone once a client is in ---- */
+  var HDR = document.querySelector('.fn-hdr');
+  function site(on) { document.documentElement.classList.toggle('cp-site', !!(on && HDR)); }
+  if (HDR) (function () {
+    var q = function (s) { return HDR.querySelector(s); }, bd = document.querySelector('[data-backdrop]'), wrap = q('[data-svc-wrap]'), svc = q('[data-svc-btn]'), dd = q('[data-dd]'), burger = q('[data-burger]'), sheet = q('[data-msheet]'), mob = q('[data-mob-svc]'), list = q('[data-mob-list]'), box = q('[data-pillbox]'), pill = q('.fn-pill'), snd = q('[data-sound-toggle]'), hov = false;
+    var open = function (b, p, v) { if (!b || !p) return; b.setAttribute('aria-expanded', v); if (v) p.setAttribute('data-open', '1'); else p.removeAttribute('data-open'); var c = b.querySelector('.fn-nav-chev'); if (c) { c.style.transition = 'transform .35s'; c.style.transform = v ? 'rotate(180deg)' : ''; } };
+    var isOpen = function (p) { return !!p && p.hasAttribute('data-open'); };
+    var drop = function (v) { open(svc, dd, v); if (bd) { if (v) bd.setAttribute('data-open', '1'); else bd.removeAttribute('data-open'); } if (!v) hov = false; };
+    var menu = function (v) { open(burger, sheet, v); open(mob, list, false); if (!burger) return; burger.setAttribute('aria-label', v ? 'Close menu' : 'Open menu'); var b = burger.querySelectorAll('.fn-bar'); if (b[1]) { b[0].style.transform = v ? 'translateY(3.5px) rotate(45deg)' : ''; b[1].style.transform = v ? 'translateY(-3.5px) rotate(-45deg)' : ''; } };
+    var paint = function () { if (!snd) return; var v = SND.on(), p = snd.querySelectorAll('path'); if (p[1]) p[1].setAttribute('d', v ? 'M15.5 8.5a5 5 0 0 1 0 7' : 'm16 9 5 6'); if (p[2]) p[2].setAttribute('d', v ? 'M18.5 5.5a9 9 0 0 1 0 13' : 'm21 9-5 6'); snd.setAttribute('aria-pressed', v); snd.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on'); };
+    HDR.querySelectorAll('[data-fn-btn]').forEach(function (b) { if (b.tagName !== 'BUTTON') { b.setAttribute('role', 'button'); b.tabIndex = 0; } });
+    HDR.querySelectorAll('a[href="/portal"]').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
+    HDR.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fn-btn],a'); if (!b) return;
+      if (b === svc) { if (hov) { hov = false; return; } SND('open'); drop(!isOpen(dd)); }
+      else if (b === burger) { SND('open'); menu(!isOpen(sheet)); }
+      else if (b === mob) { SND('open'); open(mob, list, !isOpen(list)); }
+      else if (b === snd) { SND.set(!SND.on()); paint(); }
+      else if (b.hasAttribute('data-theme-toggle')) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('tap'); }
+      else { SND('tap'); drop(false); menu(false); }
+    });
+    HDR.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { if (isOpen(dd)) { drop(false); svc.focus(); } if (isOpen(sheet)) { menu(false); burger.focus(); } }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON' && e.target.hasAttribute('data-fn-btn')) { e.preventDefault(); e.target.click(); }
+    });
+    if (wrap && matchMedia('(hover:hover)').matches) { svc.addEventListener('mouseenter', function () { if (!isOpen(dd)) { hov = true; drop(true); } }); wrap.addEventListener('mouseleave', function () { drop(false); }); }
+    if (bd) bd.addEventListener('click', function () { drop(false); });
+    if (box && pill) {
+      pill.style.opacity = 0; var lit = false, to = function (e) { var a = e.target.closest && e.target.closest('.fn-nav-link'); if (!a) return; var r = a.getBoundingClientRect(), o = box.getBoundingClientRect(); if (!lit) pill.style.transition = 'opacity .25s'; pill.style.width = Math.round(r.width) + 'px'; pill.style.transform = 'translateX(' + Math.round(r.left - o.left) + 'px)'; pill.style.opacity = 1; if (!lit) { lit = true; requestAnimationFrame(function () { requestAnimationFrame(function () { pill.style.transition = ''; }); }); } };
+      box.addEventListener('mouseover', to); box.addEventListener('mouseleave', function () { pill.style.opacity = 0; lit = false; });
+    }
+    addEventListener('resize', function () { if (innerWidth > 820 && isOpen(sheet)) menu(false); });
+    paint();
+  })();
+
   /* ---- the frame around everything ---- */
   function parse() {
     var h = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -224,6 +259,7 @@
     return ['home'].concat(spaces(r.c)).map(function (k) { return { k: k, n: SP[k].n, sn: SP[k].s, i: SP[k].i, h: href(r, k), on: k === r.s, c: k === 'start' ? st.mine.filter(function (t) { return !t.optional; }).length : k === 'calendar' ? S.extra[r.c.id] && S.extra[r.c.id].review || 0 : 0 }; });
   }
   function frame(r) {
+    site(DEMO && !EMBED);
     var nav = navOf(r), phone = nav.length > 5 ? nav.slice(0, 4) : nav, rest = nav.slice(phone.length);
     var li = function (n) { return '<a href="' + n.h + '" class="' + (n.on ? 'on' : '') + '"' + (n.on ? ' aria-current="page"' : '') + ' data-k="' + n.k + '">' + I[n.i] + '<span' + (n.sn ? ' data-s="' + n.sn + '"' : '') + '>' + n.n + '</span>' + (n.c ? '<i aria-label="' + n.c + ' waiting">' + n.c + '</i>' : '') + '</a>'; };
     var ini = esc((S.m.name || S.m.email).charAt(0).toUpperCase());
@@ -471,7 +507,7 @@
   }
 
   /* ---- getting in ---- */
-  function door(b) { last = ''; S.r = null; root.className = 'lg'; root.innerHTML = '<button class="cp-ib cp-lt" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-door"><span class="cp-dl">' + LOGO + '</span>' + b + '</div>'; document.title = 'Client portal | Funnal'; }
+  function door(b) { site(!EMBED); last = ''; S.r = null; root.className = 'lg'; root.innerHTML = '<button class="cp-ib cp-lt" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-door"><span class="cp-dl">' + LOGO + '</span>' + b + '</div>'; document.title = 'Client portal | Funnal'; }
   function login(msg) {
     door('<h1>Hello. <span>Come on in.</span></h1><form novalidate><label class="cp-f"><span>Email</span><input class="cp-in" name="e" type="email" autocomplete="username"></label><label class="cp-f"><span>Password</span><span class="cp-pw"><input class="cp-in" name="p" type="password" autocomplete="current-password"><button type="button" data-eye>Show</button></span></label><div class="cp-err" role="alert">' + esc(msg || '') + '</div><button class="cp-btn" type="submit">Log in</button><p class="cp-mu">Forgotten your password? Message Sam and he\u2019ll sort it.</p></form><a class="cp-lk" href="?demo">Not a client yet? See a demo' + I.arrow + '</a>');
     var f = $('form'); $('[data-eye]').onclick = function () { var s = f.p.type === 'password'; f.p.type = s ? 'text' : 'password'; this.textContent = s ? 'Hide' : 'Show'; };

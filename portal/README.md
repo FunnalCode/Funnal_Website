@@ -4,3 +4,6 @@ One page (`/portal`) for clients and for Funnal. `portal.js` + `portal.css` moun
 - The calendar space loads `../calendar/` from the same commit in a frame; the demo uses the sealed copy in `demo/`.
 - `schema.sql` is what was applied. `test-base.sql` + `schema.sql` + `test-locks.sql` run on an empty local Postgres to prove who can read what.
 - No client data belongs in this repo.
+
+## The website's nav bar
+The Webflow page holds the shared Funnal Header and Menu Backdrop. `site()` in `portal.js` shows them on the login screen and the full-page demo, and hides them once a client or Funnal is logged in, and in the small demo on the Packages page. Its styles come from `sitenav.css`, made from the site's `funnal.css` with `sitenav.py`. Run that again if the header's design changes, then `bash portal/build.sh`.

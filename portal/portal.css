@@ -1,4 +1,5 @@
 /* Funnal client portal */
+@import "sitenav.css";
 @font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#fff;--card:#F7F7F7;--card2:#EFEFEF;--line:#E4E4E4;--ink:#3F5160;--tx:#525252;--mu:#707070;--brand:#3F5160;--pink:#FFEDED;--peach:#FFEEDB;--surf:#fff;--rose:#C7B1B1;--rd:#AD8F8F;--ok:#4E8F6C;--red:#C91E36;--sh:0 18px 50px rgba(40,51,56,.14);--e:cubic-bezier(.22,1,.36,1);color-scheme:light}
 :root[data-theme=dark]{--bg:#101518;--card:#192025;--card2:#222B31;--line:#2A343B;--ink:#E4EAEE;--tx:#AEB9C1;--mu:#8E9AA6;--brand:#566C80;--pink:#32282A;--peach:#342D26;--surf:#222B31;--rose:#C7B1B1;--rd:#C7B1B1;--ok:#6FB48E;--red:#F0697B;--sh:0 18px 50px rgba(0,0,0,.45);color-scheme:dark}
@@ -6,14 +7,14 @@ html.cp-page,html.cp-page body{margin:0;background:var(--bg);min-height:100%}
 html.cp-lock{overflow:hidden}
 #cp-root{font:400 15px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;--side:248px}
 #cp-root *,.cp-toast,.cp-conf *{box-sizing:border-box}
-.cp-page :where(h1,h2,h3,p,ul,ol,li,b,strong,em,i,u,small,span,a,label,fieldset,legend,form,button){margin:0;padding:0;border:0;list-style:none;color:inherit;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;font-weight:inherit;text-decoration:none}
-.cp-page :where(h1,h2,h3,b,strong){color:var(--ink);font-weight:600}
-.cp-page :where(p,ul,ol,li,a,label,i,u,em){font-weight:400}
-.cp-page :where(b a,p b,a b,a){font-weight:inherit}
-.cp-page :where(p b,a b,li b){font-weight:600}
-.cp-page :where(button){background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cp-page :where(a){-webkit-tap-highlight-color:transparent;max-width:none}
-.cp-page :where(input,textarea){margin:0}
+.cp-page :where(h1,h2,h3,p,ul,ol,li,b,strong,em,i,u,small,span,a,label,fieldset,legend,form,button):where(:not(.fn-hdr,.fn-hdr *)){margin:0;padding:0;border:0;list-style:none;color:inherit;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;font-weight:inherit;text-decoration:none}
+.cp-page :where(h1,h2,h3,b,strong):where(:not(.fn-hdr,.fn-hdr *)){color:var(--ink);font-weight:600}
+.cp-page :where(p,ul,ol,li,a,label,i,u,em):where(:not(.fn-hdr,.fn-hdr *)){font-weight:400}
+.cp-page :where(b a,p b,a b,a):where(:not(.fn-hdr,.fn-hdr *)){font-weight:inherit}
+.cp-page :where(p b,a b,li b):where(:not(.fn-hdr,.fn-hdr *)){font-weight:600}
+.cp-page :where(button):where(:not(.fn-hdr,.fn-hdr *)){background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cp-page :where(a):where(:not(.fn-hdr,.fn-hdr *)){-webkit-tap-highlight-color:transparent;max-width:none}
+.cp-page :where(input,textarea):where(:not(.fn-hdr,.fn-hdr *)){margin:0}
 #cp-root svg{width:1.35em;height:1.35em;flex:none;display:block}
 #cp-root :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #cp-root main:focus{outline:0}
@@ -225,3 +226,17 @@ button.cp-ck::after{content:"";position:absolute;inset:-8px}
 
 html.cp-emb{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media(max-width:860px){html.cp-emb{scrollbar-width:none}html.cp-emb::-webkit-scrollbar{display:none}}
+
+/* The site's own nav bar: only on the login screen and in the demo, never once a client is in */
+:root{--ink-d:#283338;--brand-d:#283338;--spring:cubic-bezier(.34,1.56,.64,1);--spring2:cubic-bezier(.2,1.4,.3,1)}
+:root[data-theme=dark]{--ink-d:#F3F6F8;--brand-d:#0B0F11}
+html:not(.cp-site) .fn-hdr,html:not(.cp-site) .fn-backdrop{display:none!important}
+.fn-hdr{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5}.fn-hdr *{box-sizing:border-box}
+.cp-site .fn-hdr{top:-34px}
+.cp-site #cp-root{min-height:calc(100dvh - 103px)}
+.cp-site .cp-lt,.cp-site .cp-top{display:none}
+.cp-site .cp-side{position:sticky;top:96px;height:0;margin:26px 0 0 clamp(16px,3vw,32px);left:auto}
+.cp-site.cp-page .dem .cp-side{top:96px}
+.cp-site #cp-main{padding-top:26px;scroll-margin-top:80px}
+.cp-site .dem .cp-cal{height:calc(100dvh - 142px)}.cp-site #cp-main.v-calendar{padding-top:12px}
+@media(max-width:860px){.cp-site #cp-root{min-height:calc(100dvh - 99px)}.cp-site #cp-main{padding-top:16px}.cp-site .dem .cp-cal{height:calc(100dvh - 99px - 68px - 39px - env(safe-area-inset-bottom))}}
