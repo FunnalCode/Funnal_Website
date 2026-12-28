@@ -28,6 +28,7 @@
     payments: ic('<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.800h3"/>'),
     clients: ic('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.6-3.400 3.200-5 6.500-5s5.900 1.600 6.500 5M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.900c1.900.7 3.100 2.200 3.500 4.600"/>'),
     more: ic('<path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/>', 3),
+    crew: ic('<circle cx="12" cy="5.500" r="2.200"/><path d="M12 7.700V20.500M8 11h8M4.500 13.500c.4 4.200 3.400 7 7.500 7s7.100-2.800 7.500-7M4.500 13.500 3 15.500M4.500 13.500l2.300 1.200M19.500 13.500l1.500 2M19.500 13.500l-2.300 1.200"/>'), pipe: ic('<path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/>'),
     tick: ic('<path class="cp-tk" d="m5.500 12.500 4.200 4.200 8.800-9.200"/>', 2.600),
     arrow: ic('<path d="M5 12h14M13 6l6 6-6 6"/>', 2), out: ic('<path d="M8 16 17 7M9.500 7H17v7.500"/>', 2), back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>', 2),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>', 2.200), plus: ic('<path d="M12 5v14M5 12h14"/>', 2.200), up: ic('<path d="m6 15 6-6 6 6"/>', 2.200), down: ic('<path d="m6 9 6 6 6-6"/>', 2.200),
@@ -131,9 +132,10 @@
       },
       async me(e) { return ok(await sb.from('cc_members').select('*').eq('email', e).maybeSingle()); },
       async all() {
-        var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); })));
-        return { clients: ok(r[0]), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]) };
+        var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); }), [sb.from('cp_people').select('email,name,title,photo')]));
+        return { clients: ok(r[0]), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]), people: r[6].error ? [] : r[6].data };
       },
+      async profile(n, t, p) { var r = ok(await sb.rpc('cp_profile', { p_name: n, p_title: t, p_photo: p })); return Array.isArray(r) ? r[0] : r; },
       async review(id) { var r = await sb.from('cc_posts').select('id', { count: 'exact', head: true }).eq('client_id', id).eq('status', 'review'); return r.error ? 0 : r.count || 0; },
       async nextPost(id) { var r = await sb.from('cc_posts').select('title,post_date,post_type').eq('client_id', id).in('status', ['approved', 'scheduled']).gte('post_date', iso(new Date())).order('post_date').limit(1); return r.error ? null : r.data[0]; },
       async tick(id, v) { var r = ok(await sb.rpc('cp_tick', { p_id: id, p_done: v })); return Array.isArray(r) ? r[0] : r; },
@@ -206,6 +208,8 @@
   function setTheme(t, quiet) { document.documentElement.setAttribute('data-theme', t); if (!quiet) try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
 
   /* ---- small pieces ---- */
+  function face(e) { return (S.D && S.D.people || []).find(function (p) { return e && p.email === String(e).toLowerCase(); }) || {}; }
+  function pic(src, name) { return /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(src || '') ? '<img src="' + src + '" alt="">' : esc(String(name || '?').charAt(0).toUpperCase()); }
   function mark(c, k) { return '<span class="cp-mark ' + (k || '') + (c.logo_url && safe(c.logo_url) ? ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(c.logo_url) ? '<img src="' + safe(c.logo_url) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
   function ring(pc, txt) { var r = 25, l = 2 * Math.PI * r; return '<span class="cp-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="' + r + '"/><circle class="v" cx="30" cy="30" r="' + r + '" stroke-dasharray="' + l.toFixed(1) + '" style="--l:' + l.toFixed(1) + ';stroke-dashoffset:' + (l * (1 - pc)).toFixed(1) + '"/></svg><b>' + txt + '</b></span>'; }
   function btn(t, u, k, i) { return '<a class="cp-btn ' + (k || '') + '" href="' + u + '" target="_blank" rel="noopener">' + t + (i === 0 ? '' : I.out) + '</a>'; }
@@ -271,7 +275,7 @@
     site(DEMO && !EMBED);
     var nav = navOf(r), phone = nav.length > 5 ? nav.slice(0, 4) : nav, rest = nav.slice(phone.length);
     var li = function (n) { return '<a href="' + n.h + '" class="' + (n.on ? 'on' : '') + '"' + (n.on ? ' aria-current="page"' : '') + ' data-k="' + n.k + '">' + I[n.i] + '<span' + (n.sn ? ' data-s="' + n.sn + '"' : '') + '>' + n.n + '</span>' + (n.c ? '<i aria-label="' + n.c + ' waiting">' + n.c + '</i>' : '') + '</a>'; };
-    var ini = esc((S.m.name || S.m.email).charAt(0).toUpperCase());
+    var ini = pic(face(S.m.email).photo, S.m.name || S.m.email);
     root.className = (EMBED ? 'emb ' : '') + (r.v === 'clients' || r.v === 'edit' ? 'adm ' : '') + (r.v === 'as' ? 'as ' : '') + (DEMO ? 'dem' : '');
     root.innerHTML = '<a class="cp-skip" href="#cp-main">Skip to content</a>' +
       (r.v === 'as' ? '<div class="cp-strip">This is what ' + esc(r.c.contact_name || r.c.name) + ' sees.<a href="#/client/' + encodeURIComponent(r.c.slug || r.c.id) + '">Back to editing</a></div>' : DEMO ? '<div class="cp-strip">A made-up business. Nothing is saved.<a href="https://www.funnal.co.uk/contact">Say hello</a></div>' : '') +
@@ -339,13 +343,14 @@
         if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '');
         return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '');
       }).join('');
-      return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (c.contact_name ? ', ' + esc(c.contact_name) : '') + '. <span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
+      var who = S.r && S.r.v === 'me' && !DEMO && S.m.name ? S.m.name.split(' ')[0] : c.contact_name;
+      return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (who ? ', ' + esc(who) : '') + '. <span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
         (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
         '<div class="cp-two' + (up && has('payments') ? '' : ' one') + '"><section class="cp-card cp-rise"><div class="cp-ch"><h2>Waiting on you</h2>' + (has('start') && st.all.length ? '<a class="cp-lk" href="' + href(r, 'start') + '">See all' + I.arrow + '</a>' : '') + '</div>' +
         (wait.length || list.length ? '<ul class="cp-steps">' + wait.join('') + list.slice(0, 4 - wait.length).map(function (t) { return step(t); }).join('') + '</ul>' : '<div class="cp-clear">' + ring(1, I.tick) + '<p><b>Nothing at all.</b>Go and have a brew. We\u2019ve got it from here.</p></div>') + '</section>' +
         (up && has('payments') ? '<a class="cp-card cp-next cp-rise" href="' + href(r, 'payments') + '"><h2>Next payment</h2><span class="cp-leaf"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span><p><b>' + (up.p.amount ? money(up.p.amount) : esc(up.p.paid_to)) + '</b>' + esc(up.p.label) + '</p><em>' + until(up.d) + '</em></a>' : '') + '</div>' +
         '<h2 class="cp-sh cp-rise">Your spaces</h2><div class="cp-tiles">' + tiles + '</div>' +
-        '<h2 class="cp-sh cp-rise">Your team</h2><div class="cp-team">' + people(c).map(function (p) { return '<div class="cp-pp cp-rise"><span class="cp-av">' + esc(String(p.name || '?').charAt(0)) + '</span><p><b>' + esc(p.name) + '</b>' + esc(p.role || 'Funnal') + '</p>' + reach(p) + '</div>'; }).join('') + '</div>';
+        '<h2 class="cp-sh cp-rise">Your team</h2><div class="cp-team">' + people(c).map(function (p) { var q = face(p.email), nm = q.name || p.name; return '<div class="cp-pp cp-rise"><span class="cp-av">' + pic(q.photo, nm) + '</span><p><b>' + esc(nm) + '</b>' + esc(q.title || p.role || 'Funnal') + '</p>' + reach(p) + '</div>'; }).join('') + '</div>';
     },
     start: function (c) {
       var st = steps(c.id), open = st.all.filter(function (t) { return !t.done_at; }), done = st.all.filter(function (t) { return t.done_at; }), d = safe(portal(c.id).drive_url);
@@ -391,6 +396,7 @@
     var l = S.D.clients.slice().sort(function (a, b) { return portal(b.id).is_open - portal(a.id).is_open || a.name.localeCompare(b.name); });
     var pay = []; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 1).forEach(function (u) { pay.push({ c: c, d: u.d, p: u.p }); }); }); pay.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     return head('Clients', l.length, '<button class="cp-btn" data-new>' + I.plus + 'New client</button>') +
+      (DEMO ? '' : '<div class="cp-tiles cp-ours cp-rise"><a class="cp-tile" href="https://www.funnal.co.uk/crew"><span class="ic">' + I.crew + '</span><b>Crew</b><small>Your DMs, the game and today</small></a><a class="cp-tile" href="https://www.funnal.co.uk/crew#pipeline"><span class="ic">' + I.pipe + '</span><b>Pipeline</b><small>Prospects, quotes and your diary</small></a></div>') +
       (l.length ? '<div class="cp-cls">' + l.map(function (c) {
         var P = portal(c.id), s = steps(c.id), k = encodeURIComponent(c.slug || c.id), n = upcoming(pays(c), 1)[0];
         return '<a class="cp-cl cp-rise" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
@@ -423,6 +429,8 @@
     w.innerHTML = '<form role="dialog" aria-modal="true" aria-label="' + esc(title) + '" novalidate><div class="cp-ch"><h2>' + esc(title) + '</h2><button type="button" class="cp-ib" data-x aria-label="Close">' + I.x + '</button></div>' + fields.map(function (f) {
       var n = f[0], val = v[n] == null ? '' : v[n];
       if (f[2] === 'pick') return '<fieldset><legend>' + f[1] + '</legend><div class="cp-chips">' + f[3].map(function (o) { return '<label class="cp-chip"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></fieldset>';
+      if (f[2] === 'hint') return '<p class="cp-mu cp-hint">' + f[1] + '</p>';
+      if (f[2] === 'photo') return '<div class="cp-ph"><span class="cp-av">' + pic(val, S.m.name) + '</span><span><label class="cp-lk">' + f[1] + '<input type="file" accept="image/jpeg,image/png"></label><button type="button" class="cp-lk" data-rm' + (val ? '' : ' hidden') + '>Remove</button></span></div>';
       if (f[2] === 'tick') return '<label class="cp-open sm"><span><b>' + f[1] + '</b></span><input type="checkbox" role="switch" name="' + n + '"' + (val ? ' checked' : '') + '><i></i></label>';
       return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : f[2] === 'tel' ? ' autocomplete="tel"' : '') + '>') + '</label>';
     }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>' + say.del + '</button>' : '') + '<button class="cp-btn" type="submit">' + say.save + '</button></div></form>';
@@ -434,7 +442,7 @@
     var D = $('[data-del]', w); if (D) D.onclick = async function () { if (!D.dataset.sure) { D.dataset.sure = 1; D.textContent = 'Sure? Tap again'; setTimeout(function () { if (D.isConnected) { delete D.dataset.sure; D.textContent = say.del; } }, 3000); return; } try { await del(); shut(); SND('off'); render(1); toast(say.deleted); } catch (e) { fail(e); } };
     f.onsubmit = async function (e) {
       e.preventDefault(); var o = {}, er = $('.cp-err', f), b = $('[type=submit]', f); er.textContent = '';
-      fields.forEach(function (x) { var i = f.elements[x[0]]; o[x[0]] = x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
+      fields.forEach(function (x) { if (x[2] === 'hint' || x[2] === 'photo') return; var i = f.elements[x[0]]; o[x[0]] = x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
       for (var i = 0; i < fields.length; i++) { var x = fields[i]; if (x[2] === 'url' && o[x[0]] && !safe(o[x[0]])) { er.textContent = x[1] + ' needs to be a link starting https://'; SND('err'); f.elements[x[0]].focus(); return; } }
       b.disabled = true; try { var bad = await save(o); if (bad) { er.textContent = bad; SND('err'); b.disabled = false; return; } shut(); SND('save'); if (S.r) render(1); if (say.saved) toast(say.saved); } catch (x) { b.disabled = false; er.textContent = /duplicate/i.test(x.message || '') ? 'That\u2019s already in use.' : 'That didn\u2019t save. Please try again.'; console.warn(x); SND('err'); }
     };
@@ -510,8 +518,9 @@
   root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('cp-mark')) { t.parentNode.classList.remove('img'); t.parentNode.textContent = (t.alt || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); } }, true);
   function menu(b) {
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
-    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p><button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && S.tx.can ? '<button data-m="tx">Codes by text<small>' + (S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
+    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p>' + (DEMO ? '' : '<button data-m="me">Your profile</button>') + '<button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && (S.tx.can || S.tx.no && S.tx.no.length) ? '<button data-m="tx">Codes by text<small>' + (!S.tx.can ? 'Not set up' : S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
     m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = null; S.extra = {}; last = ''; login(); }
+      if (k === 'me') profile();
       if (k === 'tx') texting();
       if (k === 'pw') sheet('Change password', [['c', 'Current password', 'current'], ['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) {
         if (!o.c) return 'Please add your current password.'; if (!o.a || o.a.length < 10) return 'Please use at least 10 characters.'; if (o.a.length > 72) return 'That\u2019s a bit long. 72 characters is the most.'; if (o.a !== o.b) return 'Those two don\u2019t match.';
@@ -549,12 +558,36 @@
       check: async function (c, k) { var x = await api.door({ do: 'check', code: c, remember: k }); if (x.device) trust(S.me.email, x.device); return x; }, done: start
     });
   }
+  // A square cut from the middle, small enough to live beside their name
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), i = new Image(); i.onerror = function () { URL.revokeObjectURL(u); no(new Error('picture')); };
+      i.onload = function () { var n = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas'), x = c.getContext('2d'), q = .86, d; c.width = c.height = 256; x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.imageSmoothingQuality = 'high'; x.drawImage(i, (i.naturalWidth - n) / 2, (i.naturalHeight - n) / 2, n, n, 0, 0, 256, 256); URL.revokeObjectURL(u); do { d = c.toDataURL('image/jpeg', q); q -= .15; } while (d.length > 88000 && q > .2); ok(d); };
+      i.src = u;
+    });
+  }
+  function profile() {
+    var p = face(S.m.email), pick = null;
+    sheet('Your profile', [['photo', 'Choose a picture', 'photo'], ['n', 'Your name']].concat(admin() ? [['t', 'What you do. Clients see this.', 'text', 'Your main contact']] : []), { photo: p.photo, n: S.m.name, t: p.title }, async function (o) {
+      if (!o.n) return 'Please add your name.'; if (o.n.length > 40 || (o.t || '').length > 40) return 'A little shorter, please. 40 letters at most.';
+      put('people', await api.profile(o.n, o.t || null, pick), 'email'); S.m.name = o.n; S.members = null; var a = $('.cp-top .cp-av'); if (a) a.innerHTML = pic(face(S.m.email).photo, o.n);
+    });
+    var f = $('.cp-sheet:last-child form'), av = $('.cp-ph .cp-av', f), rm = $('[data-rm]', f), inp = $('[type=file]', f);
+    inp.onchange = async function () { if (!inp.files[0]) return; try { pick = await shrink(inp.files[0]); av.innerHTML = pic(pick); rm.hidden = false; $('.cp-err', f).textContent = ''; SND('tap'); } catch (e) { $('.cp-err', f).textContent = 'We couldn\u2019t open that picture. Please try a JPG or PNG.'; SND('err'); } inp.value = ''; };
+    rm.onclick = function () { pick = ''; av.innerHTML = pic('', S.m.name); rm.hidden = true; SND('off'); };
+  }
   // Their own mobile, proved with a code before it's used
+  function why(w) {
+    var c = w.split(' ')[1] || '';
+    return { 20003: 'The keys don\u2019t match. Please check all three.', 70051: 'The key isn\u2019t allowed to send messages. Please change its permissions.', 21267: 'Your Twilio account is still on trial. Please upgrade it.', 21608: 'Your Twilio account is still on trial. Please upgrade it.', 21408: 'That country is switched off in Twilio, under Messaging, Settings, Geo permissions.', 60410: 'That country is switched off in Twilio, under Verify, Settings, Geo permissions.', 60220: 'That country is switched off in Twilio, under Verify, Settings, Geo permissions.', 21211: 'It says that isn\u2019t a real number.', 60200: 'It says that isn\u2019t a real number.', 60203: 'Too many tries on that number. Give it ten minutes.', 20404: 'It can\u2019t find the account or the Verify service. Please check the SIDs.' }[c] || 'The error code is ' + (c || w) + '.';
+  }
   function texting() {
-    var on = S.tx.phone;
-    sheet('Codes by text', [['n', on ? 'A different UK mobile' : 'Your UK mobile', 'tel', on || '07700 900123']], {}, async function (o) {
+    var on = S.tx.phone, no = S.tx.no || [];
+    if (!S.tx.can) return sheet('Codes by text', [['h', 'Still needed in Supabase, under Edge Functions, Secrets:<br><b>' + no.filter(function (x) { return !/^TWILIO_VERIFY_SERVICE$/.test(x); }).map(esc).join('<br>') + '</b>', 'hint']], {}, async function () { S.tx = await api.door({ do: 'texts' }); if (!S.tx.can) return 'Not there yet: ' + S.tx.no.filter(function (x) { return x !== 'TWILIO_VERIFY_SERVICE'; }).join(', '); setTimeout(texting, 300); }, null, { save: 'Check again', saved: '' });
+    var tip = no.length ? 'Only you see this. ' + (no[0] === 'TWILIO_VERIFY_SERVICE' && no.length === 1 ? 'To text other countries, add <b>TWILIO_VERIFY_SERVICE</b> in Supabase.' : 'Please check in Supabase: <b>' + no.map(esc).join(', ') + '</b>') : S.tx.world ? 'Outside the UK? Start with + and your country code.' : '';
+    sheet('Codes by text', [['n', on ? 'A different mobile' : 'Your mobile', 'tel', on || '07700 900123']].concat(tip ? [['h', tip, 'hint']] : []), {}, async function (o) {
       var n = (o.n || '').trim(), r = n ? await api.door({ do: 'phone', phone: n }) : { error: 'number' };
-      if (r.error) return r.error === 'number' ? 'Please check that. It needs to be a UK mobile.' : r.error === 'login' ? 'Please log out and back in, then try again.' : 'We can\u2019t send texts just now.';
+      if (r.error) return r.error === 'number' ? 'Please check that number.' + (S.tx.world ? ' Outside the UK, start with + and your country code.' : '') : r.error === 'uk' ? 'We can only text UK mobiles for now. Your codes will keep coming by email.' : r.error === 'text' && r.why ? 'Twilio said no. ' + why(r.why) : r.error === 'login' ? 'Please log out and back in, then try again.' : 'We can\u2019t send texts just now.';
       setTimeout(function () { codeStep({ h: 'Check your <span>phone.</span>', p: 'We\u2019ve texted six numbers to <b class="cp-nw">' + esc(r.text) + '</b>', wait: r.wait, text: 1, bk: 'Leave it as it was', send: function () { return api.door({ do: 'phone', phone: n }); }, back: start, check: function (c) { return api.door({ do: 'phone-check', code: c }); }, done: async function () { await start(); toast('Done. Your codes will come by text.'); } }); }, 60);
     }, on ? async function () { var r = await api.door({ do: 'phone-off' }); if (r.error) throw r; S.tx.phone = ''; } : null, { save: 'Text me a code', del: 'Turn off', deleted: 'Your codes will come by email', saved: '' });
   }

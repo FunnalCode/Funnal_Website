@@ -42,14 +42,26 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     const r = await call('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + rk, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: `Funnal <${addr}>`, to: [to], reply_to: 'sam@funnal.co.uk', ...m }) });
     if (!r.ok) throw new Error('mail ' + r.status);
   };
-  // Texts go through Twilio, and only once its three keys are in this project's secrets. The last line lets iPhones fill the code in.
-  const tw = [env('TWILIO_ACCOUNT_SID'), env('TWILIO_API_KEY'), env('TWILIO_API_SECRET')], texts = tw.every(Boolean);
-  const text = async (to: string, code: string) => {
-    const r = await call(`https://api.twilio.com/2010-04-01/Accounts/${tw[0]}/Messages.json`, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(tw[1] + ':' + tw[2]), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: to, From: env('TWILIO_FROM') || 'Funnal', Body: `${code} is your Funnal code. Never share it.\n\n@www.funnal.co.uk #${code}` }).toString() });
-    if (!r.ok) { let c = ''; try { c = (await r.json()).code; } catch (_) { /* no detail */ } throw new Error('text ' + r.status + ' ' + c); }
+  // Texts go through Twilio, and only once its keys are in this project's secrets. UK mobiles get ours from "Funnal", and its last line lets iPhones
+  // fill the code in. Everywhere else goes through Twilio Verify, which picks a sender that works there and makes the code itself.
+  const tw = [env('TWILIO_ACCOUNT_SID'), env('TWILIO_API_KEY'), env('TWILIO_API_SECRET')].map((x) => (x || '').trim()), vs = (env('TWILIO_VERIFY_SERVICE') || '').trim(), texts = tw.every(Boolean);
+  const uk = (n: string) => /^\+447/.test(n), can = (n: string) => texts && (uk(n) || !!vs);
+  const twilio = async (url: string, o: Record<string, string>) => {
+    const r = await call(url, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(tw[1] + ':' + tw[2]), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
+    let j: any = {}; try { j = await r.json(); } catch (_) { /* no detail */ } if (!r.ok) throw new Error('text ' + r.status + ' ' + (j.code || '')); return j;
   };
-  const mobile = async (id: string) => texts ? ((await api('/rest/v1/cp_phones?select=phone&user_id=eq.' + id, 'GET'))[0] || {}).phone || '' : '';
-  const hide = (n: string) => n ? '07\u2022\u2022\u2022 \u2022\u2022\u2022 ' + n.slice(-3) : '';
+  const text = (to: string, code: string) => uk(to)
+    ? twilio(`https://api.twilio.com/2010-04-01/Accounts/${tw[0]}/Messages.json`, { To: to, From: env('TWILIO_FROM') || 'Funnal', Body: `${code} is your Funnal code. Never share it.\n\n@www.funnal.co.uk #${code}` })
+    : twilio(`https://verify.twilio.com/v2/Services/${vs}/Verifications`, { To: to, Channel: 'sms' });
+  // was this code made by Twilio? Then ask Twilio, and turn its answer into ours so the tries still count
+  const asked = async (to: string, mine: string, code: string, q: string) => {
+    const v = await mac(...mine.split('|'), 'twilio'), row = (await api('/rest/v1/cp_codes?select=hash&used_at=is.null&order=created_at.desc&limit=1&' + q, 'GET'))[0];
+    if (!row || row.hash !== v || !to) return mac(...mine.split('|'), code);
+    try { return (await twilio(`https://verify.twilio.com/v2/Services/${vs}/VerificationCheck`, { To: to, Code: code })).status === 'approved' ? v : 'no'; } catch (e) { if (/ 404 /.test((e as Error).message)) return 'no'; throw e; }
+  };
+  const mobile = async (id: string) => { const n = texts ? ((await api('/rest/v1/cp_phones?select=phone&user_id=eq.' + id, 'GET'))[0] || {}).phone || '' : ''; return can(n) ? n : ''; };
+  const hide = (n: string) => n ? (uk(n) ? '07\u2022\u2022\u2022' : n.slice(0, 3)) + ' \u2022\u2022\u2022 ' + n.slice(-3) : '';
+  const admin = async (e: string) => (await api('/rest/v1/cc_members?select=role&role=eq.admin&email=eq.' + encodeURIComponent(e.toLowerCase()), 'GET')).length > 0;
   const inside = async (u: { id: string; sid: string }) => (await api('/rest/v1/cp_sessions?select=session_id&session_id=eq.' + u.sid + '&user_id=eq.' + u.id, 'GET')).length > 0;
   // who is calling: Supabase checks the login itself, so the session number inside it can be trusted
   const who = async () => {
@@ -68,30 +80,41 @@ export async function handle(req: Request, env: (k: string) => string | undefine
       const u = await who(); if (!u) return say({ error: 'login' }, 401);
       const tk = s(b.device, 64);
       if (/^[0-9a-f]{64}$/.test(tk) && (await api('/rest/v1/cp_devices?select=hash&user_id=eq.' + u.id + '&hash=eq.' + await mac('device', u.id, tk) + '&expires_at=gt.' + new Date().toISOString(), 'GET')).length) { await pass(u, u.sid); return say({ ok: true, done: true }); }
-      const c = digits(), wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: await mac('login', u.id, c), p_mins: 10 });
-      const ph = b.email === true ? '' : await mobile(u.id);
+      const c = digits(), ph = b.email === true ? '' : await mobile(u.id), theirs = ph && !uk(ph), h = await mac('login', u.id, c);
+      const wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: theirs ? await mac('login', u.id, 'twilio') : h, p_mins: 10 });
       if (wait) return say({ ok: true, wait, text: hide(ph) });
       if (ph) { try { await text(ph, c); return say({ ok: true, wait: 0, text: hide(ph) }); } catch (e) { console.error((e as Error).message); } } // a text that won't go becomes an email
+      if (theirs) await api('/rest/v1/cp_codes?purpose=eq.login&used_at=is.null&session_id=eq.' + u.sid + '&user_id=eq.' + u.id, 'PATCH', { hash: h }, { Prefer: 'return=minimal' });
       await mail(u.email, letter(c, false)); return say({ ok: true, wait: 0 });
     }
     if (b.do === 'check') {
       const u = await who(); if (!u) return say({ error: 'login' }, 401); if (code.length !== 6) return say({ error: 'wrong' });
-      const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: await mac('login', u.id, code) }); if (r !== 'ok') return say({ error: r });
+      const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: await asked(await mobile(u.id), 'login|' + u.id, code, 'purpose=eq.login&session_id=eq.' + u.sid + '&user_id=eq.' + u.id) }); if (r !== 'ok') return say({ error: r });
       await pass(u, u.sid); return say({ ok: true, device: b.remember === true ? await device(u.id, 43200) : null });
     }
     if (b.do === 'texts' || b.do === 'phone' || b.do === 'phone-check' || b.do === 'phone-off') {
       const u = await who(); if (!u || !await inside(u)) return say({ error: 'login' }, 401);
-      if (b.do === 'texts') return say({ ok: true, can: texts, phone: hide(await mobile(u.id)) });
+      if (b.do === 'texts') {
+        // Funnal's own logins also hear what is still missing. Names and shapes only, never the keys.
+        const no: string[] = []; if (await admin(u.email)) {
+          ([['TWILIO_ACCOUNT_SID', tw[0], /^AC\w{32}$/, 'AC'], ['TWILIO_API_KEY', tw[1], /^SK\w{32}$/, 'SK'], ['TWILIO_API_SECRET', tw[2], /^\S{20,}$/, ''], ['TWILIO_VERIFY_SERVICE', vs, /^VA\w{32}$/, 'VA']] as [string, string, RegExp, string][])
+            .forEach((x) => { if (!x[1]) no.push(x[0]); else if (!x[2].test(x[1])) no.push(x[0] + (x[3] ? ' (should start ' + x[3] + ' and be 34 long)' : ' (looks too short)')); });
+        }
+        return say({ ok: true, can: texts, world: !!vs, phone: hide(await mobile(u.id)), no });
+      }
       const put = (o: unknown) => api('/rest/v1/cp_phones', 'POST', { user_id: u.id, updated_at: new Date().toISOString(), ...(o as object) }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
       if (b.do === 'phone-off') { await put({ phone: null, pending: null }); return say({ ok: true }); }
       if (!texts) return say({ error: 'off' });
       if (b.do === 'phone') {
-        const n = s(b.phone, 30).replace(/[\s()-]/g, '').replace(/^(00447|447|07)/, '+447'); if (!/^\+447\d{9}$/.test(n)) return say({ error: 'number' });
-        const c = digits(), wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await mac('phone', u.id, n, c), p_mins: 10 }); if (wait) return say({ ok: true, wait, text: hide(n) });
-        await put({ pending: n }); await text(n, c); return say({ ok: true, wait: 0, text: hide(n) });
+        const n = s(b.phone, 30).replace(/\(0\)/g, '').replace(/[\s().-]/g, '').replace(/^00/, '+').replace(/^(\+440?|440?|0)7/, '+447'); if (!(uk(n) ? /^\+447\d{9}$/ : /^\+[1-9]\d{7,14}$/).test(n)) return say({ error: 'number' });
+        if (!can(n)) return say({ error: 'uk' });
+        const c = digits(), wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await mac('phone', u.id, n, uk(n) ? c : 'twilio'), p_mins: 10 }); if (wait) return say({ ok: true, wait, text: hide(n) });
+        await put({ pending: n });
+        try { await text(n, c); } catch (e) { const m = (e as Error).message; console.error(m); return say({ error: 'text', why: await admin(u.email) ? m.replace(/^text /, '') : '' }); }
+        return say({ ok: true, wait: 0, text: hide(n) });
       }
       const n = ((await api('/rest/v1/cp_phones?select=pending&user_id=eq.' + u.id, 'GET'))[0] || {}).pending; if (!n) return say({ error: 'expired' }); if (code.length !== 6) return say({ error: 'wrong' });
-      const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await mac('phone', u.id, n, code) }); if (r !== 'ok') return say({ error: r });
+      const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await asked(n, 'phone|' + u.id + '|' + n, code, 'purpose=eq.phone&session_id=eq.' + u.sid + '&user_id=eq.' + u.id) }); if (r !== 'ok') return say({ error: r });
       await put({ phone: n, pending: null }); return say({ ok: true });
     }
     if (b.do === 'forgot') {
