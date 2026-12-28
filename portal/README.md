@@ -7,3 +7,6 @@ One page (`/portal`) for clients and for Funnal. `portal.js` + `portal.css` moun
 
 ## The website's nav bar
 The Webflow page holds the shared Funnal Header and Menu Backdrop. `site()` in `portal.js` shows them on the login screen and the full-page demo, and hides them once a client or Funnal is logged in, and in the small demo on the Packages page. Its styles come from `sitenav.css`, made from the site's `funnal.css` with `sitenav.py`. Run that again if the header's design changes, then `bash portal/build.sh`.
+
+## Logging in
+Password, then a six-number code by email (or a device trusted for 30 days). `login.sql` holds the tables and rules, `portal-login.ts` is the Supabase edge function (deployed as a one-line import pinned to a commit). The database itself refuses portal data until the session has had its code (`cp_ok()`), so skipping the screen gets nobody anywhere. Codes last 10 minutes, work once, allow five tries, and five can be sent every 15 minutes. `?demo=code` shows the code screen with nothing real behind it.

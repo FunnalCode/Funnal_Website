@@ -6,6 +6,7 @@
   var B = (document.currentScript && document.currentScript.src || '').replace(/portal(\.min)?\.js.*$/, '');
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var DEMO = (function () { try { var q = new URLSearchParams(location.search); return q.has('demo') ? (q.get('demo') === 'team' ? 'team' : 'client') : ''; } catch (e) { return ''; } })();
+  var CODE = (function () { try { return new URLSearchParams(location.search).get('demo') === 'code'; } catch (e) { return false; } })();
   // Embedded in the Packages page: the demo without its strip and account buttons, showing the spaces picked there
   var EMBED = (function () { try { return !!DEMO && new URLSearchParams(location.search).has('embed') && window.top !== window; } catch (e) { return false; } })(), WITH = null;
   var $ = function (s, n) { return (n || root).querySelector(s); }, $$ = function (s, n) { return [].slice.call((n || root).querySelectorAll(s)); };
@@ -121,7 +122,13 @@
       async user() { var s = (await sb.auth.getSession()).data.session; return s && s.user; },
       async signIn(e, p) { return ok(await sb.auth.signInWithPassword({ email: e, password: p })).user; },
       async signOut() { await sb.auth.signOut({ scope: 'local' }); },
-      async setPassword(p) { ok(await sb.auth.updateUser({ password: p })); },
+      async passed() { return !!ok(await sb.rpc('cp_ok')); },
+      // the second step, forgotten passwords and password changes all go through one locked-down function
+      async door(o) {
+        var s = (await sb.auth.getSession()).data.session;
+        var r = await fetch(cfg.url + '/functions/v1/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + (s ? s.access_token : cfg.key) }, body: JSON.stringify(o) });
+        var j = await r.json(); if (!r.ok && j.error !== 'login') throw new Error(j.error || 'broken'); return j;
+      },
       async me(e) { return ok(await sb.from('cc_members').select('*').eq('email', e).maybeSingle()); },
       async all() {
         var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); })));
@@ -166,7 +173,8 @@
     function key(tb) { return tb.replace('cp_', ''); }
     function cp(x) { return JSON.parse(JSON.stringify(x)); }
     return {
-      async user() { return { email: DEMO === 'team' ? 'sam@funnal.co.uk' : 'beth@larkmoor.example' }; }, async signIn() { return this.user(); }, async signOut() {}, async setPassword() {},
+      async user() { return { email: DEMO === 'team' ? 'sam@funnal.co.uk' : 'beth@larkmoor.example' }; }, async signIn() { return this.user(); }, async signOut() {}, async passed() { return !CODE; },
+      async door(o) { await new Promise(function (r) { setTimeout(r, 500); }); return o.do === 'check' && o.code === '000000' ? { error: 'wrong' } : { ok: true, wait: 0 }; },
       async me() { return DEMO === 'team' ? { email: 'sam@funnal.co.uk', name: 'Sam', role: 'admin' } : { email: 'beth@larkmoor.example', name: 'Beth', role: 'client', client_id: 'larkmoor' }; },
       async all() { var x = cp(db); if (DEMO !== 'team') Object.keys(x).forEach(function (k) { x[k] = x[k].filter(function (r) { return (r.client_id || r.id) === 'larkmoor'; }); }); return x; },
       async review(c) { return c === 'larkmoor' ? 3 : 0; }, async nextPost() { return { title: 'Our year in 30 seconds', post_date: D(1), post_type: 'reel' }; },
@@ -220,6 +228,7 @@
     var drop = function (v) { open(svc, dd, v); if (bd) { if (v) bd.setAttribute('data-open', '1'); else bd.removeAttribute('data-open'); } if (!v) hov = false; };
     var menu = function (v) { open(burger, sheet, v); open(mob, list, false); if (!burger) return; burger.setAttribute('aria-label', v ? 'Close menu' : 'Open menu'); var b = burger.querySelectorAll('.fn-bar'); if (b[1]) { b[0].style.transform = v ? 'translateY(3.5px) rotate(45deg)' : ''; b[1].style.transform = v ? 'translateY(-3.5px) rotate(-45deg)' : ''; } };
     var paint = function () { if (!snd) return; var v = SND.on(), p = snd.querySelectorAll('path'); if (p[1]) p[1].setAttribute('d', v ? 'M15.5 8.5a5 5 0 0 1 0 7' : 'm16 9 5 6'); if (p[2]) p[2].setAttribute('d', v ? 'M18.5 5.5a9 9 0 0 1 0 13' : 'm21 9-5 6'); snd.setAttribute('aria-pressed', v); snd.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on'); };
+    var lg = q('.fn-logo svg'); if (lg && !lg.querySelector('path')) lg.innerHTML = LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '');
     HDR.querySelectorAll('[data-fn-btn]').forEach(function (b) { if (b.tagName !== 'BUTTON') { b.setAttribute('role', 'button'); b.tabIndex = 0; } });
     HDR.querySelectorAll('a[href="/portal"]').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
     HDR.addEventListener('click', function (e) {
@@ -414,7 +423,7 @@
       var n = f[0], val = v[n] == null ? '' : v[n];
       if (f[2] === 'pick') return '<fieldset><legend>' + f[1] + '</legend><div class="cp-chips">' + f[3].map(function (o) { return '<label class="cp-chip"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></fieldset>';
       if (f[2] === 'tick') return '<label class="cp-open sm"><span><b>' + f[1] + '</b></span><input type="checkbox" role="switch" name="' + n + '"' + (val ? ' checked' : '') + '><i></i></label>';
-      return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : '') + '>') + '</label>';
+      return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : '') + '>') + '</label>';
     }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>Delete</button>' : '') + '<button class="cp-btn" type="submit">Save</button></div></form>';
     root.appendChild(w); document.documentElement.classList.add('cp-lock'); SND('open');
     var f = $('form', w); function shut() { w.classList.add('out'); document.documentElement.classList.remove('cp-lock'); document.removeEventListener('keydown', kd); setTimeout(function () { w.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); }, REDUCED ? 0 : 240); }
@@ -502,19 +511,97 @@
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
     m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p><button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
     m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = null; S.extra = {}; last = ''; login(); }
-      if (k === 'pw') sheet('Change password', [['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) { if (!o.a || o.a.length < 10) return 'Please use at least 10 characters.'; if (o.a !== o.b) return 'Those two don\u2019t match.'; await api.setPassword(o.a); }); };
+      if (k === 'pw') sheet('Change password', [['c', 'Current password', 'current'], ['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) {
+        if (!o.c) return 'Please add your current password.'; if (!o.a || o.a.length < 10) return 'Please use at least 10 characters.'; if (o.a.length > 72) return 'That\u2019s a bit long. 72 characters is the most.'; if (o.a !== o.b) return 'Those two don\u2019t match.';
+        var r = await api.door({ do: 'change', current: o.c, password: o.a }); if (r.error) return r.error === 'current' ? 'That\u2019s not your current password.' : r.error === 'login' ? 'Please log out and back in, then try again.' : 'Too many tries. Give it a few minutes.'; trust(S.me.email, null);
+      }); };
     setTimeout(function () { document.addEventListener('click', function off(e) { if (!e.target.closest('.cp-menu')) { m.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off); } }); }, 0);
   }
 
   /* ---- getting in ---- */
   function door(b) { site(!EMBED); last = ''; S.r = null; root.className = 'lg'; root.innerHTML = '<button class="cp-ib cp-lt" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-door"><span class="cp-dl">' + LOGO + '</span>' + b + '</div>'; document.title = 'Client portal | Funnal'; }
   function login(msg) {
-    door('<h1>Hello. <span>Come on in.</span></h1><form novalidate><label class="cp-f"><span>Email</span><input class="cp-in" name="e" type="email" autocomplete="username"></label><label class="cp-f"><span>Password</span><span class="cp-pw"><input class="cp-in" name="p" type="password" autocomplete="current-password"><button type="button" data-eye>Show</button></span></label><div class="cp-err" role="alert">' + esc(msg || '') + '</div><button class="cp-btn" type="submit">Log in</button><p class="cp-mu">Forgotten your password? Message Sam and he\u2019ll sort it.</p></form><a class="cp-lk" href="?demo">Not a client yet? See a demo' + I.arrow + '</a>');
-    var f = $('form'); $('[data-eye]').onclick = function () { var s = f.p.type === 'password'; f.p.type = s ? 'text' : 'password'; this.textContent = s ? 'Hide' : 'Show'; };
+    door('<h1>Hello. <span>Come on in.</span></h1><form novalidate><label class="cp-f"><span>Email</span><input class="cp-in" name="e" type="email" autocomplete="username"></label><label class="cp-f"><span>Password</span><span class="cp-pw"><input class="cp-in" name="p" type="password" autocomplete="current-password"><button type="button" data-eye>Show</button></span></label><div class="cp-err" role="alert">' + esc(msg || '') + '</div><button class="cp-btn" type="submit">Log in</button><button class="cp-lk cp-fg" type="button" data-forgot>Forgotten your password?</button></form><a class="cp-lk" href="?demo">Not a client yet? See a demo' + I.arrow + '</a>');
+    var f = $('form'); eye(f);
+    $('[data-forgot]').onclick = function () { SND('tap'); forgot(f.e.value.trim()); };
     f.onsubmit = async function (e) {
       e.preventDefault(); var er = $('.cp-err'), b = $('[type=submit]', f); if (!f.e.value.trim() || !f.p.value) { er.textContent = 'Please add your email and password.'; return; }
-      b.disabled = true; er.textContent = ''; try { S.me = await api.signIn(f.e.value.trim(), f.p.value); SND('hello'); await start(); } catch (x) { b.disabled = false; er.textContent = /invalid/i.test(x.message || '') ? 'That email and password don\u2019t match.' : 'We couldn\u2019t log you in. Please try again.'; SND('err'); }
+      b.disabled = true; er.textContent = ''; try { S.me = await api.signIn(f.e.value.trim(), f.p.value); await enter(); } catch (x) { b.disabled = false; er.textContent = /invalid/i.test(x.message || '') ? 'That email and password don\u2019t match.' : 'We couldn\u2019t log you in. Please try again.'; SND('err'); }
     };
+  }
+  // Trusted devices skip the code for 30 days. The number kept here is useless without the password.
+  function trust(e, v) { var k = 'cp-device', o = {}; try { o = JSON.parse(localStorage.getItem(k) || '{}'); } catch (x) {} e = e.toLowerCase(); if (v === undefined) return o[e] || ''; if (v) o[e] = v; else delete o[e]; try { localStorage.setItem(k, JSON.stringify(o)); } catch (x) {} }
+  function mask(e) { var i = e.indexOf('@'); return e.charAt(0) + '\u2022\u2022\u2022' + e.slice(i); }
+  // Password done. Straight in if this device is trusted or has had its code already, otherwise ask for one.
+  async function enter() {
+    if (await api.passed()) return start();
+    var bad = 'That login isn\u2019t linked to a portal yet. Please message Sam.', r;
+    if (!CODE && !await api.me(S.me.email.toLowerCase())) { await api.signOut(); login(bad); return; }
+    try { r = await api.door({ do: 'send', device: trust(S.me.email) }); } catch (x) { console.warn(x); r = { error: 'broken' }; }
+    if (r.error === 'login') { await api.signOut(); login('Please log in again.'); return; } if (r.done) return start();
+    codeStep({
+      h: 'Check your <span>email.</span>', p: 'We\u2019ve sent six numbers to <b>' + esc(mask(S.me.email)) + '</b>', wait: r.wait, err: r.error ? 'We couldn\u2019t send your code. Please try again.' : '', keep: 1,
+      send: function () { return api.door({ do: 'send' }); }, back: async function () { try { await api.signOut(); } catch (x) {} S.me = null; login(); },
+      check: async function (c, k) { var x = await api.door({ do: 'check', code: c, remember: k }); if (x.device) trust(S.me.email, x.device); return x; }, done: start
+    });
+  }
+  function forgot(e) {
+    door('<h1>Forgotten it? <span>Easily done.</span></h1><p>Pop in your email and we\u2019ll send you a code.</p><form novalidate><label class="cp-f"><span>Email</span><input class="cp-in" name="e" type="email" autocomplete="username" value="' + esc(e || '') + '"></label><div class="cp-err" role="alert"></div><button class="cp-btn" type="submit">Send me a code</button></form><button class="cp-lk" data-back>Back to log in</button>');
+    var f = $('form'); $('[data-back]').onclick = function () { login(); }; if (!e) f.e.focus();
+    f.onsubmit = async function (v) {
+      v.preventDefault(); var m = f.e.value.trim(), er = $('.cp-err'), b = $('[type=submit]', f); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { er.textContent = 'Please check that email address.'; return; }
+      b.disabled = true; try { await api.door({ do: 'forgot', email: m }); } catch (x) { b.disabled = false; er.textContent = 'That didn\u2019t work. Please try again.'; SND('err'); return; }
+      var t; codeStep({ h: 'Check your <span>email.</span>', p: 'If <b>' + esc(m) + '</b> has a login, six numbers are on their way.', send: function () { return api.door({ do: 'forgot', email: m }); }, back: function () { login(); },
+        check: async function (c) { var x = await api.door({ do: 'forgot-check', email: m, code: c }); t = x.ticket; return x; }, done: function () { fresh(m, t); } });
+    };
+  }
+  function fresh(m, t) {
+    door('<h1>That\u2019s you. <span>Pick a new password.</span></h1><form novalidate><input type="email" autocomplete="username" value="' + esc(m) + '" hidden><label class="cp-f"><span>New password</span><span class="cp-pw"><input class="cp-in" name="p" type="password" autocomplete="new-password"><button type="button" data-eye>Show</button></span></label><p class="cp-mu cp-len"><i></i>At least 10 characters</p><div class="cp-err" role="alert"></div><button class="cp-btn" type="submit">Save and log in</button></form>');
+    var f = $('form'), len = $('.cp-len'); f.p.focus(); eye(f); f.p.oninput = function () { len.classList.toggle('on', f.p.value.length >= 10); };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var er = $('.cp-err'), b = $('[type=submit]', f), p = f.p.value; if (p.length < 10) { er.textContent = 'Please use at least 10 characters.'; return; } if (p.length > 72) { er.textContent = 'That\u2019s a bit long. 72 characters is the most.'; return; } b.disabled = true; er.textContent = '';
+      try { var r = await api.door({ do: 'forgot-set', email: m, ticket: t, password: p }); if (r.error) { forgot(m); $('.cp-err').textContent = 'That code has run out. Please get a new one.'; return; } trust(m, r.device); S.me = await api.signIn(m, p); trust(m, r.device); SND('save'); await enter(); trust(m, null); }
+      catch (x) { console.warn(x); b.disabled = false; er.textContent = 'That didn\u2019t work. Please try again.'; SND('err'); }
+    };
+  }
+  function eye(f) { $('[data-eye]').onclick = function () { var s = f.p.type === 'password'; f.p.type = s ? 'text' : 'password'; this.textContent = s ? 'Hide' : 'Show'; }; }
+
+  // Six boxes. When they're full they lift into a ring and circle while the code is checked, then fold into the Funnal plane, which takes off.
+  function codeStep(o) {
+    door('<h1>' + o.h + '</h1><p>' + o.p + '</p><div class="cp-code"><input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Your six-number code" autocapitalize="off" spellcheck="false"><div class="bx" aria-hidden="true"><u></u>' + '<i></i>'.repeat(6) + '<b>' + LOGO + '</b></div></div><div class="cp-err" role="alert">' + esc(o.err || '') + '</div>' +
+      (o.keep ? '<label class="cp-keep"><input type="checkbox"><i></i><span>Trust this device for 30 days</span></label>' : '') + '<p class="cp-mu cp-again"><button type="button" data-again></button></p><button class="cp-lk" data-back>' + (o.keep ? 'Use a different login' : 'Back to log in') + '</button>' + (CODE ? '<p class="cp-mu">This is a demo, so any six numbers will do. Try six zeros to see it say no.</p>' : ''));
+    var box = $('.cp-code'), inp = $('input', box), bs = $$('.bx i', box), ring = $('.bx u', box), plane = $('.bx b', box), er = $('.cp-err'), ag = $('[data-again]'), busy = false, was = '', left = 0, tm;
+    var st = { mix: 0, r: 1, spin: 0, on: false }, step = function () { return (box.clientWidth - bs[0].offsetWidth) / 5; };
+    function place() {
+      var w = step(), R = Math.min(92, box.clientWidth / 2 - 26) * st.r, m = st.mix, k = 1 - Math.pow(1 - m, 3);
+      bs.forEach(function (b, i) { var a = (i * 60 - 150) * Math.PI / 180 + st.spin, x0 = (i - 2.5) * w, x = x0 + (Math.cos(a) * R - x0) * k, y = Math.sin(a) * R * k - Math.sin(m * Math.PI) * (i % 2 ? 14 : -14); b.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (Math.sin(st.spin * 2 + i) * 9 * k).toFixed(1) + 'deg) scale(' + (1 - .12 * k) * (.35 + .65 * st.r) + ')'; });
+      ring.style.transform = 'translate(-50%,-50%) scale(' + (st.r * k).toFixed(3) + ')'; ring.style.opacity = k * st.r;
+    }
+    function tween(k, to, ms) { return new Promise(function (ok) { var from = st[k], t0; if (REDUCED || document.hidden) { st[k] = to; place(); return ok(); } (function f(t) { t0 = t0 || t || 0; var p = t ? Math.min(1, (t - t0) / ms) : 0; st[k] = from + (to - from) * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); place(); if (!box.isConnected) return; if (p < 1) requestAnimationFrame(f); else ok(); })(); setTimeout(function () { if (document.hidden) { st[k] = to; ok(); } }, ms + 200); }); }
+    function whirl() { var l = 0, v = 0; (function f(t) { if (!st.on || !box.isConnected) return; if (l) { v = Math.min(3.200, v + (t - l) / 260); st.spin += v * Math.min(50, t - l) / 1000; place(); } l = t; requestAnimationFrame(f); })(0); }
+    function show() { bs.forEach(function (b, i) { var c = was.charAt(i); if (b.textContent !== c) { b.textContent = c; if (c && !REDUCED) b.animate([{ scale: .82 }, { scale: 1.080, offset: .6 }, { scale: 1 }], { duration: 260, easing: 'ease-out' }); } b.className = (c ? 'v' : '') + (i === Math.min(was.length, 5) && document.activeElement === inp && !busy ? ' at' : ''); }); }
+    async function go() {
+      busy = true; inp.readOnly = true; er.textContent = ''; box.classList.add('up'); show(); st.on = !REDUCED; var c = was, r, t0 = Date.now(), k = o.keep && $('.cp-keep input').checked; whirl(); SND('open');
+      var job = o.check(c, k).catch(function (x) { console.warn(x); return { error: 'broken' }; }); await tween('mix', 1, 620); r = await job; if (!REDUCED) await new Promise(function (y) { setTimeout(y, Math.max(0, 1500 - (Date.now() - t0))); });
+      if (!box.isConnected) return;
+      if (!r.error) {
+        box.classList.add('yes'); $$('button,input', $('.cp-door')).forEach(function (n) { n.disabled = true; }); await tween('r', 0, 420); st.on = false; SND('all'); confetti(plane);
+        if (!REDUCED) { plane.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2) rotate(-40deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.150)', offset: .3 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .5 }, { opacity: 1, transform: 'translate(-62%,-38%) scale(.94) rotate(-4deg)', offset: .66 }, { opacity: 0, transform: 'translate(220%,-330%) scale(.7) rotate(6deg)' }], { duration: 1350, easing: 'ease-in-out', fill: 'both' }); await new Promise(function (y) { setTimeout(y, 1200); }); }
+        else plane.style.opacity = 1;
+        clearInterval(tm); try { await o.done(); } catch (x) { console.warn(x); login('We couldn\u2019t load your portal. Please try again.'); } return;
+      }
+      SND('err'); box.classList.add('no'); st.on = false; await tween('mix', 0, 420); st.spin = 0; box.classList.remove('up', 'no');
+      er.textContent = r.error === 'locked' ? 'That\u2019s five tries. Please get a new code.' : r.error === 'expired' ? 'That code has run out. Please get a new one.' : r.error === 'wrong' ? 'That\u2019s not quite it. Have another look.' : 'We couldn\u2019t check that. Please try again.';
+      if (!REDUCED) box.animate([{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 340 });
+      busy = false; inp.readOnly = false; inp.value = was = ''; inp.focus(); show();
+    }
+    inp.oninput = function () { if (busy) return; var v = inp.value.replace(/\D/g, '').slice(0, 6); if (v.length > was.length) SND('tap'); was = v; if (inp.value !== v) inp.value = v; if (v) er.textContent = ''; show(); if (v.length === 6) go(); };
+    inp.onfocus = inp.onblur = show; inp.onkeydown = inp.onselect = function () { requestAnimationFrame(function () { try { inp.setSelectionRange(9, 9); } catch (x) {} }); };
+    function count(n) { left = n; clearInterval(tm); var t = function () { ag.disabled = left > 0; ag.textContent = left > 90 ? 'You can get another code in ' + Math.ceil(left / 60) + ' minutes' : left > 0 ? 'No email? Send another in ' + left + 's' : 'No email? Send another'; if (left-- <= 0 || !ag.isConnected) clearInterval(tm); }; t(); tm = setInterval(t, 1000); }
+    ag.onclick = async function () { ag.disabled = true; SND('tap'); try { var r = await o.send(); if (r.error) throw r; count(r.wait || 30); if (!r.wait) { toast('Another one\u2019s on its way'); er.textContent = ''; } } catch (x) { count(0); er.textContent = 'We couldn\u2019t send that. Please try again.'; } };
+    $('[data-back]').onclick = function () { clearInterval(tm); SND('tap'); o.back(); };
+    addEventListener('resize', function rs() { if (box.isConnected) place(); else removeEventListener('resize', rs); });
+    count(o.err ? 0 : o.wait || 30); place(); inp.focus({ preventScroll: true }); show();
   }
   function renderNone() { door('<h1>Nearly <span>ready.</span></h1><p>We\u2019re just getting your portal set up. We\u2019ll let you know the minute it\u2019s open.</p><button class="cp-btn ghost" data-bye>Log out</button>'); $('[data-bye]').onclick = async function () { try { await api.signOut(); } catch (e) {} S.me = S.m = S.D = null; login(); }; }
   async function start() {
@@ -542,6 +629,6 @@
   document.addEventListener('visibilitychange', async function () { if (document.visibilityState !== 'visible' || !S.D || !S.r || DEMO || Date.now() - S.at < 6e4 || $('.cp-sheet') || S.r.s === 'calendar' || S.r.v === 'edit') return; try { S.D = await api.all(); S.extra = {}; S.at = Date.now(); render(1); } catch (e) {} });
   (async function () {
     try { api = DEMO ? demo() : live(window.CC_CONFIG); } catch (e) { door('<h1>Something <span>got stuck.</span></h1><p>Please refresh the page.</p>'); return; }
-    try { S.me = await api.user(); if (S.me) await start(); else login(); } catch (e) { console.warn(e); login('We couldn\u2019t load your portal. Please try again.'); }
+    try { S.me = await api.user(); if (S.me) await enter(); else login(); } catch (e) { console.warn(e); login('We couldn\u2019t load your portal. Please try again.'); }
   })();
 })();
