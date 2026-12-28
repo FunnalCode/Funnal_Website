@@ -417,25 +417,26 @@
   }
 
   /* ---- the pop-up form used for everything Sam edits. fields: [name, label, type, options] ---- */
-  function sheet(title, fields, v, save, del) {
+  function sheet(title, fields, v, save, del, say) {
+    say = Object.assign({ save: 'Save', del: 'Delete', deleted: 'Deleted', saved: 'Saved' }, say || {});
     var w = document.createElement('div'), prev = document.activeElement; w.className = 'cp-sheet';
     w.innerHTML = '<form role="dialog" aria-modal="true" aria-label="' + esc(title) + '" novalidate><div class="cp-ch"><h2>' + esc(title) + '</h2><button type="button" class="cp-ib" data-x aria-label="Close">' + I.x + '</button></div>' + fields.map(function (f) {
       var n = f[0], val = v[n] == null ? '' : v[n];
       if (f[2] === 'pick') return '<fieldset><legend>' + f[1] + '</legend><div class="cp-chips">' + f[3].map(function (o) { return '<label class="cp-chip"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></fieldset>';
       if (f[2] === 'tick') return '<label class="cp-open sm"><span><b>' + f[1] + '</b></span><input type="checkbox" role="switch" name="' + n + '"' + (val ? ' checked' : '') + '><i></i></label>';
-      return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : '') + '>') + '</label>';
-    }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>Delete</button>' : '') + '<button class="cp-btn" type="submit">Save</button></div></form>';
+      return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : f[2] === 'tel' ? ' autocomplete="tel"' : '') + '>') + '</label>';
+    }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>' + say.del + '</button>' : '') + '<button class="cp-btn" type="submit">' + say.save + '</button></div></form>';
     root.appendChild(w); document.documentElement.classList.add('cp-lock'); SND('open');
     var f = $('form', w); function shut() { w.classList.add('out'); document.documentElement.classList.remove('cp-lock'); document.removeEventListener('keydown', kd); setTimeout(function () { w.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); }, REDUCED ? 0 : 240); }
     function kd(e) { if (e.key === 'Escape') { SND('close'); shut(); } if (e.key === 'Tab') { var q = $$('button,input,textarea', f).filter(function (x) { return x.offsetParent; }), a = q[0], z = q[q.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }
     document.addEventListener('keydown', kd);
     w.addEventListener('mousedown', function (e) { if (e.target === w) shut(); }); $('[data-x]', w).onclick = function () { SND('close'); shut(); };
-    var D = $('[data-del]', w); if (D) D.onclick = async function () { if (!D.dataset.sure) { D.dataset.sure = 1; D.textContent = 'Sure? Tap again'; setTimeout(function () { if (D.isConnected) { delete D.dataset.sure; D.textContent = 'Delete'; } }, 3000); return; } try { await del(); shut(); SND('off'); render(1); toast('Deleted'); } catch (e) { fail(e); } };
+    var D = $('[data-del]', w); if (D) D.onclick = async function () { if (!D.dataset.sure) { D.dataset.sure = 1; D.textContent = 'Sure? Tap again'; setTimeout(function () { if (D.isConnected) { delete D.dataset.sure; D.textContent = say.del; } }, 3000); return; } try { await del(); shut(); SND('off'); render(1); toast(say.deleted); } catch (e) { fail(e); } };
     f.onsubmit = async function (e) {
       e.preventDefault(); var o = {}, er = $('.cp-err', f), b = $('[type=submit]', f); er.textContent = '';
-      fields.forEach(function (x) { var i = f.elements[x[0]]; o[x[0]] = x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' ? i.value : (i.value || '').trim() || null; });
+      fields.forEach(function (x) { var i = f.elements[x[0]]; o[x[0]] = x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
       for (var i = 0; i < fields.length; i++) { var x = fields[i]; if (x[2] === 'url' && o[x[0]] && !safe(o[x[0]])) { er.textContent = x[1] + ' needs to be a link starting https://'; SND('err'); f.elements[x[0]].focus(); return; } }
-      b.disabled = true; try { var bad = await save(o); if (bad) { er.textContent = bad; SND('err'); b.disabled = false; return; } shut(); SND('save'); if (S.r) render(1); toast('Saved'); } catch (x) { b.disabled = false; er.textContent = /duplicate/i.test(x.message || '') ? 'That\u2019s already in use.' : 'That didn\u2019t save. Please try again.'; console.warn(x); SND('err'); }
+      b.disabled = true; try { var bad = await save(o); if (bad) { er.textContent = bad; SND('err'); b.disabled = false; return; } shut(); SND('save'); if (S.r) render(1); if (say.saved) toast(say.saved); } catch (x) { b.disabled = false; er.textContent = /duplicate/i.test(x.message || '') ? 'That\u2019s already in use.' : 'That didn\u2019t save. Please try again.'; console.warn(x); SND('err'); }
     };
     setTimeout(function () { var a = $('input:not([type=radio]):not([type=checkbox]),textarea', f); if (a && innerWidth > 760) a.focus(); }, 60);
   }
@@ -509,12 +510,13 @@
   root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('cp-mark')) { t.parentNode.classList.remove('img'); t.parentNode.textContent = (t.alt || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); } }, true);
   function menu(b) {
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
-    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p><button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
+    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p><button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && S.tx.can ? '<button data-m="tx">Codes by text<small>' + (S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
     m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = null; S.extra = {}; last = ''; login(); }
+      if (k === 'tx') texting();
       if (k === 'pw') sheet('Change password', [['c', 'Current password', 'current'], ['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) {
         if (!o.c) return 'Please add your current password.'; if (!o.a || o.a.length < 10) return 'Please use at least 10 characters.'; if (o.a.length > 72) return 'That\u2019s a bit long. 72 characters is the most.'; if (o.a !== o.b) return 'Those two don\u2019t match.';
         var r = await api.door({ do: 'change', current: o.c, password: o.a }); if (r.error) return r.error === 'current' ? 'That\u2019s not your current password.' : r.error === 'login' ? 'Please log out and back in, then try again.' : 'Too many tries. Give it a few minutes.'; trust(S.me.email, null);
-      }); };
+      }, null, { saved: 'Password changed' }); };
     setTimeout(function () { document.addEventListener('click', function off(e) { if (!e.target.closest('.cp-menu')) { m.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off); } }); }, 0);
   }
 
@@ -539,11 +541,22 @@
     if (!CODE && !await api.me(S.me.email.toLowerCase())) { await api.signOut(); login(bad); return; }
     try { r = await api.door({ do: 'send', device: trust(S.me.email) }); } catch (x) { console.warn(x); r = { error: 'broken' }; }
     if (r.error === 'login') { await api.signOut(); login('Please log in again.'); return; } if (r.done) return start();
+    var mailed = 'We\u2019ve sent six numbers to <b>' + esc(mask(S.me.email)) + '</b>';
     codeStep({
-      h: 'Check your <span>email.</span>', p: 'We\u2019ve sent six numbers to <b>' + esc(mask(S.me.email)) + '</b>', wait: r.wait, err: r.error ? 'We couldn\u2019t send your code. Please try again.' : '', keep: 1,
+      other: r.text && async function () { var x = await api.door({ do: 'send', email: true }); if (!x.error && !x.wait) { $('.cp-door h1').innerHTML = 'Check your <span>email.</span>'; $('.cp-door h1+p').innerHTML = mailed; } return x; },
+      h: r.text ? 'Check your <span>phone.</span>' : 'Check your <span>email.</span>', p: r.text ? 'We\u2019ve texted six numbers to <b class="cp-nw">' + esc(r.text) + '</b>' : mailed, wait: r.wait, text: r.text, err: r.error ? 'We couldn\u2019t send your code. Please try again.' : '', keep: 1,
       send: function () { return api.door({ do: 'send' }); }, back: async function () { try { await api.signOut(); } catch (x) {} S.me = null; login(); },
       check: async function (c, k) { var x = await api.door({ do: 'check', code: c, remember: k }); if (x.device) trust(S.me.email, x.device); return x; }, done: start
     });
+  }
+  // Their own mobile, proved with a code before it's used
+  function texting() {
+    var on = S.tx.phone;
+    sheet('Codes by text', [['n', on ? 'A different UK mobile' : 'Your UK mobile', 'tel', on || '07700 900123']], {}, async function (o) {
+      var n = (o.n || '').trim(), r = n ? await api.door({ do: 'phone', phone: n }) : { error: 'number' };
+      if (r.error) return r.error === 'number' ? 'Please check that. It needs to be a UK mobile.' : r.error === 'login' ? 'Please log out and back in, then try again.' : 'We can\u2019t send texts just now.';
+      setTimeout(function () { codeStep({ h: 'Check your <span>phone.</span>', p: 'We\u2019ve texted six numbers to <b class="cp-nw">' + esc(r.text) + '</b>', wait: r.wait, text: 1, bk: 'Leave it as it was', send: function () { return api.door({ do: 'phone', phone: n }); }, back: start, check: function (c) { return api.door({ do: 'phone-check', code: c }); }, done: async function () { await start(); toast('Done. Your codes will come by text.'); } }); }, 60);
+    }, on ? async function () { var r = await api.door({ do: 'phone-off' }); if (r.error) throw r; S.tx.phone = ''; } : null, { save: 'Text me a code', del: 'Turn off', deleted: 'Your codes will come by email', saved: '' });
   }
   function forgot(e) {
     door('<h1>Forgotten it? <span>Easily done.</span></h1><p>Pop in your email and we\u2019ll send you a code.</p><form novalidate><label class="cp-f"><span>Email</span><input class="cp-in" name="e" type="email" autocomplete="username" value="' + esc(e || '') + '"></label><div class="cp-err" role="alert"></div><button class="cp-btn" type="submit">Send me a code</button></form><button class="cp-lk" data-back>Back to log in</button>');
@@ -569,8 +582,8 @@
   // Six boxes. When they're full they lift into a ring and circle while the code is checked, then fold into the Funnal plane, which takes off.
   function codeStep(o) {
     door('<h1>' + o.h + '</h1><p>' + o.p + '</p><div class="cp-code"><input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Your six-number code" autocapitalize="off" spellcheck="false"><div class="bx" aria-hidden="true"><u></u>' + '<i></i>'.repeat(6) + '<b>' + LOGO + '</b></div></div><div class="cp-err" role="alert">' + esc(o.err || '') + '</div>' +
-      (o.keep ? '<label class="cp-keep"><input type="checkbox"><i></i><span>Trust this device for 30 days</span></label>' : '') + '<p class="cp-mu cp-again"><button type="button" data-again></button></p><button class="cp-lk" data-back>' + (o.keep ? 'Use a different login' : 'Back to log in') + '</button>' + (CODE ? '<p class="cp-mu">This is a demo, so any six numbers will do. Try six zeros to see it say no.</p>' : ''));
-    var box = $('.cp-code'), inp = $('input', box), bs = $$('.bx i', box), ring = $('.bx u', box), plane = $('.bx b', box), er = $('.cp-err'), ag = $('[data-again]'), busy = false, was = '', left = 0, tm;
+      (o.keep ? '<label class="cp-keep"><input type="checkbox"><i></i><span>Trust this device for 30 days</span></label>' : '') + '<p class="cp-mu cp-again"><button type="button" data-again></button>' + (o.other ? '<button type="button" data-other hidden>Email it instead</button>' : '') + '</p><button class="cp-lk" data-back>' + (o.bk || (o.keep ? 'Use a different login' : 'Back to log in')) + '</button>' + (CODE ? '<p class="cp-mu">This is a demo, so any six numbers will do. Try six zeros to see it say no.</p>' : ''));
+    var box = $('.cp-code'), inp = $('input', box), bs = $$('.bx i', box), ring = $('.bx u', box), plane = $('.bx b', box), er = $('.cp-err'), ag = $('[data-again]'), ot = $('[data-other]'), ty = o.text ? 'text' : 'email', busy = false, was = '', left = 0, tm;
     var st = { mix: 0, r: 1, spin: 0, on: false }, step = function () { return (box.clientWidth - bs[0].offsetWidth) / 5; };
     function place() {
       var w = step(), R = Math.min(92, box.clientWidth / 2 - 26) * st.r, m = st.mix, k = 1 - Math.pow(1 - m, 3);
@@ -597,8 +610,9 @@
     }
     inp.oninput = function () { if (busy) return; var v = inp.value.replace(/\D/g, '').slice(0, 6); if (v.length > was.length) SND('tap'); was = v; if (inp.value !== v) inp.value = v; if (v) er.textContent = ''; show(); if (v.length === 6) go(); };
     inp.onfocus = inp.onblur = show; inp.onkeydown = inp.onselect = function () { requestAnimationFrame(function () { try { inp.setSelectionRange(9, 9); } catch (x) {} }); };
-    function count(n) { left = n; clearInterval(tm); var t = function () { ag.disabled = left > 0; ag.textContent = left > 90 ? 'You can get another code in ' + Math.ceil(left / 60) + ' minutes' : left > 0 ? 'No email? Send another in ' + left + 's' : 'No email? Send another'; if (left-- <= 0 || !ag.isConnected) clearInterval(tm); }; t(); tm = setInterval(t, 1000); }
+    function count(n) { left = n; clearInterval(tm); var t = function () { ag.disabled = left > 0; ag.textContent = left > 90 ? 'You can get another code in ' + Math.ceil(left / 60) + ' minutes' : left > 0 ? 'No ' + ty + '? Send another in ' + left + 's' : 'No ' + ty + '? Send another'; if (ot) ot.hidden = left > 0; if (left-- <= 0 || !ag.isConnected) clearInterval(tm); }; t(); tm = setInterval(t, 1000); }
     ag.onclick = async function () { ag.disabled = true; SND('tap'); try { var r = await o.send(); if (r.error) throw r; count(r.wait || 30); if (!r.wait) { toast('Another one\u2019s on its way'); er.textContent = ''; } } catch (x) { count(0); er.textContent = 'We couldn\u2019t send that. Please try again.'; } };
+    if (ot) ot.onclick = async function () { ot.disabled = true; SND('tap'); try { var r = await o.other(); if (r.error) throw r; if (!r.wait) { ot.remove(); ot = null; ty = 'email'; o.send = o.other; er.textContent = ''; } else ot.disabled = false; count(r.wait || 30); inp.focus(); } catch (x) { ot.disabled = false; er.textContent = 'We couldn\u2019t send that. Please try again.'; } };
     $('[data-back]').onclick = function () { clearInterval(tm); SND('tap'); o.back(); };
     addEventListener('resize', function rs() { if (box.isConnected) place(); else removeEventListener('resize', rs); });
     count(o.err ? 0 : o.wait || 30); place(); inp.focus({ preventScroll: true }); show();
@@ -609,6 +623,7 @@
     S.m = await api.me(S.me.email.toLowerCase()); if (!S.m) { await api.signOut(); login('That login isn\u2019t linked to a portal yet. Please message Sam.'); return; }
     S.D = await api.all(); S.at = Date.now();
     if (!admin() && !S.D.portals.length) { renderNone(); return; }
+    if (!DEMO) api.door({ do: 'texts' }).then(function (x) { S.tx = x; }).catch(function () {});
     last = ''; render(); if (EMBED) { try { window.parent.postMessage({ cp: 'ready' }, location.origin); } catch (e) {} if (WITH) show(WITH); }
   }
   // The Packages page says what has been picked, and the demo shows a portal to match

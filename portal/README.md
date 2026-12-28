@@ -10,3 +10,5 @@ The Webflow page holds the shared Funnal Header and Menu Backdrop. `site()` in `
 
 ## Logging in
 Password, then a six-number code by email (or a device trusted for 30 days). `login.sql` holds the tables and rules, `portal-login.ts` is the Supabase edge function (deployed as a one-line import pinned to a commit). The database itself refuses portal data until the session has had its code (`cp_ok()`), so skipping the screen gets nobody anywhere. Codes last 10 minutes, work once, allow five tries, and five can be sent every 15 minutes. `?demo=code` shows the code screen with nothing real behind it.
+
+Codes by text (`texts.sql`): each person turns it on in the account menu with their own UK mobile, proved with a code. It appears only when the project's secrets hold `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY` and `TWILIO_API_SECRET` (optional `TWILIO_FROM`, otherwise "Funnal"). A text that fails becomes an email.

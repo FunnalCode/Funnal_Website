@@ -42,6 +42,15 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     const r = await call('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + rk, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: `Funnal <${addr}>`, to: [to], reply_to: 'sam@funnal.co.uk', ...m }) });
     if (!r.ok) throw new Error('mail ' + r.status);
   };
+  // Texts go through Twilio, and only once its three keys are in this project's secrets. The last line lets iPhones fill the code in.
+  const tw = [env('TWILIO_ACCOUNT_SID'), env('TWILIO_API_KEY'), env('TWILIO_API_SECRET')], texts = tw.every(Boolean);
+  const text = async (to: string, code: string) => {
+    const r = await call(`https://api.twilio.com/2010-04-01/Accounts/${tw[0]}/Messages.json`, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(tw[1] + ':' + tw[2]), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: to, From: env('TWILIO_FROM') || 'Funnal', Body: `${code} is your Funnal code. Never share it.\n\n@www.funnal.co.uk #${code}` }).toString() });
+    if (!r.ok) { let c = ''; try { c = (await r.json()).code; } catch (_) { /* no detail */ } throw new Error('text ' + r.status + ' ' + c); }
+  };
+  const mobile = async (id: string) => texts ? ((await api('/rest/v1/cp_phones?select=phone&user_id=eq.' + id, 'GET'))[0] || {}).phone || '' : '';
+  const hide = (n: string) => n ? '07\u2022\u2022\u2022 \u2022\u2022\u2022 ' + n.slice(-3) : '';
+  const inside = async (u: { id: string; sid: string }) => (await api('/rest/v1/cp_sessions?select=session_id&session_id=eq.' + u.sid + '&user_id=eq.' + u.id, 'GET')).length > 0;
   // who is calling: Supabase checks the login itself, so the session number inside it can be trusted
   const who = async () => {
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer /i, ''); if (jwt.split('.').length !== 3) return null;
@@ -60,13 +69,30 @@ export async function handle(req: Request, env: (k: string) => string | undefine
       const tk = s(b.device, 64);
       if (/^[0-9a-f]{64}$/.test(tk) && (await api('/rest/v1/cp_devices?select=hash&user_id=eq.' + u.id + '&hash=eq.' + await mac('device', u.id, tk) + '&expires_at=gt.' + new Date().toISOString(), 'GET')).length) { await pass(u, u.sid); return say({ ok: true, done: true }); }
       const c = digits(), wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: await mac('login', u.id, c), p_mins: 10 });
-      if (wait) return say({ ok: true, wait });
+      const ph = b.email === true ? '' : await mobile(u.id);
+      if (wait) return say({ ok: true, wait, text: hide(ph) });
+      if (ph) { try { await text(ph, c); return say({ ok: true, wait: 0, text: hide(ph) }); } catch (e) { console.error((e as Error).message); } } // a text that won't go becomes an email
       await mail(u.email, letter(c, false)); return say({ ok: true, wait: 0 });
     }
     if (b.do === 'check') {
       const u = await who(); if (!u) return say({ error: 'login' }, 401); if (code.length !== 6) return say({ error: 'wrong' });
       const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'login', p_hash: await mac('login', u.id, code) }); if (r !== 'ok') return say({ error: r });
       await pass(u, u.sid); return say({ ok: true, device: b.remember === true ? await device(u.id, 43200) : null });
+    }
+    if (b.do === 'texts' || b.do === 'phone' || b.do === 'phone-check' || b.do === 'phone-off') {
+      const u = await who(); if (!u || !await inside(u)) return say({ error: 'login' }, 401);
+      if (b.do === 'texts') return say({ ok: true, can: texts, phone: hide(await mobile(u.id)) });
+      const put = (o: unknown) => api('/rest/v1/cp_phones', 'POST', { user_id: u.id, updated_at: new Date().toISOString(), ...(o as object) }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      if (b.do === 'phone-off') { await put({ phone: null, pending: null }); return say({ ok: true }); }
+      if (!texts) return say({ error: 'off' });
+      if (b.do === 'phone') {
+        const n = s(b.phone, 30).replace(/[\s()-]/g, '').replace(/^(00447|447|07)/, '+447'); if (!/^\+447\d{9}$/.test(n)) return say({ error: 'number' });
+        const c = digits(), wait = await rpc('cp_code_new', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await mac('phone', u.id, n, c), p_mins: 10 }); if (wait) return say({ ok: true, wait, text: hide(n) });
+        await put({ pending: n }); await text(n, c); return say({ ok: true, wait: 0, text: hide(n) });
+      }
+      const n = ((await api('/rest/v1/cp_phones?select=pending&user_id=eq.' + u.id, 'GET'))[0] || {}).pending; if (!n) return say({ error: 'expired' }); if (code.length !== 6) return say({ error: 'wrong' });
+      const r = await rpc('cp_code_try', { p_user: u.id, p_session: u.sid, p_purpose: 'phone', p_hash: await mac('phone', u.id, n, code) }); if (r !== 'ok') return say({ error: r });
+      await put({ phone: n, pending: null }); return say({ ok: true });
     }
     if (b.do === 'forgot') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return say({ error: 'email' });
@@ -87,7 +113,7 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     }
     if (b.do === 'change') {
       const u = await who(); if (!u) return say({ error: 'login' }, 401);
-      if (!(await api('/rest/v1/cp_sessions?select=session_id&session_id=eq.' + u.sid + '&user_id=eq.' + u.id, 'GET')).length) return say({ error: 'login' }, 401);
+      if (!await inside(u)) return say({ error: 'login' }, 401);
       if (!strong(pw)) return say({ error: 'short' }); const old = s(b.current, 200); if (!old) return say({ error: 'current' });
       const r = await call(base + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.email, password: old }) });
       if (r.status === 429) return say({ error: 'locked' }); if (!r.ok) return say({ error: 'current' });

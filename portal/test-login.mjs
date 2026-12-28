@@ -4,16 +4,17 @@ const lit=v=>v===null?'null':"'"+String(v).replace(/'/g,"''")+"'";
 sql("delete from cp_codes;delete from cp_sessions;delete from cp_devices;");
 const ids=Object.fromEntries(['amy@x.co','sam@x.co','stranger@x.co'].map(e=>[e,sql(`update auth.users set email='${e}' where email in ('${e}','${e.replace('.co','')}') returning id`)]));
 sql("update cc_members set email=email||'.co' where email not like '%.co'");
-const pws={'amy@x.co':'old-password'}, mails=[]; const E={SUPABASE_URL:'https://db',SUPABASE_SERVICE_ROLE_KEY:'svc'};
+let smsOk=true; const sms=[]; const pws={'amy@x.co':'old-password'}, mails=[]; const E={SUPABASE_URL:'https://db',SUPABASE_SERVICE_ROLE_KEY:'svc'};
 const J=(o,s=200)=>new Response(o===undefined?'':JSON.stringify(o),{status:s});
-const call=async(u,o={})=>{const m=o.method||'GET',b=o.body?JSON.parse(o.body):null;const p=new URL(u);
+const call=async(u,o={})=>{const m=o.method||'GET',p=new URL(u),b=o.body&&p.host!=='api.twilio.com'?JSON.parse(o.body):null;
+ if(p.host==='api.twilio.com'){sms.push({u,a:o.headers.Authorization,...Object.fromEntries(new URLSearchParams(o.body))});return smsOk?J({sid:'x'},201):J({code:21612},400)}
  if(p.host==='api.resend.com'){mails.push(b);return J({id:1})}
  if(p.pathname==='/auth/v1/user'){const c=JSON.parse(atob(o.headers.Authorization.slice(7).split('.')[1]));return c.good?J({id:c.sub,email:c.email}):J({},401)}
  if(p.pathname==='/auth/v1/token')return pws[b.email]===b.password?J({}):J({},400);
  if(p.pathname.startsWith('/auth/v1/admin/users/')){const e=Object.keys(ids).find(k=>ids[k]===p.pathname.split('/').pop());pws[e]=b.password;return J({})}
  if(p.pathname.startsWith('/rest/v1/rpc/')){const r=sql(`set role service_role; select to_json(${p.pathname.split('/').pop()}(${Object.entries(b).map(([k,v])=>k+'=>'+lit(v)).join(',')}))`);return J(r?JSON.parse(r):null)}
  const t=p.pathname.split('/').pop(); if(t==='hl_private')return J([{k:'resend_key',v:'k'},{k:'mail_from',v:'Hundred Cannons <crew@funnal.co.uk>'}]);
- if(m==='POST'){sql(`set role service_role; insert into ${t}(${Object.keys(b)}) values (${Object.values(b).map(lit)}) on conflict do nothing`);return J(undefined,201)}
+ if(m==='POST'){sql(`set role service_role; insert into ${t}(${Object.keys(b)}) values (${Object.values(b).map(lit)}) on conflict ${t==='cp_phones'?`(user_id) do update set ${Object.keys(b).map(k=>k+'=excluded.'+k)}`:'do nothing'}`);return J(undefined,201)}
  const w=[...p.searchParams].filter(([k])=>k!=='select').map(([k,v])=>k+({eq:'=',gt:'>'})[v.split('.')[0]]+lit(v.slice(v.indexOf('.')+1))).join(' and ');return J(JSON.parse(sql(`set role service_role; select coalesce(json_agg(x),'[]') from (select ${p.searchParams.get('select')} from ${t} where ${w}) x`)))};
 const jobs=[]; const S={a1:crypto.randomUUID(),a2:crypto.randomUUID()};
 const jwt=(e,sid,good=true)=>'h.'+btoa(JSON.stringify({sub:ids[e],email:e,session_id:sid,good}))+'.s';
@@ -40,4 +41,15 @@ r=await go({do:'forgot-set',email:'amy@x.co',ticket:tk,password:'long-enough-pw'
 r=await go({do:'forgot-set',email:'amy@x.co',ticket:tk,password:'long-enough-pw2'});ok('ticket works once',r.error==='expired',r); r=await go({do:'send',device:dev},A3);ok('old trusted device forgotten',!r.done,r);
 const s4=crypto.randomUUID(),A4=jwt('amy@x.co',s4); r=await go({do:'send',device:d2},A4);ok('straight in after reset',r.done,r); sql(`insert into auth.sessions values ('${s4}','${ids['amy@x.co']}'),('${S.a2}','${ids['amy@x.co']}')`);
 r=await go({do:'change',current:'nope',password:'another-password'},A4);ok('needs current password',r.error==='current',r); r=await go({do:'change',current:'long-enough-pw',password:'another-password'},A4);ok('change keeps this device only',r.ok&&sql('select id from auth.sessions')===s4&&sql(`select count(*) from cp_sessions where session_id='${s4}'`)==='1',r);
+// texts
+sql("update cp_codes set created_at=now()-interval '20 minutes';insert into cp_sessions values ('"+s4+"','"+ids['amy@x.co']+"') on conflict do nothing");
+r=await go({do:'texts'},A4);ok('texts off without keys',r.ok&&r.can===false,r); r=await go({do:'phone',phone:'07700900123'},A4);ok('cannot add a number yet',r.error==='off',r); Object.assign(E,{TWILIO_ACCOUNT_SID:'AC1',TWILIO_API_KEY:'SK1',TWILIO_API_SECRET:'sec'});
+r=await go({do:'texts'},A3);ok('number hidden until the code is in',r.s===401,r); r=await go({do:'phone',phone:'07700900123'},A3);ok('cannot add a number before the code',r.s===401,r);
+for(const x of['020 7946 0000','+1 415 555 0100','07700','+447700900123; drop'])if((await go({do:'phone',phone:x},A4)).error!=='number')ok('refuse '+x,false);
+r=await go({do:'phone',phone:'07700 900 123'},A4);const st=()=>sms[sms.length-1].Body.slice(0,6);ok('texts the new number',r.ok&&sms.length===1&&sms[0].To==='+447700900123'&&sms[0].From==='Funnal'&&sms[0].Body.endsWith('#'+st())&&sms[0].Body.length<161&&r.text.endsWith('123'),[r,sms]);
+let k=mails.length; await go({do:'send'},A3);ok('not used until proved',mails.length===k+1&&sms.length===1); r=await go({do:'phone-check',code:no(st())},A4);ok('wrong phone code',r.error==='wrong',r); r=await go({do:'phone-check',code:st()},A4);ok('number saved',r.ok&&sql('select phone from cp_phones')==='+447700900123',r);
+old();k=mails.length;r=await go({do:'send'},A3);ok('login code by text',r.text&&sms.length===2&&mails.length===k,r);r=await go({do:'check',code:st()},A3);ok('text code works',r.ok,r);
+const A5=jwt('amy@x.co',crypto.randomUUID());old();r=await go({do:'send',email:true},A5);ok('email instead',!r.text&&mails.length===k+1&&sms.length===2,r); old();smsOk=false;r=await go({do:'send'},A5);ok('failed text becomes an email',r.ok&&!r.text&&mails.length===k+2,r);r=await go({do:'check',code:last()},A5);ok('and that code works',r.ok,r);smsOk=true;
+r=await go({do:'phone-off'},A5);ok('texts off again',r.ok&&sql('select count(*) from cp_phones where phone is not null')==='0',r); r=await go({do:'texts'},A5);ok('says off',r.can&&r.phone==='',r);
+sql(`insert into cp_codes(user_id,purpose,hash,expires_at,created_at) select '${ids['amy@x.co']}','login','x',now(),now()-interval '2 hours' from generate_series(1,20)`);old();sql("update cp_codes set created_at=created_at-interval '20 minutes'");r=await go({do:'send'},A5);ok('twenty a day at most',r.wait===3600,r);
 fs.writeFileSync('web/mail.html',letter('482913',false).html); fs.writeFileSync('web/mail2.html',letter('482913',true).html+changed().html);
