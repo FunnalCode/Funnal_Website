@@ -80,7 +80,7 @@
       var t = c.currentTime + .005 + at, o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .04, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(g0); o.start(t); o.stop(t + dur + .03);
     }
-    var L = { tap: function () { tone(1700, 0, .04, 'sine', .024); }, open: function () { tone(430, 0, .17, 'sine', .04, 780); }, close: function () { tone(660, 0, .13, 'sine', .03, 390); }, save: function () { tone(784, 0, .12, 'sine', .045); tone(1175, .075, .22, 'sine', .04); }, off: function () { tone(660, 0, .1, 'sine', .03, 440); }, all: function () { [523.250, 659.250, 783.990, 1046.500].forEach(function (f, i) { tone(f, i * .07, .34, 'triangle', .045); }); }, err: function () { tone(330, 0, .12, 'triangle', .045); tone(247, .11, .2, 'triangle', .045); }, hello: function () { [392, 523.250, 659.250].forEach(function (f, i) { tone(f, i * .09, .3, 'sine', .035); }); } };
+    var L = { night: function () { [[659.250, .05, .7, .05], [493.880, .17, .9, .045], [329.630, .3, 1.1, .04]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, day: function () { [[329.630, .05, .7, .045], [493.880, .17, .8, .045], [659.250, .29, .9, .045], [987.770, .42, .9, .025]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, tap: function () { tone(1700, 0, .04, 'sine', .024); }, open: function () { tone(430, 0, .17, 'sine', .04, 780); }, close: function () { tone(660, 0, .13, 'sine', .03, 390); }, save: function () { tone(784, 0, .12, 'sine', .045); tone(1175, .075, .22, 'sine', .04); }, off: function () { tone(660, 0, .1, 'sine', .03, 440); }, all: function () { [523.250, 659.250, 783.990, 1046.500].forEach(function (f, i) { tone(f, i * .07, .34, 'triangle', .045); }); }, err: function () { tone(330, 0, .12, 'triangle', .045); tone(247, .11, .2, 'triangle', .045); }, hello: function () { [392, 523.250, 659.250].forEach(function (f, i) { tone(f, i * .09, .3, 'sine', .035); }); } };
     function p(n) { if (EMBED) try { if (localStorage.getItem('fnl-sound') === '0') return; } catch (e) {} if (on) try { L[n](); } catch (e) {} }
     p.on = function () { return on; }; p.set = function (v) { on = v; try { localStorage.setItem('cc-sound', v ? 'on' : 'off'); } catch (e) {} if (v) p('tap'); };
     return p;
@@ -217,6 +217,86 @@
   function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function setTheme(t, quiet) { document.documentElement.setAttribute('data-theme', t); if (!quiet) try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
 
+  /* ---- light and dark: the same sweep as the website. A ring of colour runs out from the button and the new look follows it. ---- */
+  var sweeping = false;
+  function flip(b) {
+    if (sweeping) return; var next = theme() === 'dark' ? 'light' : 'dark', de = document.documentElement, q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, W = innerWidth, H = innerHeight, R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) * 1.02, dur = 950, fx = null, vt;
+    SND(next === 'dark' ? 'night' : 'day'); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    if (REDUCED || !document.startViewTransition) { de.classList.add('cp-fade'); setTheme(next); setTimeout(function () { de.classList.remove('cp-fade'); }, 520); return; }
+    sweeping = true; var done = function () { sweeping = false; de.classList.remove('cp-sweep'); if (fx) fx.stop(); fx = null; };
+    try { fx = flare(x, y, R, dur, next === 'dark'); } catch (e) {}
+    de.classList.add('cp-sweep');
+    try { vt = document.startViewTransition(function () { setTheme(next); }); } catch (e) { setTheme(next); done(); return; }
+    vt.ready.then(function () { var t = performance.now(); de.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: dur, easing: 'cubic-bezier(.6,0,.18,1)', pseudoElement: '::view-transition-new(root)' }); if (fx) fx.go(t); }).catch(done);
+    var me = vt.finished.then(done, done); moving = me; me.then(function () { if (moving === me) moving = null; });
+  }
+  function flare(x, y, R, dur, toDark) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const cv = document.createElement('canvas'); cv.className = 'cp-flare';
+    const sc = Math.min(1, 1000 / Math.max(W, H)) * Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.max(2, Math.round(W * sc)); cv.height = Math.max(2, Math.round(H * sc));
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:96;view-transition-name:th-fl';
+    const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return null;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
+    const pal = 'vec3 pal(float h){h=fract(h)*4.0;vec3 g=vec3(.867,.663,.302),o=vec3(.878,.376,.204),r=vec3(.788,.118,.212),b=vec3(.282,.408,.565);return h<1.?mix(g,o,h):h<2.?mix(o,r,h-1.):h<3.?mix(r,b,h-2.):mix(b,g,h-3.);}';
+    const ring = prog(
+      'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',
+      'precision mediump float;uniform vec2 res,o;uniform float r,t,k,dk;' + pal +
+      'void main(){vec2 f=gl_FragCoord.xy;f.y=res.y-f.y;vec2 d=f-o;float L=length(d),a=atan(d.y,d.x);' +
+      'float wob=sin(a*6.+t*8.)*.006+sin(a*11.-t*12.)*.004;float fr=r*(1.+wob);float x=L-fr;float w=res.y*.012+3.;' +
+      'float core=exp(-(x*x)/(w*w));float tail=exp(x/(w*9.))*step(x,0.)*.5+exp(-x/(w*2.))*step(0.,x)*.25;' +
+      'vec3 c=pal(a/6.2832+t*.35+dk*.5);vec3 col=mix(c,vec3(1.),core*.55);float al=(core*.95+tail*.55)*k;' +
+      'gl_FragColor=vec4(col*al,al);}');
+    const pts = prog(
+      'attribute vec4 a;uniform vec2 res,o;uniform float r,t,k,dpr;varying vec3 vc;varying float va;' + pal +
+      'void main(){float ang=a.x+t*(a.y-.5)*1.4;float rad=r*(.94+a.z*.1)-a.y*res.y*.09*t;vec2 pos=o+vec2(cos(ang),sin(ang))*rad;' +
+      'vec2 cs=pos/res*2.-1.;cs.y=-cs.y;gl_Position=vec4(cs,0.,1.);gl_PointSize=(2.+a.z*5.)*dpr*(1.-t*.4);' +
+      'va=k*(.35+.65*a.y)*smoothstep(0.,.06,t);vc=pal(a.w);}',
+      'precision mediump float;varying vec3 vc;varying float va;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float s=smoothstep(.5,.0,d);float al=s*s*va;gl_FragColor=vec4(vc*al,al);}');
+    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const N = 150, arr = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) { arr[i * 4] = Math.random() * 6.2832; arr[i * 4 + 1] = Math.random(); arr[i * 4 + 2] = Math.random(); arr[i * 4 + 3] = Math.random(); }
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.viewport(0, 0, cv.width, cv.height);
+    document.body.appendChild(cv);
+    const bez = (a, b, c, d) => { const cx = 3 * a, bx = 3 * (c - a) - cx, ax = 1 - cx - bx, cy = 3 * b, by = 3 * (d - b) - cy, ay = 1 - cy - by;
+      return (p) => { let t = p; for (let i = 0; i < 6; i++) { const e = ((ax * t + bx) * t + cx) * t - p, dx = (3 * ax * t + 2 * bx) * t + cx; if (Math.abs(e) < 1e-4 || !dx) break; t -= e / dx; } return ((ay * t + by) * t + cy) * t; }; };
+    const ease = bez(0.6, 0, 0.18, 1);
+    let raf = 0, t0 = 0, dead = false;
+    const draw = (now) => {
+      if (dead) return;
+      const p = Math.min(1, (now - t0) / dur), e = ease(p);
+      const k = 1 - Math.min(1, Math.max(0, (p - 0.82) / 0.18));
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const rr = R * sc * e, ox = x * sc, oy = y * sc;
+      gl.useProgram(ring);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const lp = gl.getAttribLocation(ring, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(gl.getUniformLocation(ring, 'res'), cv.width, cv.height); gl.uniform2f(gl.getUniformLocation(ring, 'o'), ox, oy);
+      gl.uniform1f(gl.getUniformLocation(ring, 'r'), rr); gl.uniform1f(gl.getUniformLocation(ring, 't'), p); gl.uniform1f(gl.getUniformLocation(ring, 'k'), k); gl.uniform1f(gl.getUniformLocation(ring, 'dk'), toDark ? 0.5 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.useProgram(pts);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+      const la = gl.getAttribLocation(pts, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(gl.getUniformLocation(pts, 'res'), cv.width, cv.height); gl.uniform2f(gl.getUniformLocation(pts, 'o'), ox, oy);
+      gl.uniform1f(gl.getUniformLocation(pts, 'r'), rr); gl.uniform1f(gl.getUniformLocation(pts, 't'), p); gl.uniform1f(gl.getUniformLocation(pts, 'k'), k); gl.uniform1f(gl.getUniformLocation(pts, 'dpr'), sc);
+      gl.drawArrays(gl.POINTS, 0, N);
+      if (p < 1) raf = requestAnimationFrame(draw);
+    };
+    return {
+      go: (t) => { t0 = t; raf = requestAnimationFrame(draw); },
+      stop: () => {
+        dead = true; cancelAnimationFrame(raf);
+        try { const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (e) {}
+        setTimeout(() => { try { if (cv.parentNode) cv.parentNode.removeChild(cv); } catch (e) {} }, 40);
+      }
+    };
+  }
+
   /* ---- movement: everything arrives as it scrolls into view, headings come up word by word, numbers count ---- */
   function say(t) { return String(t).split(' ').map(function (w, i) { return '<u class="w" style="--w:' + i + '"><i>' + esc(w) + '</i></u>'; }).join(' '); }
   function num(n, m) { return '<b class="nm" data-n="' + (+n) + '"' + (m ? ' data-m' : '') + '>' + (m ? money(n) : n) + '</b>'; }
@@ -276,7 +356,7 @@
       else if (b === burger) { SND('open'); menu(!isOpen(sheet)); }
       else if (b === mob) { SND('open'); open(mob, list, !isOpen(list)); }
       else if (b === snd) { SND.set(!SND.on()); paint(); }
-      else if (b.hasAttribute('data-theme-toggle')) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('tap'); }
+      else if (b.hasAttribute('data-theme-toggle')) flip(b);
       else { SND('tap'); drop(false); menu(false); }
     });
     HDR.addEventListener('keydown', function (e) {
@@ -394,7 +474,7 @@
       var l = project(c.id, k);
       return head(SP[k].n, 0, 0, SP[k].i) + (l.length ? l.map(function (p) {
         var s = STAGE[k][p.stage], up = p.stage === 4;
-        return '<section class="cp-card cp-proj cp-rise">' + visual(p, c) + '<div class="cp-pj">' + (p.name ? '<small>' + esc(p.name) + '</small>' : '') + '<h2>' + s[0] + (up ? '<i class="cp-live"></i>' : '') + '</h2><p>' + s[1] + '</p>' + (up && p.live_on ? '<p class="cp-mu">Live since ' + fmt(p.live_on, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
+        return '<section class="cp-card cp-proj cp-rise">' + visual(p, c) + '<div class="cp-pj">' + (p.name ? '<small>' + esc(p.name) + '</small>' : '') + '<h2>' + s[0] + (up ? '<i class="cp-live"></i>' : '') + '</h2><p>' + (k === 'website' && !p.stage && !steps(c.id).all.length ? 'We\u2019re gathering what we need, then we start designing.' : s[1]) + '</p>' + (up && p.live_on ? '<p class="cp-mu">Live since ' + fmt(p.live_on, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
           (safe(p.url) ? btn(up ? k === 'crm' ? 'Open your CRM' : k === 'branding' ? 'Open your files' : 'Visit your website' : 'Have a look', safe(p.url)) : '') + '</div>' + track(p) + (p.note ? '<div class="cp-note">' + LOGO + '<p>' + esc(p.note) + '</p></div>' : '') + '</section>';
       }).join('') : empty(SP[k].i, 'Nothing here yet', 'We\u2019ll fill this in when we start.')) + ask(c, 'Want something changed?', SP[k].n + ' change');
     };
@@ -618,7 +698,7 @@
     var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
     if (DEMO && b.tagName === 'A' && (/^mailto:/.test(b.href) || b.target === '_blank' && !/funnal\.co\.uk/.test(b.href))) { e.preventDefault(); toast('In your portal, this opens the real thing.'); return; }
     if (b.tagName === 'A' && b.getAttribute('href').charAt(0) === '#') { if (b.className === 'cp-skip') { e.preventDefault(); $('#cp-main').focus(); return; } SND('tap'); tapped = b; var m = b.closest('.cp-moreb'); if (m) m.remove(); if (EMBED) { e.preventDefault(); location.replace(b.getAttribute('href')); } return; }
-    if ('themeTgl' in d) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('tap'); return; }
+    if ('themeTgl' in d) { flip(b); return; }
     if ('menu' in d) { menu(b); return; }
     if ('more' in d) { var o = $('.cp-moreb'); if (o) { o.remove(); return; } SND('open'); var n = document.createElement('div'); n.className = 'cp-moreb'; n.innerHTML = '<nav aria-label="More">' + S.rest + '</nav>'; n.onclick = function (x) { if (x.target === n) n.remove(); }; root.appendChild(n); $$('a', n).forEach(function (a) { a.classList.toggle('on', a.dataset.k === S.r.s); }); return; }
     if (b.classList.contains('cp-ck') && b.tagName === 'BUTTON') { tick(b.closest('.cp-step')); return; }

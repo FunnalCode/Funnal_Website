@@ -28,3 +28,4 @@ Profiles (`people.sql`): name, picture and, for Funnal, a job title. Saved only 
 - `portal-stripe.ts` is the Supabase function. It only sends GET requests to Stripe and refuses a full-access key. The key lives in Supabase secrets as `STRIPE_READ_KEY`: a restricted key with Read on Customers, Invoices, Subscriptions, Charges and Refunds. Never put it in this repo.
 - `stripe.sql`: `cp_stripe` says which Stripe customer each client is. Only Funnal can read it. A client only ever gets their own payments, with the portal and Payments space open.
 - `portal-logo.sql`: `cp_portals.mark_url` is a square logo just for the portal, so the Content Calendar keeps the full one.
+- Light and dark: `flip()` and `flare()` are the website's own sweep (`themeSet` and `themeFlare` in `funnal.js`), copied across. If one changes, change the other.
