@@ -34,7 +34,7 @@ create trigger cp_requests_touch before update on public.cp_requests for each ro
 create function public.cp_has(c uuid, s text) returns boolean language sql stable security definer set search_path to 'public' as $$ select public.cp_can(c) and (public.cc_is_admin() or exists (select 1 from public.cp_portals where client_id = c and s = any (spaces))) $$;
 create function public.cp_name(c uuid) returns text language sql stable security definer set search_path to 'public' as $$
   select coalesce(nullif(trim((select name from public.cc_members where email = lower(auth.jwt() ->> 'email'))), ''), (select contact_name from public.cc_clients where id = c), '') $$;
-create function public.cp_photo_ok(c uuid, p text) returns boolean language sql immutable as $$ select p is null or p ~ ('^' || c::text || '/[0-9a-f-]{36}\.jpg$') $$;
+create function public.cp_photo_ok(c uuid, p text) returns boolean language sql immutable set search_path to 'public' as $$ select p is null or p ~ ('^' || c::text || '/[0-9a-f-]{36}\.jpg$') $$;
 
 create function public.cp_say(c uuid, p_body text, p_photo text default null) returns public.cp_messages language plpgsql security definer set search_path to 'public' as $$
 declare m public.cp_messages; a boolean := public.cc_is_admin(); b text := trim(coalesce(p_body, ''));
