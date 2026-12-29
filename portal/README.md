@@ -16,3 +16,10 @@ Codes by text (`texts.sql`): each person turns it on in the account menu with th
 Other countries (`numbers.sql`): with a fourth secret, `TWILIO_VERIFY_SERVICE`, any mobile outside the UK goes through Twilio Verify. Funnal's logins see which secrets are missing or the wrong shape under Codes by text.
 
 Profiles (`people.sql`): name, picture and, for Funnal, a job title. Saved only through `cp_profile()`. Clients see themselves and the Funnal team.
+
+## Pictures, logos and movement
+- `cp_projects.image_url` (see `project-picture.sql`): an https picture of the finished work, shown on that project's page. Our edit page has a "Picture of it" box.
+- A logo address ending `#tile` fills its square. Without it, the logo sits on white with a margin.
+- The `funnal` client is hidden from our list, not deleted. It runs our own Content Calendar.
+- Crew and Pipeline headers are drawn in `wave()` and `banner()` in `portal.js`. All movement stops when a phone or computer is set to reduce motion.
+- Page changes use View Transitions. Anything that redraws after loading goes through `calm()` so it never cuts one short.

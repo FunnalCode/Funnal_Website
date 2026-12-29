@@ -133,7 +133,7 @@
       async me(e) { return ok(await sb.from('cc_members').select('*').eq('email', e).maybeSingle()); },
       async all() {
         var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); }), [sb.from('cp_people').select('email,name,title,photo')]));
-        return { clients: ok(r[0]), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]), people: r[6].error ? [] : r[6].data };
+        return { clients: ok(r[0]).filter(function (c) { return c.slug !== 'funnal'; }), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]), people: r[6].error ? [] : r[6].data };
       },
       async profile(n, t, p) { var r = ok(await sb.rpc('cp_profile', { p_name: n, p_title: t, p_photo: p })); return Array.isArray(r) ? r[0] : r; },
       async review(id) { var r = await sb.from('cc_posts').select('id', { count: 'exact', head: true }).eq('client_id', id).eq('status', 'review'); return r.error ? 0 : r.count || 0; },
@@ -207,10 +207,35 @@
   function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function setTheme(t, quiet) { document.documentElement.setAttribute('data-theme', t); if (!quiet) try { localStorage.setItem('fnl-theme', t); } catch (e) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#101518' : '#ffffff'; var f = $('.cp-cal iframe'); if (f && f.contentDocument && f.contentDocument.documentElement) f.contentDocument.documentElement.setAttribute('data-theme', t); if (f && f.contentWindow) f.contentWindow.postMessage('cc:' + t, '*'); }
 
+  /* ---- movement: everything arrives as it scrolls into view, headings come up word by word, numbers count ---- */
+  function say(t) { return String(t).split(' ').map(function (w, i) { return '<u class="w" style="--w:' + i + '"><i>' + esc(w) + '</i></u>'; }).join(' '); }
+  function num(n, m) { return '<b class="nm" data-n="' + (+n) + '"' + (m ? ' data-m' : '') + '>' + (m ? money(n) : n) + '</b>'; }
+  function aura(c) { return '<span class="cp-aura" style="--a:' + hex(c && c.accent) + '" aria-hidden="true"><i></i><i></i><i></i></span>'; }
+  function count(el) {
+    var n = +el.dataset.n, m = 'm' in el.dataset, end = el.textContent, t0; if (!n) return;
+    (function f(t) { if (!el.isConnected) return; if (!t0 && t) t0 = t; var k = t ? Math.min(1, (t - t0) / 950) : 0; k = 1 - Math.pow(1 - k, 4); el.textContent = k >= 1 ? end : (m ? '\u00A3' : '') + Math.round(n * k).toLocaleString('en-GB'); if (k < 1) requestAnimationFrame(f); })();
+  }
+  var eyes = null;
+  function arrive(m, soft) {
+    if (eyes) eyes.disconnect(); eyes = null; var l = $$('.cp-rise', m), go = function (n, i) { n.style.setProperty('--i', Math.min(i, 9)); n.classList.add('sh'); if (!soft && !REDUCED) (n.matches('[data-n]') ? [n] : $$('[data-n]', n)).forEach(count); };
+    $$('.ban-s', m).forEach(function (v) { if (REDUCED && v.pauseAnimations) { v.setCurrentTime(2.6); v.pauseAnimations(); } });
+    if (soft || REDUCED || !window.IntersectionObserver) { l.forEach(go); return; }
+    $$('.cp-tile .ic path,.cp-tile .ic rect,.cp-tile .ic circle,.cp-hi path,.cp-hi rect,.cp-hi circle', m).forEach(function (x) { x.setAttribute('pathLength', 1); });
+    eyes = new IntersectionObserver(function (es) { var i = 0; es.forEach(function (e) { if (e.isIntersecting) { eyes.unobserve(e.target); go(e.target, i++); } }); }, { rootMargin: '0px 0px -4% 0px' }); l.forEach(function (n) { eyes.observe(n); });
+  }
+  // Moving between pages: what you tapped grows into the heading of where you land
+  var tapped = null, moving = null;
+  function calm(f) { if (moving) moving.then(f, f); else f(); } // anything that would redraw the page waits until it has landed
+  function travel() {
+    var a = tapped, h = a && a.isConnected && $('.ic,.cp-mark', a); tapped = null; var old = $$('.cp-sheet'); if (REDUCED || EMBED || !document.startViewTransition || old.length || document.hidden) return render();
+    if (h) h.style.viewTransitionName = 'cp-it';
+    var t, go = document.startViewTransition(function () { render(); t = h && $('.cp-hi,.cp-eh .cp-mark'); if (t) t.style.viewTransitionName = 'cp-it'; }), me = go.finished.catch(function () {}); go.ready.catch(function () {}); moving = me; me.then(function () { if (moving === me) moving = null; if (t) t.style.viewTransitionName = ''; });
+  }
+
   /* ---- small pieces ---- */
   function face(e) { return (S.D && S.D.people || []).find(function (p) { return e && p.email === String(e).toLowerCase(); }) || {}; }
   function pic(src, name) { return /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(src || '') ? '<img src="' + src + '" alt="">' : esc(String(name || '?').charAt(0).toUpperCase()); }
-  function mark(c, k) { return '<span class="cp-mark ' + (k || '') + (c.logo_url && safe(c.logo_url) ? ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(c.logo_url) ? '<img src="' + safe(c.logo_url) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
+  function mark(c, k) { return '<span class="cp-mark ' + (k || '') + (c.logo_url && safe(c.logo_url) ? /#tile$/.test(c.logo_url) ? ' img tl' : ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(c.logo_url) ? '<img src="' + safe(c.logo_url) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
   function ring(pc, txt) { var r = 25, l = 2 * Math.PI * r; return '<span class="cp-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="' + r + '"/><circle class="v" cx="30" cy="30" r="' + r + '" stroke-dasharray="' + l.toFixed(1) + '" style="--l:' + l.toFixed(1) + ';stroke-dashoffset:' + (l * (1 - pc)).toFixed(1) + '"/></svg><b>' + txt + '</b></span>'; }
   function btn(t, u, k, i) { return '<a class="cp-btn ' + (k || '') + '" href="' + u + '" target="_blank" rel="noopener">' + t + (i === 0 ? '' : I.out) + '</a>'; }
   function toast(t, bad) { var n = document.createElement('div'); n.className = 'cp-toast' + (bad ? ' bad' : ''); n.setAttribute('role', 'status'); n.textContent = t; $$('.cp-toast', document).forEach(function (x) { x.remove(); }); document.body.appendChild(n); setTimeout(function () { n.classList.add('out'); setTimeout(function () { n.remove(); }, 300); }, bad ? 4200 : 2400); }
@@ -282,11 +307,11 @@
       '<header class="cp-top"><a class="cp-logo" href="' + nav[0].h + '" aria-label="Funnal, home">' + LOGO + '</a><button class="cp-ib" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-me"><button class="cp-av" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Your account">' + ini + '</button></div></header>' +
       '<nav class="cp-side" aria-label="Your portal"><div class="cp-nav"><span class="cp-ind"></span>' + nav.map(li).join('') + '</div></nav>' +
       '<main id="cp-main" tabindex="-1"></main>' +
-      (nav.length > 1 ? '<nav class="cp-tabs" aria-label="Your portal">' + phone.map(li).join('') + (rest.length ? '<button data-more class="' + (rest.some(function (n) { return n.on; }) ? 'on' : '') + '">' + I.more + '<span>More</span></button>' : '') + '</nav>' : '');
+      (nav.length > 1 ? '<nav class="cp-tabs" aria-label="Your portal"><span class="cp-tin"></span>' + phone.map(li).join('') + (rest.length ? '<button data-more class="' + (rest.some(function (n) { return n.on; }) ? 'on' : '') + '">' + I.more + '<span>More</span></button>' : '') + '</nav>' : '');
     S.rest = rest.map(li).join('');
     slide(1);
   }
-  function slide(now) { var a = $('.cp-nav a.on'), d = $('.cp-ind'); if (!a || !d) return; if (now) d.style.transition = 'none'; d.style.transform = 'translateY(' + a.offsetTop + 'px)'; d.style.height = a.offsetHeight + 'px'; if (now) { void d.offsetWidth; d.style.transition = ''; } }
+  function slide(now) { var q = $('.cp-tabs .on'), z = $('.cp-tin'); if (q && z) { if (now) z.style.transition = 'none'; z.style.transform = 'translateX(' + (q.offsetLeft + q.offsetWidth / 2 - 28) + 'px)'; if (now) { void z.offsetWidth; z.style.transition = ''; } } var a = $('.cp-nav a.on'), d = $('.cp-ind'); if (!a || !d) return; if (now) d.style.transition = 'none'; d.style.transform = 'translateY(' + a.offsetTop + 'px)'; d.style.height = a.offsetHeight + 'px'; if (now) { void d.offsetWidth; d.style.transition = ''; } }
   var last = '';
   function render(soft) {
     var r = parse(), key = r.v + '|' + (r.c ? r.c.id : ''), fresh = last !== key; S.r = r;
@@ -296,19 +321,20 @@
     last = key;
     var m = $('#cp-main'), v = r.v === 'clients' ? viewClients() : r.v === 'edit' ? viewEdit(r.c) : VIEW[r.s](r.c, r);
     m.className = 'v-' + (r.s || r.v) + (soft ? '' : ' in'); m.innerHTML = v;
-    $$('.cp-rise', m).forEach(function (n, i) { n.style.setProperty('--i', Math.min(i, 9)); });
+    arrive(m, soft);
     if (!soft) scrollTo(0, 0);
     document.title = (r.v === 'clients' ? 'Clients' : r.v === 'edit' ? r.c.name : r.s === 'home' ? r.c.name : SP[r.s].n) + ' | Funnal';
     if (r.s === 'calendar') mountCal(r.c);
-    if (r.c && r.v !== 'edit' && !S.extra[r.c.id] && spaces(r.c).indexOf('calendar') >= 0) Promise.all([api.review(r.c.id), api.nextPost(r.c.id)]).then(function (x) { S.extra[r.c.id] = { review: x[0], next: x[1] }; if (S.r && S.r.c === r.c && S.r.v !== 'edit' && S.r.s !== 'calendar') render(1); else if (S.r.s === 'calendar') render.badge(); }).catch(function () { S.extra[r.c.id] = { review: 0 }; });
-    if (r.v === 'edit' && !S.members) api.members().then(function (x) { S.members = x; if (S.r.v === 'edit') render(1); }).catch(fail);
+    if (r.c && r.v !== 'edit' && !S.extra[r.c.id] && spaces(r.c).indexOf('calendar') >= 0) Promise.all([api.review(r.c.id), api.nextPost(r.c.id)]).then(function (x) { S.extra[r.c.id] = { review: x[0], next: x[1] }; calm(function () { if (S.r && S.r.c === r.c && S.r.v !== 'edit' && S.r.s !== 'calendar') render(1); else if (S.r && S.r.s === 'calendar') render.badge(); }); }).catch(function () { S.extra[r.c.id] = { review: 0 }; });
+    if (r.v === 'edit' && !S.members) api.members().then(function (x) { S.members = x; calm(function () { if (S.r && S.r.v === 'edit') render(1); }); }).catch(fail);
   }
   render.badge = function () { var n = S.extra[S.r.c.id].review; $$('a[data-k=calendar]').forEach(function (a) { if (n && !$('i', a)) a.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); }); };
 
   /* ---- what a client sees ---- */
   function project(id, k) { return of('projects', id).filter(function (p) { return p.kind === k; }); }
-  function track(p) { var s = STAGE[p.kind]; return '<ol class="cp-track" style="--p:' + p.stage / 4 + '">' + s.map(function (x, i) { return '<li class="' + (i < p.stage || p.stage === 4 ? 'on' : i === p.stage ? 'now' : '') + '"' + (i === p.stage ? ' aria-current="step"' : '') + '><i>' + (i < p.stage || p.stage === 4 ? I.tick : '') + '</i><span>' + x[0] + '</span></li>'; }).join('') + '</ol>'; }
+  function track(p) { var s = STAGE[p.kind]; return '<ol class="cp-track" style="--p:' + p.stage / 4 + '"><li class="pl" aria-hidden="true">' + LOGO + '</li>' + s.map(function (x, i) { return '<li style="--k:' + i + '" class="' + (i < p.stage || p.stage === 4 ? 'on' : i === p.stage ? 'now' : '') + '"' + (i === p.stage ? ' aria-current="step"' : '') + '><i>' + (i < p.stage || p.stage === 4 ? I.tick : '') + '</i><span>' + x[0] + '</span></li>'; }).join('') + '</ol>'; }
   function visual(p, c) {
+    if (safe(p.image_url)) return '<div class="cp-shot pic ' + p.kind + '" aria-hidden="true">' + (p.kind === 'branding' ? '' : '<span class="t"><i></i><i></i><i></i></span>') + '<span class="im"><img src="' + safe(p.image_url) + '" alt=""></span></div>';
     if (p.kind === 'crm') return '<div class="cp-shot crm" aria-hidden="true"><span class="s">' + mark(c, 'sm') + '<i></i><i></i><i></i></span><span class="b"><i></i><u><i></i><i></i><i></i></u><em></em><em></em><em></em></span></div>';
     if (p.kind === 'branding') return '<div class="cp-shot brd" aria-hidden="true">' + mark(c, 'lg') + '<span><i style="background:' + hex(c.accent) + '"></i><i></i><i></i></span></div>';
     return '<div class="cp-shot web" aria-hidden="true"><span class="t"><i></i><i></i><i></i></span><span class="w">' + mark(c, 'lg') + '<b>' + esc(c.name) + '</b></span><span class="r"><i></i><i></i><i></i></span></div>';
@@ -316,17 +342,17 @@
   function projects(k) {
     return function (c) {
       var l = project(c.id, k);
-      return head(SP[k].n) + (l.length ? l.map(function (p) {
+      return head(SP[k].n, 0, 0, SP[k].i) + (l.length ? l.map(function (p) {
         var s = STAGE[k][p.stage], up = p.stage === 4;
         return '<section class="cp-card cp-proj cp-rise">' + visual(p, c) + '<div class="cp-pj">' + (p.name ? '<small>' + esc(p.name) + '</small>' : '') + '<h2>' + s[0] + (up ? '<i class="cp-live"></i>' : '') + '</h2><p>' + s[1] + '</p>' + (up && p.live_on ? '<p class="cp-mu">Live since ' + fmt(p.live_on, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
-          (safe(p.url) ? btn(up ? k === 'crm' ? 'Open your CRM' : 'Visit your website' : 'Have a look', safe(p.url)) : '') + '</div>' + track(p) + (p.note ? '<div class="cp-note">' + LOGO + '<p>' + esc(p.note) + '</p></div>' : '') + '</section>';
+          (safe(p.url) ? btn(up ? k === 'crm' ? 'Open your CRM' : k === 'branding' ? 'Open your files' : 'Visit your website' : 'Have a look', safe(p.url)) : '') + '</div>' + track(p) + (p.note ? '<div class="cp-note">' + LOGO + '<p>' + esc(p.note) + '</p></div>' : '') + '</section>';
       }).join('') : empty(SP[k].i, 'Nothing here yet', 'We\u2019ll fill this in when we start.')) + ask(c, 'Want something changed?', SP[k].n + ' change');
     };
   }
   function people(c) { var p = portal(c.id).contacts; return Array.isArray(p) && p.length ? p : TEAM; }
   function reach(p, subj) { return (safe(p.whatsapp) ? '<a class="cp-ib" href="' + safe(p.whatsapp) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(p.name) + '">' + I.chat + '</a>' : '') + (/^\S+@\S+\.\S+$/.test(p.email || '') ? '<a class="cp-ib" href="mailto:' + esc(p.email) + (subj ? '?subject=' + encodeURIComponent(subj) : '') + '" aria-label="Email ' + esc(p.name) + '">' + I.mail + '</a>' : ''); }
   function ask(c, t, subj) { var p = people(c)[0]; return '<div class="cp-ask cp-rise"><span><b>' + t + '</b>Tell ' + esc(p.name) + ' and we\u2019ll sort it.</span>' + reach(p, subj + ' for ' + c.name) + '</div>'; }
-  function head(t, s, x) { return '<div class="cp-h cp-rise"><h1>' + t + (s ? ' <span>' + s + '</span>' : '') + '</h1>' + (x || '') + '</div>'; }
+  function head(t, s, x, i) { return '<div class="cp-h cp-rise">' + (i ? '<span class="cp-hi">' + I[i] + '</span>' : '') + '<h1>' + say(t) + (s ? ' <span>' + s + '</span>' : '') + '</h1>' + (x || '') + '</div>'; }
   var VIEW = {
     home: function (c, r) {
       var st = steps(c.id), P = portal(c.id), sp = spaces(c), up = upcoming(pays(c), 1)[0], ex = S.extra[c.id] || {}, has = function (k) { return sp.indexOf(k) >= 0; };
@@ -340,22 +366,22 @@
         if (k === 'start') return tile(k, st.pc === 1 ? 'All done' : st.done + ' of ' + st.all.length + ' done', '', '<span class="cp-bar"><i style="--w:' + st.pc + '"></i></span>');
         if (k === 'calendar') return tile(k, ex.next ? 'Next up, ' + fmt(ex.next.post_date, { weekday: 'long' }) : 'Your posts, planned', ex.next && ex.next.title ? esc(ex.next.title) : '', week(ex));
         if (STAGE[k]) { var p = project(c.id, k)[0]; return tile(k, p ? STAGE[k][p.stage][0] : 'Coming soon', '', p ? dots(5, p.stage === 4 ? 5 : p.stage) : ''); }
-        if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '');
-        return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '');
+        if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '', '<span class="cp-fan" aria-hidden="true"><i></i><i></i><i></i></span>');
+        return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '', up ? '<span class="cp-day" aria-hidden="true"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span>' : '');
       }).join('');
       var who = S.r && S.r.v === 'me' && !DEMO && S.m.name ? S.m.name.split(' ')[0] : c.contact_name;
-      return '<section class="cp-hero cp-rise">' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + hello() + (who ? ', ' + esc(who) : '') + '. <span>' + (n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
+      return '<section class="cp-hero cp-rise">' + aura(c) + '<span class="cp-fly" aria-hidden="true">' + LOGO + '</span>' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + say(hello() + (who ? ', ' + who : '') + '.') + ' <span>' + say(n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
         (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
         '<div class="cp-two' + (up && has('payments') ? '' : ' one') + '"><section class="cp-card cp-rise"><div class="cp-ch"><h2>Waiting on you</h2>' + (has('start') && st.all.length ? '<a class="cp-lk" href="' + href(r, 'start') + '">See all' + I.arrow + '</a>' : '') + '</div>' +
         (wait.length || list.length ? '<ul class="cp-steps">' + wait.join('') + list.slice(0, 4 - wait.length).map(function (t) { return step(t); }).join('') + '</ul>' : '<div class="cp-clear">' + ring(1, I.tick) + '<p><b>Nothing at all.</b>Go and have a brew. We\u2019ve got it from here.</p></div>') + '</section>' +
-        (up && has('payments') ? '<a class="cp-card cp-next cp-rise" href="' + href(r, 'payments') + '"><h2>Next payment</h2><span class="cp-leaf"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span><p><b>' + (up.p.amount ? money(up.p.amount) : esc(up.p.paid_to)) + '</b>' + esc(up.p.label) + '</p><em>' + until(up.d) + '</em></a>' : '') + '</div>' +
+        (up && has('payments') ? '<a class="cp-card cp-next cp-rise" href="' + href(r, 'payments') + '"><h2>Next payment</h2><span class="cp-leaf"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span><p>' + (up.p.amount ? num(up.p.amount, 1) : '<b>' + esc(up.p.paid_to) + '</b>') + esc(up.p.label) + '</p><em>' + until(up.d) + '</em></a>' : '') + '</div>' +
         '<h2 class="cp-sh cp-rise">Your spaces</h2><div class="cp-tiles">' + tiles + '</div>' +
         '<h2 class="cp-sh cp-rise">Your team</h2><div class="cp-team">' + people(c).map(function (p) { var q = face(p.email), nm = q.name || p.name; return '<div class="cp-pp cp-rise"><span class="cp-av">' + pic(q.photo, nm) + '</span><p><b>' + esc(nm) + '</b>' + esc(q.title || p.role || 'Funnal') + '</p>' + reach(p) + '</div>'; }).join('') + '</div>';
     },
     start: function (c) {
       var st = steps(c.id), open = st.all.filter(function (t) { return !t.done_at; }), done = st.all.filter(function (t) { return t.done_at; }), d = safe(portal(c.id).drive_url);
       if (!st.all.length) return head('Getting started') + empty('start', 'Nothing to do yet', 'Your first steps will show up here.');
-      return '<section class="cp-prog cp-rise">' + ring(st.pc, Math.round(st.pc * 100) + '%') + '<div><h1>' + (st.pc === 1 ? 'All done. <span>Thank you.</span>' : 'Getting started <span>' + st.done + ' of ' + st.all.length + '</span>') + '</h1><p>' + (st.pc === 1 ? 'That\u2019s everything we need from you.' : st.mine.length ? 'Tick things off as you go. Any order, any time.' : 'Nothing for you to do. The rest is on us.') + '</p></div></section>' +
+      return '<section class="cp-prog cp-rise">' + ring(st.pc, '<b class="nm" data-n="' + Math.round(st.pc * 100) + '">' + Math.round(st.pc * 100) + '</b>%') + '<div><h1>' + (st.pc === 1 ? say('All done.') + ' <span>Thank you.</span>' : say('Getting started') + ' <span>' + st.done + ' of ' + st.all.length + '</span>') + '</h1><p>' + (st.pc === 1 ? 'That\u2019s everything we need from you.' : st.mine.length ? 'Tick things off as you go. Any order, any time.' : 'Nothing for you to do. The rest is on us.') + '</p></div></section>' +
         (open.length ? '<section class="cp-card cp-rise"><ul class="cp-steps">' + open.map(function (t) { return step(t); }).join('') + '</ul></section>' : '') +
         (d ? '<a class="cp-drop cp-rise" href="' + d + '" target="_blank" rel="noopener">' + I.folder + '<span><b>Your shared folder</b>Photos, logos, anything big. Drop it in here.</span>' + I.out + '</a>' : '') +
         '<div class="cp-safe cp-rise">' + I.lock + '<p>Please never send passwords by email, WhatsApp or text. We\u2019ll never ask for your bank or card details.</p></div>' +
@@ -365,15 +391,15 @@
     website: projects('website'), crm: projects('crm'), branding: projects('branding'),
     docs: function (c) {
       var l = of('docs', c.id).filter(function (x) { return safe(x.url); }), d = safe(portal(c.id).drive_url);
-      return head('Documents') + (d ? '<a class="cp-drop cp-rise" href="' + d + '" target="_blank" rel="noopener">' + I.folder + '<span><b>Your shared folder</b>Got something for us? Drop it in here.</span>' + I.out + '</a>' : '') +
+      return head('Documents', 0, 0, 'docs') + (d ? '<a class="cp-drop cp-rise" href="' + d + '" target="_blank" rel="noopener">' + I.folder + '<span><b>Your shared folder</b>Got something for us? Drop it in here.</span>' + I.out + '</a>' : '') +
         (l.length ? '<div class="cp-docs">' + Object.keys(KIND).map(function (k) { return l.filter(function (y) { return y.kind === k; }).map(function (y) { return '<a class="cp-doc k-' + k + ' cp-rise" href="' + safe(y.url) + '" target="_blank" rel="noopener"><span class="pg">' + I[KIND[k][1]] + '</span><b>' + esc(y.title) + '</b><small>' + esc(y.note || KIND[k][0]) + '</small></a>'; }).join(''); }).join('') + '</div>' : empty('docs', 'No documents yet', 'Agreements and guides will be kept here.'));
     },
     payments: function (c) {
       var l = pays(c), up = upcoming(l, 5), a = up[0], st = safe(portal(c.id).stripe_url);
       var group = function (t, x) { return x.length ? '<h2 class="cp-sh cp-rise">' + t + '</h2><section class="cp-card cp-rise"><ul class="cp-pays">' + x.map(function (p) { var n = dues(p, 1)[0]; return '<li><div><b>' + esc(p.label) + '</b><p>' + cap(EVERY[p.every]) + (n ? ', next on ' + fmt(n, { day: 'numeric', month: 'long' }) : '') + (p.note ? '. ' + esc(p.note) : '') + '</p></div><strong>' + (p.amount ? money(p.amount) : 'To ' + esc(p.paid_to)) + '</strong></li>'; }).join('') + '</ul></section>' : ''; };
-      if (!l.length) return head('Payments') + empty('payments', 'Nothing due', 'When there\u2019s a payment coming up, you\u2019ll see it here first.');
-      return (a ? '<section class="cp-pay cp-rise"><div><p>Next payment</p><h1>' + (a.p.amount ? money(a.p.amount) : esc(a.p.paid_to)) + ' <span>' + until(a.d).toLowerCase() + '</span></h1><p>' + esc(a.p.label) + ', ' + fmt(a.d) + '</p></div>' + (st ? btn('Manage payments', st) : '') + '</section>' +
-        (up.length > 1 ? '<ol class="cp-line cp-rise">' + up.map(function (u, i) { return '<li class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.p.label) + '</small></li>'; }).join('') + '</ol>' : '') : head('Payments')) +
+      if (!l.length) return head('Payments', 0, 0, 'payments') + empty('payments', 'Nothing due', 'When there\u2019s a payment coming up, you\u2019ll see it here first.');
+      return (a ? '<section class="cp-pay cp-rise">' + aura(c) + '<div><p>Next payment</p><h1>' + (a.p.amount ? num(a.p.amount, 1) : esc(a.p.paid_to)) + ' <span>' + until(a.d).toLowerCase() + '</span></h1><p>' + esc(a.p.label) + ', ' + fmt(a.d) + '</p></div>' + (st ? btn('Manage payments', st) : '') + '</section>' +
+        (up.length > 1 ? '<ol class="cp-line cp-rise">' + up.map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.p.label) + '</small></li>'; }).join('') + '</ol>' : '') : head('Payments', 0, 0, 'payments')) +
         group('Paid to Funnal', l.filter(function (p) { return /^funnal$/i.test(p.paid_to); })) + group('Paid to others', l.filter(function (p) { return !/^funnal$/i.test(p.paid_to); })) + ask(c, 'Question about a payment?', 'Payment question');
     }
   };
@@ -391,25 +417,51 @@
       (DEMO ? S1 + ' src="' + K + '.js">' + S2 : S1 + '>window.CC_CONFIG=' + js({ url: cfg.url, key: cfg.key }) + ';window.CC_CLIENT=' + js(c.slug || '') + ';' + S2 + S1 + ' src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js">' + S2 + S1 + ' src="' + K + 'cc-app.js">' + S2) + '</body></html>';
   }
 
+  /* ---- the two moving headers for Funnal's own tools: a ship for the crew, deals flowing in for the pipeline ---- */
+  function wave(y, a) { var d = 'M-200 ' + y; for (var i = 0; i < 6; i++) d += 'q50 ' + -a + ' 100 0t100 0'; return d + 'V270H-200z'; }
+  function banner(k, t, p, u) {
+    var o = '<svg class="ban-s" viewBox="0 0 640 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">';
+    if (k === 'crew') o += '<defs><radialGradient id="cp-sg"><stop offset="0.35" stop-color="#FFF3E2" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3E2" stop-opacity="0"/></radialGradient></defs><circle class="hz" cx="400" cy="152" r="118" fill="url(#cp-sg)"/><circle class="su" cx="400" cy="152" r="52"/>' +
+      '<g class="cd a"><rect x="352" y="50" width="86" height="15" rx="7.5"/><rect x="376" y="39" width="42" height="15" rx="7.5"/></g><g class="cd b"><rect x="560" y="38" width="74" height="13" rx="6.5"/></g>' +
+      '<g class="gl a"><path d="M362 98q8-9 16 0q8-9 16 0"/></g><g class="gl b"><path d="M404 78q6-7 12 0q6-7 12 0"/></g>' +
+      '<path class="wv a" d="' + wave(190, 13) + '"/><g transform="translate(500 188)"><g class="bl"><circle class="bx" cx="-66" cy="4" r="5"/></g><g class="pf"><circle cx="-74" cy="2" r="9"/><circle cx="-86" cy="-4" r="7"/><circle cx="-82" cy="8" r="6"/></g><g class="sp">' +
+      '<path class="ms" d="M0 4V-122M-38 4V-96M38 4V-84"/><path class="fg" d="M0-122q12-7 22 0t20-1v13q-10 6-20 1t-22 0z"/><g class="sl"><path d="M-31-106C6-98 34-98 36-104C44-78 44-50 34-26C10-20-10-20-34-28C-26-54-24-80-31-106z"/><svg x="-17" y="-83" width="38" height="38" viewBox="0 0 295 295" class="lg">' + LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg></g><g class="sl s"><path d="M-62-82C-54-78-46-78-40-82C-34-62-36-44-42-26C-52-22-60-24-68-28C-60-46-58-62-62-82z"/><path d="M44-70C54-66 60-66 66-70C72-54 70-38 64-24C54-20 48-22 40-26C46-40 48-54 44-70z"/></g>' +
+      '<path class="hl" d="M-84-16C-60 2 48 4 86-26L74 22C66 42 40 48 0 48C-44 48-68 36-76 14z"/><path class="hb" d="M-79 2C-54 16 44 18 80-4"/><g class="ph"><circle cx="-42" cy="24" r="4.500"/><circle cx="-16" cy="27" r="4.500"/><circle cx="10" cy="27" r="4.500"/><circle cx="36" cy="24" r="4.500"/></g></g></g>' +
+      '<path class="wv b" d="' + wave(212, 12) + '"/><path class="wv c" d="' + wave(236, 10) + '"/>';
+    else {
+      var L = ['M322 40C430 40 450 126 566 130', 'M334 130H566', 'M322 220C430 220 450 134 566 130'], C = ['#F7A8B8', '#FFC078', '#7FA2D2'];
+      o += L.map(function (d) { return '<path class="ln" d="' + d + '"/><path class="fl" d="' + d + '"/>'; }).join('') + '<circle class="pu" cx="574" cy="130" r="34"/>';
+      [0, 1, 2, 1, 0, 2].forEach(function (n, i) {
+        var T = 'dur="7.200s" begin="' + -(i * 1.200).toFixed(1) + 's" repeatCount="indefinite"';
+        o += '<g opacity="0"><animateMotion path="' + L[n] + '" calcMode="spline" keyTimes="0;1" keySplines=".45 .05 .55 .95" ' + T + '/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.14;.9;1" ' + T + '/><g><animateTransform attributeName="transform" type="scale" values="1;1;.2" keyTimes="0;.82;1" ' + T + '/><rect class="cc" x="-37" y="-23" width="74" height="46" rx="13"/><circle cx="-19" cy="-5" r="8" fill="' + C[i % 3] + '"/><rect class="ct" x="-5" y="-11" width="30" height="5" rx="2.500"/><rect class="ct" x="-5" y="-2" width="20" height="5" rx="2.500"/><rect x="-27" y="10" width="' + (22 + i * 5) + '" height="5" rx="2.500" fill="' + C[i % 3] + '"/></g></g>';
+      });
+      o += '<circle class="nd" cx="574" cy="130" r="33"/><path class="nt" d="m561 131 9 9 18-19"/>';
+    }
+    return '<a class="cp-ban ' + k + ' cp-rise" href="' + u + '">' + o + '</svg><span class="tx"><b>' + t + '</b><small>' + p + '</small></span><span class="go">' + I.arrow + '</span></a>';
+  }
+
   /* ---- what Sam and James see ---- */
   function viewClients() {
     var l = S.D.clients.slice().sort(function (a, b) { return portal(b.id).is_open - portal(a.id).is_open || a.name.localeCompare(b.name); });
     var pay = []; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 1).forEach(function (u) { pay.push({ c: c, d: u.d, p: u.p }); }); }); pay.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
-    return head('Clients', l.length, '<button class="cp-btn" data-new>' + I.plus + 'New client</button>') +
-      (DEMO ? '' : '<div class="cp-tiles cp-ours cp-rise"><a class="cp-tile" href="https://www.funnal.co.uk/crew"><span class="ic">' + I.crew + '</span><b>Crew</b><small>Your DMs, the game and today</small></a><a class="cp-tile" href="https://www.funnal.co.uk/crew#pipeline"><span class="ic">' + I.pipe + '</span><b>Pipeline</b><small>Prospects, quotes and your diary</small></a></div>') +
+    var soon = iso(add(today(), 30)), due = 0, wait = 0; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 6).forEach(function (u) { if (iso(u.d instanceof Date ? u.d : dt(u.d)) <= soon) due += +u.p.amount; }); wait += steps(c.id).must; });
+    var fig = function (n, t, m) { return '<div class="cp-rise">' + num(n, m) + '<small>' + t + '</small></div>'; };
+    return '<div class="cp-h cp-rise"><div><p class="cp-mu">' + fmt(new Date()) + '</p><h1>' + say(hello() + (S.m.name ? ', ' + S.m.name.split(' ')[0] : '') + '.') + '</h1></div><button class="cp-btn" data-new>' + I.plus + 'New client</button></div>' +
+      (DEMO ? '' : '<div class="cp-bans">' + banner('crew', 'Crew', 'Your DMs, the game and today', 'https://www.funnal.co.uk/crew') + banner('pipe', 'Pipeline', 'Prospects, quotes and your diary', 'https://www.funnal.co.uk/crew#pipeline') + '</div>') +
+      '<div class="cp-figs">' + fig(l.length, l.length === 1 ? 'client' : 'clients') + fig(wait, wait === 1 ? 'thing to chase' : 'things to chase') + fig(Math.round(due), 'due in 30 days', 1) + '</div>' +
       (l.length ? '<div class="cp-cls">' + l.map(function (c) {
         var P = portal(c.id), s = steps(c.id), k = encodeURIComponent(c.slug || c.id), n = upcoming(pays(c), 1)[0];
-        return '<a class="cp-cl cp-rise" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
-          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.must ? s.must + ' waiting on them' : s.all.some(function (t) { return !t.done_at && t.owner === 'funnal'; }) ? 'Waiting on us' : 'Nothing needed') + '</small>' : '<small>No checklist</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + '</span></a>';
+        return '<a class="cp-cl cp-rise" style="--a:' + hex(c.accent) + '" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
+          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.must ? s.must + ' waiting on them' : s.all.some(function (t) { return !t.done_at && t.owner === 'funnal'; }) ? 'Waiting on us' : 'Nothing needed') + '</small>' : '<small>' + (spaces(c).indexOf('start') < 0 && spaces(c).length ? 'Nothing needed' : 'No checklist') + '</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + '</span></a>';
       }).join('') + '</div>' : empty('clients', 'No clients yet', 'Add your first one and their portal is ready in a minute.')) +
-      (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '');
+      (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '');
   }
   function row(k, id, t, s, x) { return '<li><button class="r" data-edit="' + k + ':' + esc(id) + '"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>' + (x || '') + '</li>'; }
   function box(h, b, add, hint) { return '<section class="cp-card cp-ed cp-rise"><div class="cp-ch"><h2>' + h + '</h2>' + (add ? '<button class="cp-lk" data-edit="' + add + ':">' + I.plus + 'Add</button>' : '') + '</div>' + (hint ? '<p class="cp-mu">' + hint + '</p>' : '') + b + '</section>'; }
   function viewEdit(c) {
     var P = portal(c.id), t = of('tasks', c.id), pj = of('projects', c.id), d = of('docs', c.id), py = of('payments', c.id), ms = (S.members || []).filter(function (m) { return m.client_id === c.id && m.role === 'client'; }), k = encodeURIComponent(c.slug || c.id);
     var ul = function (x) { return x ? '<ul class="cp-rows">' + x + '</ul>' : ''; };
-    return '<a class="cp-back cp-rise" href="#/clients">' + I.back + 'Clients</a><div class="cp-eh cp-rise">' + mark(c, 'lg') + '<div><h1>' + esc(c.name) + '</h1><button class="cp-lk" data-edit="client:' + esc(c.id) + '">Name, logo and social payment</button></div><a class="cp-btn ghost" href="#/as/' + k + '/home">See what they see</a></div>' +
+    return '<a class="cp-back cp-rise" href="#/clients">' + I.back + 'Clients</a><div class="cp-eh cp-rise">' + mark(c, 'lg') + '<div><h1>' + say(c.name) + '</h1><button class="cp-lk" data-edit="client:' + esc(c.id) + '">Name, logo and social payment</button></div><a class="cp-btn ghost" href="#/as/' + k + '/home">See what they see</a></div>' +
       '<label class="cp-open cp-rise"><span><b>' + (P.is_open ? 'Their portal is open' : 'Their portal is closed') + '</b>' + (P.is_open ? 'They can log in and see everything below.' : 'Get it ready first. They can\u2019t see any of this yet.') + '</span><input type="checkbox" role="switch" data-open' + (P.is_open ? ' checked' : '') + '><i></i></label>' +
       '<div class="cp-eg"><div>' +
       box('Their spaces', '<div class="cp-chips">' + ORDER.map(function (x) { var on = (P.spaces || []).indexOf(x) >= 0; return '<button class="cp-chip' + (on ? ' on' : '') + '" data-space="' + x + '" aria-pressed="' + on + '">' + I[SP[x].i] + SP[x].n + '</button>'; }).join('') + '</div>') +
@@ -452,7 +504,7 @@
   function slugify(s) { return String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/\b(company|co|ltd|limited)\b/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   var ED = {
     tasks: ['step', [['title', 'What needs doing'], ['detail', 'A little more detail', 'area'], ['owner', 'Who does it', 'pick', [['client', 'Them'], ['funnal', 'Us']]], ['link', 'Link', 'url', 'https://'], ['link_label', 'Words on the link', 'text', 'Open the guide'], ['optional', 'Optional', 'tick']], { owner: 'client' }, 'title'],
-    projects: ['project', [['kind', 'What is it', 'pick', [['website', 'Website'], ['crm', 'CRM'], ['branding', 'Branding']]], ['stage', 'Stage', 'pick', [0, 1, 2, 3, 4].map(function (n) { return [n, n + 1]; })], ['name', 'Name, if they have more than one'], ['url', 'Link for them to open', 'url', 'https://'], ['note', 'A note about this', 'area'], ['live_on', 'Live since', 'date']], { kind: 'website', stage: 0 }],
+    projects: ['project', [['kind', 'What is it', 'pick', [['website', 'Website'], ['crm', 'CRM'], ['branding', 'Branding']]], ['stage', 'Stage', 'pick', [0, 1, 2, 3, 4].map(function (n) { return [n, n + 1]; })], ['name', 'Name, if they have more than one'], ['url', 'Link for them to open', 'url', 'https://'], ['image_url', 'Picture of it', 'url', 'https://'], ['note', 'A note about this', 'area'], ['live_on', 'Live since', 'date']], { kind: 'website', stage: 0 }],
     docs: ['document', [['title', 'Name'], ['url', 'Google Drive link', 'url', 'https://drive.google.com/\u2026'], ['kind', 'Type', 'pick', [['agreement', 'Agreement'], ['guide', 'Guide'], ['brand', 'Brand'], ['folder', 'Folder'], ['other', 'Other']]], ['note', 'Small print under the name', 'text', 'Signed']], { kind: 'agreement' }, 'title', 'url'],
     payments: ['payment', [['label', 'What it\u2019s for', 'text', 'Website care plan'], ['amount', 'Amount (\u00A3)', 'number'], ['every', 'How often', 'pick', [['month', 'Monthly'], ['4weeks', 'Four weeks'], ['year', 'Yearly'], ['once', 'One-off']]], ['starts_on', 'First payment', 'date'], ['ends_on', 'Last payment, if there is one', 'date'], ['paid_to', 'Paid to'], ['note', 'Note']], { every: 'month', paid_to: 'Funnal' }, 'label']
   };
@@ -493,7 +545,7 @@
   root.addEventListener('click', async function (e) {
     var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
     if (DEMO && b.tagName === 'A' && (/^mailto:/.test(b.href) || b.target === '_blank' && !/funnal\.co\.uk/.test(b.href))) { e.preventDefault(); toast('In your portal, this opens the real thing.'); return; }
-    if (b.tagName === 'A' && b.getAttribute('href').charAt(0) === '#') { if (b.className === 'cp-skip') { e.preventDefault(); $('#cp-main').focus(); return; } SND('tap'); var m = b.closest('.cp-moreb'); if (m) m.remove(); if (EMBED) { e.preventDefault(); location.replace(b.getAttribute('href')); } return; }
+    if (b.tagName === 'A' && b.getAttribute('href').charAt(0) === '#') { if (b.className === 'cp-skip') { e.preventDefault(); $('#cp-main').focus(); return; } SND('tap'); tapped = b; var m = b.closest('.cp-moreb'); if (m) m.remove(); if (EMBED) { e.preventDefault(); location.replace(b.getAttribute('href')); } return; }
     if ('themeTgl' in d) { setTheme(theme() === 'dark' ? 'light' : 'dark'); SND('tap'); return; }
     if ('menu' in d) { menu(b); return; }
     if ('more' in d) { var o = $('.cp-moreb'); if (o) { o.remove(); return; } SND('open'); var n = document.createElement('div'); n.className = 'cp-moreb'; n.innerHTML = '<nav aria-label="More">' + S.rest + '</nav>'; n.onclick = function (x) { if (x.target === n) n.remove(); }; root.appendChild(n); $$('a', n).forEach(function (a) { a.classList.toggle('on', a.dataset.k === S.r.s); }); return; }
@@ -515,7 +567,7 @@
       if ('note' in t.dataset) { var v = t.value.trim() || null; put('portals', await api.portal(Object.assign({}, P, { note: v, note_at: v ? new Date().toISOString() : null })), 'client_id'); SND('save'); toast('Saved'); }
     } catch (x) { fail(x); render(1); }
   });
-  root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('cp-mark')) { t.parentNode.classList.remove('img'); t.parentNode.textContent = (t.alt || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); } }, true);
+  root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('im')) t.closest('.cp-shot').classList.add('no'); else if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('cp-mark')) { t.parentNode.classList.remove('img', 'tl'); t.parentNode.textContent = (t.alt || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); } }, true);
   function menu(b) {
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
     m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p>' + (DEMO ? '' : '<button data-m="me">Your profile</button>') + '<button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && (S.tx.can || S.tx.no && S.tx.no.length) ? '<button data-m="tx">Codes by text<small>' + (!S.tx.can ? 'Not set up' : S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
@@ -676,8 +728,9 @@
   }
   if (EMBED) document.documentElement.classList.add('cp-emb');
   if (EMBED) addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || e.data.cp !== 1) return; if (e.data.theme) setTheme(e.data.theme === 'dark' ? 'dark' : 'light', 1); if (Array.isArray(e.data.pick)) { var k = e.data.pick.join(); if (!WITH || WITH.join() !== k) show(e.data.pick); } });
-  addEventListener('hashchange', function () { if (S.D && S.m) render(); });
+  addEventListener('hashchange', function () { if (S.D && S.m) travel(); });
   addEventListener('resize', function () { slide(1); });
+  if (matchMedia('(hover:hover)').matches) root.addEventListener('pointermove', function (e) { var c = e.target.closest && e.target.closest('.cp-tile,.cp-cl,.cp-next,.cp-doc,.cp-ban'); if (!c) return; var b = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - b.left).toFixed(0) + 'px'); c.style.setProperty('--my', (e.clientY - b.top).toFixed(0) + 'px'); }, { passive: true });
   // Coming back to the tab after a while quietly fetches anything new
   document.addEventListener('visibilitychange', async function () { if (document.visibilityState !== 'visible' || !S.D || !S.r || DEMO || Date.now() - S.at < 6e4 || $('.cp-sheet') || S.r.s === 'calendar' || S.r.v === 'edit') return; try { S.D = await api.all(); S.extra = {}; S.at = Date.now(); render(1); } catch (e) {} });
   (async function () {
