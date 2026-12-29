@@ -23,3 +23,8 @@ Profiles (`people.sql`): name, picture and, for Funnal, a job title. Saved only 
 - The `funnal` client is hidden from our list, not deleted. It runs our own Content Calendar.
 - Crew and Pipeline headers are drawn in `wave()` and `banner()` in `portal.js`. All movement stops when a phone or computer is set to reduce motion.
 - Page changes use View Transitions. Anything that redraws after loading goes through `calm()` so it never cuts one short.
+
+## Who has paid (Stripe)
+- `portal-stripe.ts` is the Supabase function. It only sends GET requests to Stripe and refuses a full-access key. The key lives in Supabase secrets as `STRIPE_READ_KEY`: a restricted key with Read on Customers, Invoices, Subscriptions, Charges and Refunds. Never put it in this repo.
+- `stripe.sql`: `cp_stripe` says which Stripe customer each client is. Only Funnal can read it. A client only ever gets their own payments, with the portal and Payments space open.
+- `portal-logo.sql`: `cp_portals.mark_url` is a square logo just for the portal, so the Content Calendar keeps the full one.

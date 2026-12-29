@@ -130,6 +130,12 @@
         var r = await fetch(cfg.url + '/functions/v1/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + (s ? s.access_token : cfg.key) }, body: JSON.stringify(o) });
         var j = await r.json(); if (!r.ok && j.error !== 'login') throw new Error(j.error || 'broken'); return j;
       },
+      // Stripe is only ever read, by its own locked-down function
+      async stripe(o) {
+        var t = (await sb.auth.getSession()).data.session, r = await fetch(cfg.url + '/functions/v1/portal-stripe', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + (t ? t.access_token : cfg.key) }, body: JSON.stringify(o) });
+        var j = await r.json(); if (!r.ok) throw new Error(j.error || 'broken'); return j;
+      },
+      async pair(id, cus, label) { ok(cus ? await sb.from('cp_stripe').upsert({ client_id: id, customer: cus, label: label }) : await sb.from('cp_stripe').delete().eq('client_id', id)); },
       async me(e) { return ok(await sb.from('cc_members').select('*').eq('email', e).maybeSingle()); },
       async all() {
         var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); }), [sb.from('cp_people').select('email,name,title,photo')]));
@@ -172,11 +178,15 @@
     function Py(c, l) { l.forEach(function (x, i) { db.payments.push({ id: nid(), client_id: c, label: x[0], amount: x[1], every: x[2], starts_on: x[3], ends_on: null, paid_to: x[4] || 'Funnal', note: null, sort: i }); }); }
     Py('larkmoor', [['Website care plan', 99, 'month', D(-11)], ['Website hosting', null, 'month', D(-11), 'Webflow']]); Py('tenon', [['CRM care', 99, 'month', D(-3)]]);
     var mem = [{ email: 'beth@larkmoor.example', name: 'Beth', role: 'client', client_id: 'larkmoor' }, { email: 'tom@tenon.example', name: 'Tom', role: 'client', client_id: 'tenon' }];
+    var Sp = function (n, a, l, st) { return { on: D(n), due: null, amount: a, cur: 'gbp', state: st || 'paid', back: 0, label: l, url: 'https://invoice.stripe.com/' }; }, Sn = function (n, a, e) { return { on: D(n), amount: a, cur: 'gbp', every: e }; };
+    var str = { larkmoor: { label: 'Larkmoor House', list: [Sp(-11, 99, 'Website care plan'), Sp(-19, 649, 'Social media'), Sp(-41, 99, 'Website care plan'), Sp(-47, 649, 'Social media')], next: [Sn(9, 649, '4weeks')] }, tenon: { label: 'Tenon Joinery Ltd', list: [Sp(-3, 99, 'CRM care', 'failed'), Sp(-33, 99, 'CRM care')], next: [] } };
     function key(tb) { return tb.replace('cp_', ''); }
     function cp(x) { return JSON.parse(JSON.stringify(x)); }
     return {
       async user() { return { email: DEMO === 'team' ? 'sam@funnal.co.uk' : 'beth@larkmoor.example' }; }, async signIn() { return this.user(); }, async signOut() {}, async passed() { return !CODE; },
       async door(o) { await new Promise(function (r) { setTimeout(r, 500); }); return o.do === 'check' && o.code === '000000' ? { error: 'wrong' } : { ok: true, wait: 0 }; },
+      async stripe(o) { await new Promise(function (r) { setTimeout(r, 350); }); if (o.do === 'one') return cp(Object.assign({ on: !!str[o.client] }, str[o.client])); if (o.do === 'all') return cp({ key: '', clients: str }); return { key: '', customers: [{ id: 'cus_larkmoor', name: 'Larkmoor House', email: 'beth@larkmoor.example' }, { id: 'cus_tenon1', name: 'Tenon Joinery Ltd', email: 'tom@tenon.example' }, { id: 'cus_orlestone', name: 'Orlestone', email: 'imogen@orlestone.example' }] }; },
+      async pair(id, cus, label) { if (cus) str[id] = { label: label, list: [], next: [] }; else delete str[id]; },
       async me() { return DEMO === 'team' ? { email: 'sam@funnal.co.uk', name: 'Sam', role: 'admin' } : { email: 'beth@larkmoor.example', name: 'Beth', role: 'client', client_id: 'larkmoor' }; },
       async all() { var x = cp(db); if (DEMO !== 'team') Object.keys(x).forEach(function (k) { x[k] = x[k].filter(function (r) { return (r.client_id || r.id) === 'larkmoor'; }); }); return x; },
       async review(c) { return c === 'larkmoor' ? 3 : 0; }, async nextPost() { return { title: 'Our year in 30 seconds', post_date: D(1), post_type: 'reel' }; },
@@ -191,7 +201,7 @@
   }
 
   /* ---- state ---- */
-  var api = null, S = { me: null, m: null, D: null, extra: {}, members: null, busy: {} };
+  var api = null, S = { me: null, m: null, D: null, extra: {}, members: null, busy: {}, st: null, sta: 0, one: {} };
   function admin() { return S.m && S.m.role === 'admin'; }
   function cl(slug) { return S.D.clients.find(function (c) { return c.slug === slug || c.id === slug; }); }
   function of(k, id) { return S.D[k].filter(function (x) { return x.client_id === id; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0) || String(a.created_at || '').localeCompare(b.created_at || ''); }); }
@@ -235,7 +245,7 @@
   /* ---- small pieces ---- */
   function face(e) { return (S.D && S.D.people || []).find(function (p) { return e && p.email === String(e).toLowerCase(); }) || {}; }
   function pic(src, name) { return /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(src || '') ? '<img src="' + src + '" alt="">' : esc(String(name || '?').charAt(0).toUpperCase()); }
-  function mark(c, k) { return '<span class="cp-mark ' + (k || '') + (c.logo_url && safe(c.logo_url) ? /#tile$/.test(c.logo_url) ? ' img tl' : ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(c.logo_url) ? '<img src="' + safe(c.logo_url) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
+  function mark(c, k) { var u = S.D && portal(c.id).mark_url || c.logo_url || ''; return '<span class="cp-mark ' + (k || '') + (safe(u) ? /#tile$/.test(u) ? ' img tl' : ' img' : '') + '" style="--a:' + hex(c.accent) + '">' + (safe(u) ? '<img src="' + safe(u) + '" alt="' + esc(c.name) + '">' : DEMO && c.id === 'larkmoor' ? TIPI : esc(c.name.replace(/^the\s+/i, '').charAt(0).toUpperCase())) + '</span>'; }
   function ring(pc, txt) { var r = 25, l = 2 * Math.PI * r; return '<span class="cp-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="' + r + '"/><circle class="v" cx="30" cy="30" r="' + r + '" stroke-dasharray="' + l.toFixed(1) + '" style="--l:' + l.toFixed(1) + ';stroke-dashoffset:' + (l * (1 - pc)).toFixed(1) + '"/></svg><b>' + txt + '</b></span>'; }
   function btn(t, u, k, i) { return '<a class="cp-btn ' + (k || '') + '" href="' + u + '" target="_blank" rel="noopener">' + t + (i === 0 ? '' : I.out) + '</a>'; }
   function toast(t, bad) { var n = document.createElement('div'); n.className = 'cp-toast' + (bad ? ' bad' : ''); n.setAttribute('role', 'status'); n.textContent = t; $$('.cp-toast', document).forEach(function (x) { x.remove(); }); document.body.appendChild(n); setTimeout(function () { n.classList.add('out'); setTimeout(function () { n.remove(); }, 300); }, bad ? 4200 : 2400); }
@@ -326,9 +336,49 @@
     document.title = (r.v === 'clients' ? 'Clients' : r.v === 'edit' ? r.c.name : r.s === 'home' ? r.c.name : SP[r.s].n) + ' | Funnal';
     if (r.s === 'calendar') mountCal(r.c);
     if (r.c && r.v !== 'edit' && !S.extra[r.c.id] && spaces(r.c).indexOf('calendar') >= 0) Promise.all([api.review(r.c.id), api.nextPost(r.c.id)]).then(function (x) { S.extra[r.c.id] = { review: x[0], next: x[1] }; calm(function () { if (S.r && S.r.c === r.c && S.r.v !== 'edit' && S.r.s !== 'calendar') render(1); else if (S.r && S.r.s === 'calendar') render.badge(); }); }).catch(function () { S.extra[r.c.id] = { review: 0 }; });
+    if (r.v === 'clients' || r.v === 'edit') stripe();
+    else if (r.c && (r.s === 'home' || r.s === 'payments') && spaces(r.c).indexOf('payments') >= 0 && !S.one[r.c.id]) { S.one[r.c.id] = { on: false }; api.stripe({ do: 'one', client: r.c.id }).then(function (x) { S.one[r.c.id] = x; if (x.on) calm(function () { if (S.r && S.r.c === r.c && (S.r.s === 'home' || S.r.s === 'payments') && S.r.v !== 'edit') render(1); }); }).catch(function (e) { console.warn(e); }); }
     if (r.v === 'edit' && !S.members) api.members().then(function (x) { S.members = x; calm(function () { if (S.r && S.r.v === 'edit') render(1); }); }).catch(fail);
   }
   render.badge = function () { var n = S.extra[S.r.c.id].review; $$('a[data-k=calendar]').forEach(function (a) { if (n && !$('i', a)) a.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); }); };
+
+  /* ---- who has paid, straight from Stripe ---- */
+  function cash(n, cur) { return !cur || cur === 'gbp' ? money(n) : new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur.toUpperCase() }).format(n); }
+  function owed(x) { return (x && x.list || []).filter(function (p) { return p.state === 'failed' || p.state === 'late'; }); }
+  function short(d) { return fmt(d, { day: 'numeric', month: 'short' }); }
+  var PAID = { paid: 'Paid', clearing: 'On its way', failed: 'Didn\u2019t go through', late: 'Late', open: 'Not paid yet', refunded: 'Refunded' };
+  function stripe(now) {
+    if (S.stb || !now && Date.now() - S.sta < 120000) return; S.stb = 1;
+    return api.stripe({ do: 'all' }).catch(function (e) { console.warn(e); return S.st && !S.st.key ? S.st : { key: 'down', clients: {} }; }).then(function (x) {
+      S.st = x; S.stb = 0; S.sta = Date.now(); calm(function () { var b = $('[data-stripe]'); if (!S.r) return; if (S.r.v === 'clients') render(1); else if (S.r.v === 'edit' && b) { b.outerHTML = stripeBox(S.r.c); $('[data-stripe]').classList.add('sh'); } });
+    });
+  }
+  function stripeWhy() {
+    var k = S.st && S.st.key; return !k ? '' : { missing: 'Add a read-only key and you\u2019ll see who\u2019s paid.', full: 'That key can move money, so it\u2019s been ignored. Please use a read-only one.', public: 'That\u2019s the publishable key. It needs the read-only one, starting rk_live_.', shape: 'That doesn\u2019t look like a Stripe key. It should start rk_live_.', dead: 'Stripe says that key no longer works. Please make a new one.', permission: 'The key also needs to read ' + (S.st.need || []).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.', down: 'Stripe isn\u2019t answering. Try again in a minute.' }[k] || '';
+  }
+  function stripeSet() { var w = stripeWhy(), u = (window.CC_CONFIG || {}).url || ''; return w && S.st.key !== 'down' ? '<div class="cp-ask cp-rise"><span><b>Connect Stripe</b>' + w + '</span>' + btn('Open', 'https://supabase.com/dashboard/project/' + encodeURIComponent(u.replace(/^https:\/\/|\..*$/g, '')) + '/functions/secrets', 'ghost') + '</div>' : ''; }
+  function payRow(p) { return '<li class="' + p.state + '"><div><b>' + esc(p.label) + '</b><p>' + PAID[p.state] + (p.state === 'late' && p.due ? ', due ' + short(p.due) : p.state === 'open' && p.due ? ', due ' + short(p.due) : ' ' + short(p.on)) + (p.back ? ', ' + cash(p.back, p.cur) + ' refunded' : '') + '</p></div><strong>' + cash(p.amount, p.cur) + '</strong>' + (safe(p.url) ? '<a class="cp-ib" href="' + safe(p.url) + '" target="_blank" rel="noopener" aria-label="' + (p.state === 'paid' || p.state === 'refunded' ? 'Receipt' : 'Open the invoice') + ', ' + esc(p.label) + ', ' + short(p.on) + '">' + I.out + '</a>' : '') + '</li>'; }
+  // Does what Stripe is going to take match what the portal tells the client?
+  function clash(c, x) {
+    var ours = pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), n = (x.next || [])[0]; if (!n || n.amount == null) return '';
+    var m = ours.find(function (p) { return Math.abs(p.amount - n.amount) < .01; }), d = m && dues(m, 1)[0];
+    return !m ? 'The portal doesn\u2019t list a ' + cash(n.amount, n.cur) + ' payment.' : !d ? 'The portal has no date for it yet.' : iso(dt(d)) !== n.on ? 'The portal says ' + short(d) + '.' : '';
+  }
+  function stripeBox(c) {
+    var s = S.st, x = s && s.clients && s.clients[c.id], h, add = '';
+    if (!s) h = '<p class="cp-mu">Checking\u2026</p>'; else if (s.key) h = '<p class="cp-mu">' + stripeWhy() + '</p>';
+    else if (!x) h = '<p class="cp-mu">Tell us which Stripe customer they are, and their payments show up here.</p><button class="cp-btn ghost" data-edit="stripe:">Match them</button>';
+    else {
+      var n = (x.next || [])[0], w = clash(c, x); add = '<button class="cp-lk" data-edit="stripe:">Change</button>';
+      h = '<p class="cp-mu">' + (x.gone ? 'Stripe can\u2019t find this customer any more.' : 'Matched to ' + esc(x.label || 'a customer') + (s.test ? ', in test mode' : '') + '.' + (n ? ' Next, ' + (n.amount == null ? '' : cash(n.amount, n.cur) + ' on ') + short(n.on) + '.' : x.paused ? ' Their payments are paused.' : x.ending ? ' Their payments are ending.' : ' Nothing set to repeat.')) + '</p>' + (w ? '<p class="cp-warn">' + w + '</p>' : '') +
+        (x.list.length ? '<ul class="cp-pays rc">' + x.list.slice(0, 6).map(payRow).join('') + '</ul>' : x.gone ? '' : '<p class="cp-mu">No payments yet.</p>');
+    }
+    return '<section class="cp-card cp-ed cp-rise" data-stripe><div class="cp-ch"><h2>Stripe</h2>' + add + '</div>' + h + '</section>';
+  }
+  function paidChip(c) {
+    var s = S.st; if (!s || s.key) return ''; var x = s.clients[c.id], o = owed(x), l = x && x.list[0];
+    return !x ? (pays(c).some(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }) ? '<em>Not matched</em>' : '') : x.gone ? '<em class="no">Check match</em>' : o.length ? '<em class="no">' + (o[0].state === 'failed' ? 'Failed' : 'Late') + '</em>' : l && l.state === 'paid' ? '<em class="ok">Paid ' + short(l.on) + '</em>' : l ? '<em>' + PAID[l.state] + '</em>' : '<em>Not paid yet</em>';
+  }
 
   /* ---- what a client sees ---- */
   function project(id, k) { return of('projects', id).filter(function (p) { return p.kind === k; }); }
@@ -358,6 +408,7 @@
       var st = steps(c.id), P = portal(c.id), sp = spaces(c), up = upcoming(pays(c), 1)[0], ex = S.extra[c.id] || {}, has = function (k) { return sp.indexOf(k) >= 0; };
       var wait = [];
       if (has('calendar') && ex.review) wait.push('<li class="cp-step"><a class="cp-ck go" href="' + href(r, 'calendar') + '" aria-hidden="true" tabindex="-1">' + I.calendar + '</a><div><b>' + plural(ex.review, 'post') + ' to check</b><p>Have a read, then approve or ask for a change.</p><a class="cp-lk" href="' + href(r, 'calendar') + '">Open the calendar' + I.arrow + '</a></div></li>');
+      if (has('payments')) owed(S.one[c.id]).forEach(function (p) { if (safe(p.url)) wait.push('<li class="cp-step"><a class="cp-ck go" href="' + href(r, 'payments') + '" aria-hidden="true" tabindex="-1">' + I.payments + '</a><div><b>' + cash(p.amount, p.cur) + ' to pay</b><p>' + (p.state === 'failed' ? 'The last try didn\u2019t go through.' : 'It was due' + (p.due ? ' on ' + fmt(p.due, { day: 'numeric', month: 'long' }) : ' a little while ago') + '.') + '</p><a class="cp-lk" href="' + safe(p.url) + '" target="_blank" rel="noopener">Pay it securely' + I.out + '</a></div></li>'); });
       var must = st.mine.filter(function (t) { return !t.optional; }), list = has('start') ? must.concat(st.mine.filter(function (t) { return t.optional; })) : [], n = must.length * (has('start') ? 1 : 0) + wait.length;
       var W = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things'][n] || n + ' things';
       var tile = function (k, a, b, v) { return '<a class="cp-tile cp-rise" href="' + href(r, k) + '"><span class="ic">' + I[SP[k].i] + '</span>' + (v || '') + '<b>' + SP[k].n + '</b><small>' + a + '</small>' + (b ? '<em>' + b + '</em>' : '') + '</a>'; };
@@ -397,10 +448,13 @@
     payments: function (c) {
       var l = pays(c), up = upcoming(l, 5), a = up[0], st = safe(portal(c.id).stripe_url);
       var group = function (t, x) { return x.length ? '<h2 class="cp-sh cp-rise">' + t + '</h2><section class="cp-card cp-rise"><ul class="cp-pays">' + x.map(function (p) { var n = dues(p, 1)[0]; return '<li><div><b>' + esc(p.label) + '</b><p>' + cap(EVERY[p.every]) + (n ? ', next on ' + fmt(n, { day: 'numeric', month: 'long' }) : '') + (p.note ? '. ' + esc(p.note) : '') + '</p></div><strong>' + (p.amount ? money(p.amount) : 'To ' + esc(p.paid_to)) + '</strong></li>'; }).join('') + '</ul></section>' : ''; };
-      if (!l.length) return head('Payments', 0, 0, 'payments') + empty('payments', 'Nothing due', 'When there\u2019s a payment coming up, you\u2019ll see it here first.');
-      return (a ? '<section class="cp-pay cp-rise">' + aura(c) + '<div><p>Next payment</p><h1>' + (a.p.amount ? num(a.p.amount, 1) : esc(a.p.paid_to)) + ' <span>' + until(a.d).toLowerCase() + '</span></h1><p>' + esc(a.p.label) + ', ' + fmt(a.d) + '</p></div>' + (st ? btn('Manage payments', st) : '') + '</section>' +
+      var one = S.one[c.id] || {}, due = owed(one).filter(function (p) { return safe(p.url); }), past = (one.list || []).filter(function (p) { return due.indexOf(p) < 0; });
+      var late = due.map(function (p) { return '<div class="cp-ask late cp-rise"><span><b>' + cash(p.amount, p.cur) + ' to pay</b>' + (p.state === 'failed' ? 'The last try didn\u2019t go through.' : p.due ? 'It was due on ' + fmt(p.due, { day: 'numeric', month: 'long' }) + '.' : 'It\u2019s a little late.') + '</span>' + btn('Pay it securely', safe(p.url)) + '</div>'; }).join('');
+      var paid = past.length ? '<h2 class="cp-sh cp-rise">So far</h2><section class="cp-card cp-rise"><ul class="cp-pays rc">' + past.slice(0, 12).map(payRow).join('') + '</ul></section>' : '';
+      if (!l.length) return late || paid ? head('Payments', 0, 0, 'payments') + late + paid + ask(c, 'Question about a payment?', 'Payment question') : head('Payments', 0, 0, 'payments') + empty('payments', 'Nothing due', 'When there\u2019s a payment coming up, you\u2019ll see it here first.');
+      return late + (a ? '<section class="cp-pay cp-rise">' + aura(c) + '<div><p>Next payment</p><h1>' + (a.p.amount ? num(a.p.amount, 1) : esc(a.p.paid_to)) + ' <span>' + until(a.d).toLowerCase() + '</span></h1><p>' + esc(a.p.label) + ', ' + fmt(a.d) + '</p></div>' + (st ? btn('Manage payments', st) : '') + '</section>' +
         (up.length > 1 ? '<ol class="cp-line cp-rise">' + up.map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.p.label) + '</small></li>'; }).join('') + '</ol>' : '') : head('Payments', 0, 0, 'payments')) +
-        group('Paid to Funnal', l.filter(function (p) { return /^funnal$/i.test(p.paid_to); })) + group('Paid to others', l.filter(function (p) { return !/^funnal$/i.test(p.paid_to); })) + ask(c, 'Question about a payment?', 'Payment question');
+        group('Paid to Funnal', l.filter(function (p) { return /^funnal$/i.test(p.paid_to); })) + group('Paid to others', l.filter(function (p) { return !/^funnal$/i.test(p.paid_to); })) + paid + ask(c, 'Question about a payment?', 'Payment question');
     }
   };
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -443,18 +497,21 @@
   /* ---- what Sam and James see ---- */
   function viewClients() {
     var l = S.D.clients.slice().sort(function (a, b) { return portal(b.id).is_open - portal(a.id).is_open || a.name.localeCompare(b.name); });
-    var pay = []; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 1).forEach(function (u) { pay.push({ c: c, d: u.d, p: u.p }); }); }); pay.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    var pay = []; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 3).forEach(function (u) { pay.push({ c: c, d: u.d, p: u.p }); }); }); pay.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     var soon = iso(add(today(), 30)), due = 0, wait = 0; l.forEach(function (c) { upcoming(pays(c).filter(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }), 6).forEach(function (u) { if (iso(u.d instanceof Date ? u.d : dt(u.d)) <= soon) due += +u.p.amount; }); wait += steps(c.id).must; });
     var fig = function (n, t, m) { return '<div class="cp-rise">' + num(n, m) + '<small>' + t + '</small></div>'; };
+    var got = [], bad = []; l.forEach(function (c) { var x = S.st && S.st.clients && S.st.clients[c.id]; if (!x) return; owed(x).forEach(function (p) { bad.push({ c: c, p: p }); }); x.list.forEach(function (p) { if (p.state === 'paid' && p.on >= iso(add(today(), -45))) got.push({ c: c, p: p }); }); }); got.sort(function (a, b) { return a.p.on < b.p.on ? 1 : -1; });
+    var chase = bad.map(function (u) { return '<a class="cp-ask late cp-rise" href="#/client/' + encodeURIComponent(u.c.slug || u.c.id) + '"><span><b>' + esc(u.c.name) + ', ' + cash(u.p.amount, u.p.cur) + '</b>' + (u.p.state === 'failed' ? 'Their payment didn\u2019t go through.' : 'Late' + (u.p.due ? ', due ' + short(u.p.due) : '') + '.') + '</span>' + I.arrow + '</a>'; }).join('');
     return '<div class="cp-h cp-rise"><div><p class="cp-mu">' + fmt(new Date()) + '</p><h1>' + say(hello() + (S.m.name ? ', ' + S.m.name.split(' ')[0] : '') + '.') + '</h1></div><button class="cp-btn" data-new>' + I.plus + 'New client</button></div>' +
       (DEMO ? '' : '<div class="cp-bans">' + banner('crew', 'Crew', 'Your DMs, the game and today', 'https://www.funnal.co.uk/crew') + banner('pipe', 'Pipeline', 'Prospects, quotes and your diary', 'https://www.funnal.co.uk/crew#pipeline') + '</div>') +
-      '<div class="cp-figs">' + fig(l.length, l.length === 1 ? 'client' : 'clients') + fig(wait, wait === 1 ? 'thing to chase' : 'things to chase') + fig(Math.round(due), 'due in 30 days', 1) + '</div>' +
+      '<div class="cp-figs">' + fig(l.length, l.length === 1 ? 'client' : 'clients') + fig(wait, wait === 1 ? 'thing to chase' : 'things to chase') + fig(Math.round(due), 'due in 30 days', 1) + '</div>' + chase + stripeSet() +
       (l.length ? '<div class="cp-cls">' + l.map(function (c) {
         var P = portal(c.id), s = steps(c.id), k = encodeURIComponent(c.slug || c.id), n = upcoming(pays(c), 1)[0];
         return '<a class="cp-cl cp-rise" style="--a:' + hex(c.accent) + '" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
-          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.must ? s.must + ' waiting on them' : s.all.some(function (t) { return !t.done_at && t.owner === 'funnal'; }) ? 'Waiting on us' : 'Nothing needed') + '</small>' : '<small>' + (spaces(c).indexOf('start') < 0 && spaces(c).length ? 'Nothing needed' : 'No checklist') + '</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + '</span></a>';
+          '<span class="st">' + (s.all.length ? '<span class="cp-bar"><i style="--w:' + s.pc + '"></i></span><small>' + (s.pc === 1 ? 'Onboarded' : s.must ? s.must + ' waiting on them' : s.all.some(function (t) { return !t.done_at && t.owner === 'funnal'; }) ? 'Waiting on us' : 'Nothing needed') + '</small>' : '<small>' + (spaces(c).indexOf('start') < 0 && spaces(c).length ? 'Nothing needed' : 'No checklist') + '</small>') + '</span><span class="py">' + (n ? '<b>' + (n.p.amount ? money(n.p.amount) : '') + '</b><small>' + fmt(n.d, { day: 'numeric', month: 'short' }) + '</small>' : '') + paidChip(c) + '</span></a>';
       }).join('') + '</div>' : empty('clients', 'No clients yet', 'Add your first one and their portal is ready in a minute.')) +
-      (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '');
+      (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '') +
+      (got.length ? '<h2 class="cp-sh cp-rise">Paid lately</h2><section class="cp-card cp-rise"><ul class="cp-pays rc">' + got.slice(0, 6).map(function (u) { return payRow(Object.assign({}, u.p, { label: u.c.name })); }).join('') + '</ul></section>' : '');
   }
   function row(k, id, t, s, x) { return '<li><button class="r" data-edit="' + k + ':' + esc(id) + '"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>' + (x || '') + '</li>'; }
   function box(h, b, add, hint) { return '<section class="cp-card cp-ed cp-rise"><div class="cp-ch"><h2>' + h + '</h2>' + (add ? '<button class="cp-lk" data-edit="' + add + ':">' + I.plus + 'Add</button>' : '') + '</div>' + (hint ? '<p class="cp-mu">' + hint + '</p>' : '') + b + '</section>'; }
@@ -469,7 +526,7 @@
       box('Projects', ul(pj.map(function (x) { return row('projects', x.id, SP[x.kind].n + (x.name ? ', ' + esc(x.name) : ''), STAGE[x.kind][x.stage][0]); }).join('')), 'projects', pj.length ? '' : 'A website, CRM or brand, and the stage it\u2019s at.') + '</div><div>' +
       box('A note from us', '<textarea class="cp-in" data-note rows="3" maxlength="400" aria-label="Note" placeholder="Shows at the top of their home. Keep it friendly.">' + esc(P.note || '') + '</textarea>') +
       box('Documents', ul(d.map(function (x) { return row('docs', x.id, esc(x.title), KIND[x.kind][0]); }).join('')), 'docs', d.length ? '' : 'Links to files in Google Drive.') +
-      box('Payments', ul((c.billing_start && c.billing_amount ? row('client', c.id, 'Social media', money(c.billing_amount) + ' ' + EVERY[c.billing_every === '4weeks' ? '4weeks' : 'month'] + ', shared with the calendar') : '') + py.map(function (x) { return row('payments', x.id, esc(x.label), (x.amount ? money(x.amount) + ' ' + EVERY[x.every] : cap(EVERY[x.every])) + (/^funnal$/i.test(x.paid_to) ? '' : ', to ' + esc(x.paid_to))); }).join('')), 'payments') +
+      box('Payments', ul((c.billing_start && c.billing_amount ? row('client', c.id, 'Social media', money(c.billing_amount) + ' ' + EVERY[c.billing_every === '4weeks' ? '4weeks' : 'month'] + ', shared with the calendar') : '') + py.map(function (x) { return row('payments', x.id, esc(x.label), (x.amount ? money(x.amount) + ' ' + EVERY[x.every] : cap(EVERY[x.every])) + (/^funnal$/i.test(x.paid_to) ? '' : ', to ' + esc(x.paid_to))); }).join('')), 'payments') + stripeBox(c) +
       box('Links and contacts', ul(row('links', c.id, 'Shared folder', safe(P.drive_url) ? 'Added' : 'Not added') + row('links', c.id, 'Stripe payments page', safe(P.stripe_url) ? 'Added' : 'Not added') + row('links', c.id, 'Their contacts', people(c).map(function (p) { return esc(p.name); }).join(' and ')))) +
       box('Who can log in', ul(ms.map(function (m) { return '<li><span class="r"><b>' + esc(m.name || m.email) + '</b><small>' + esc(m.email) + '</small></span><button class="cp-lk" data-unm="' + esc(m.email) + '">Remove</button></li>'; }).join('')), 'members', S.members ? 'The same login works for their calendar.' : 'Loading\u2026') + '</div></div>';
   }
@@ -483,10 +540,12 @@
       if (f[2] === 'pick') return '<fieldset><legend>' + f[1] + '</legend><div class="cp-chips">' + f[3].map(function (o) { return '<label class="cp-chip"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></fieldset>';
       if (f[2] === 'hint') return '<p class="cp-mu cp-hint">' + f[1] + '</p>';
       if (f[2] === 'photo') return '<div class="cp-ph"><span class="cp-av">' + pic(val, S.m.name) + '</span><span><label class="cp-lk">' + f[1] + '<input type="file" accept="image/jpeg,image/png"></label><button type="button" class="cp-lk" data-rm' + (val ? '' : ' hidden') + '>Remove</button></span></div>';
+      if (f[2] === 'list') return '<fieldset class="cp-list"><legend>' + f[1] + '</legend><input class="cp-in" type="search" data-lq placeholder="Search" aria-label="Search"><div>' + f[3].map(function (o) { return '<label data-t="' + esc((o[1] + ' ' + o[2]).toLowerCase()) + '"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (val === o[0] ? ' checked' : '') + '><i></i><span><b>' + esc(o[1]) + '</b>' + esc(o[2]) + '</span>' + (o[3] ? '<em>Looks right</em>' : '') + '</label>'; }).join('') + '<p class="cp-mu" hidden>Nobody by that name.</p></div></fieldset>';
       if (f[2] === 'tick') return '<label class="cp-open sm"><span><b>' + f[1] + '</b></span><input type="checkbox" role="switch" name="' + n + '"' + (val ? ' checked' : '') + '><i></i></label>';
       return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : f[2] === 'tel' ? ' autocomplete="tel"' : '') + '>') + '</label>';
     }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>' + say.del + '</button>' : '') + '<button class="cp-btn" type="submit">' + say.save + '</button></div></form>';
     root.appendChild(w); document.documentElement.classList.add('cp-lock'); SND('open');
+    var lq = $('[data-lq]', w); if (lq) lq.oninput = function () { var q = lq.value.trim().toLowerCase(), n = 0; $$('.cp-list label', w).forEach(function (l) { l.hidden = l.dataset.t.indexOf(q) < 0; if (!l.hidden) n++; }); $('.cp-list p', w).hidden = !!n; };
     var f = $('form', w); function shut() { w.classList.add('out'); document.documentElement.classList.remove('cp-lock'); document.removeEventListener('keydown', kd); setTimeout(function () { w.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); }, REDUCED ? 0 : 240); }
     function kd(e) { if (e.key === 'Escape') { SND('close'); shut(); } if (e.key === 'Tab') { var q = $$('button,input,textarea', f).filter(function (x) { return x.offsetParent; }), a = q[0], z = q[q.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }
     document.addEventListener('keydown', kd);
@@ -494,7 +553,7 @@
     var D = $('[data-del]', w); if (D) D.onclick = async function () { if (!D.dataset.sure) { D.dataset.sure = 1; D.textContent = 'Sure? Tap again'; setTimeout(function () { if (D.isConnected) { delete D.dataset.sure; D.textContent = say.del; } }, 3000); return; } try { await del(); shut(); SND('off'); render(1); toast(say.deleted); } catch (e) { fail(e); } };
     f.onsubmit = async function (e) {
       e.preventDefault(); var o = {}, er = $('.cp-err', f), b = $('[type=submit]', f); er.textContent = '';
-      fields.forEach(function (x) { if (x[2] === 'hint' || x[2] === 'photo') return; var i = f.elements[x[0]]; o[x[0]] = x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
+      fields.forEach(function (x) { if (x[2] === 'hint' || x[2] === 'photo') return; var i = f.elements[x[0]]; o[x[0]] = x[2] === 'list' ? ($('[name=' + x[0] + ']:checked', f) || {}).value || null : x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
       for (var i = 0; i < fields.length; i++) { var x = fields[i]; if (x[2] === 'url' && o[x[0]] && !safe(o[x[0]])) { er.textContent = x[1] + ' needs to be a link starting https://'; SND('err'); f.elements[x[0]].focus(); return; } }
       b.disabled = true; try { var bad = await save(o); if (bad) { er.textContent = bad; SND('err'); b.disabled = false; return; } shut(); SND('save'); if (S.r) render(1); if (say.saved) toast(say.saved); } catch (x) { b.disabled = false; er.textContent = /duplicate/i.test(x.message || '') ? 'That\u2019s already in use.' : 'That didn\u2019t save. Please try again.'; console.warn(x); SND('err'); }
     };
@@ -517,10 +576,11 @@
         var r = put('clients', await api.client(o)); if (k === 'new') { put('portals', await api.portal({ client_id: r.id }), 'client_id'); location.hash = '#/client/' + encodeURIComponent(r.slug); }
       });
     }
-    if (k === 'links') { var P = portal(c.id), T = people(c), a = T[0] || {}, b = T[1] || {}; return sheet('Links and contacts', [['drive_url', 'Shared Google Drive folder', 'url', 'https://drive.google.com/\u2026'], ['stripe_url', 'Stripe payments page', 'url', 'https://billing.stripe.com/\u2026'], ['n1', 'Main contact'], ['e1', 'Email', 'email'], ['w1', 'WhatsApp link', 'url', 'https://wa.me/44\u2026'], ['n2', 'Second contact'], ['e2', 'Email', 'email']], { drive_url: P.drive_url, stripe_url: P.stripe_url, n1: a.name, e1: a.email, w1: a.whatsapp, n2: b.name, e2: b.email }, async function (o) {
+    if (k === 'links') { var P = portal(c.id), T = people(c), a = T[0] || {}, b = T[1] || {}; return sheet('Links and contacts', [['drive_url', 'Shared Google Drive folder', 'url', 'https://drive.google.com/\u2026'], ['stripe_url', 'Stripe payments page', 'url', 'https://billing.stripe.com/\u2026'], ['mark_url', 'Square logo, just for their portal', 'url', 'https://'], ['n1', 'Main contact'], ['e1', 'Email', 'email'], ['w1', 'WhatsApp link', 'url', 'https://wa.me/44\u2026'], ['n2', 'Second contact'], ['e2', 'Email', 'email']], { drive_url: P.drive_url, stripe_url: P.stripe_url, mark_url: P.mark_url, n1: a.name, e1: a.email, w1: a.whatsapp, n2: b.name, e2: b.email }, async function (o) {
       var l = []; if (o.n1) l.push({ name: o.n1, role: a.role || 'Your main contact', email: o.e1, whatsapp: o.w1 }); if (o.n2) l.push({ name: o.n2, role: b.role || 'Also on your team', email: o.e2 });
-      put('portals', await api.portal(Object.assign({}, P, { drive_url: o.drive_url, stripe_url: o.stripe_url, contacts: l })), 'client_id');
+      put('portals', await api.portal(Object.assign({}, P, { drive_url: o.drive_url, stripe_url: o.stripe_url, mark_url: o.mark_url, contacts: l })), 'client_id');
     }); }
+    if (k === 'stripe') return match(c);
     if (k === 'members') return sheet('Add a login', [['name', 'Their name'], ['email', 'Their email', 'email']], {}, async function (o) { if (!/^\S+@\S+\.\S+$/.test(o.email || '')) return 'Please add their email.'; await api.member({ email: o.email.toLowerCase(), name: o.name, role: 'client', client_id: c.id }); S.members = await api.members(); setTimeout(function () { toast('Added. Now create their login in Supabase.'); }, 50); });
     var E = ED[k], cur = id && S.D[k].find(function (x) { return x.id === id; });
     var F = E[1]; if (k === 'projects' && cur) F = F.filter(function (f) { return f[0] !== 'kind'; }).map(function (f) { return f[0] === 'stage' ? ['stage', 'Stage', 'pick', STAGE[cur.kind].map(function (s, i) { return [i, s[0]]; })] : f; });
@@ -530,6 +590,18 @@
       if (cur) o.id = cur.id; else { o.client_id = c.id; o.sort = nextSort(k, c.id); } put(k, await api.save('cp_' + k, o));
       if (k === 'projects' && !cur) await space(c, o.kind, true);
     }, cur && async function () { await api.del('cp_' + k, cur.id); S.D[k] = S.D[k].filter(function (x) { return x.id !== cur.id; }); });
+  }
+  // Pick which Stripe customer a client is. Likely ones come first, but a person always chooses.
+  async function match(c) {
+    var r; try { r = await api.stripe({ do: 'customers' }); } catch (e) { return fail(e); } if (r.key) { S.st = { key: r.key, need: r.need, clients: {} }; render(1); return; }
+    var now = S.st && S.st.clients[c.id], mail = people(c).map(function (p) { return p.email; }).concat((S.members || []).filter(function (m) { return m.client_id === c.id; }).map(function (m) { return m.email; })).filter(function (e) { return e && !/@funnal\.co\.uk$/i.test(e); }).map(function (e) { return e.toLowerCase(); });
+    var key = c.name.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ''), first = key.length > 3 ? c.name.toLowerCase().replace(/^the\s+/, '').split(/\s+/).filter(function (w) { return w.length > 3; })[0] || key : key;
+    var l = r.customers.map(function (u) { var t = (u.name + ' ' + u.email).toLowerCase(), z = mail.indexOf(u.email.toLowerCase()) >= 0 ? 3 : t.replace(/[^a-z0-9]+/g, '').indexOf(key) >= 0 ? 2 : t.indexOf(first) >= 0 ? 1 : 0; return [u.id, u.name || u.email || 'No name', u.name ? u.email : '', z]; }).sort(function (a, b) { return b[3] - a[3] || a[1].localeCompare(b[1]); });
+    if (!l.length) { toast('There are no customers in Stripe yet.', 1); return; }
+    sheet('Match ' + c.name, [['cus', 'Which Stripe customer are they?', 'list', l]], {}, async function (o) {
+      if (!o.cus) return 'Please pick one.'; var u = l.find(function (x) { return x[0] === o.cus; }); try { await api.pair(c.id, o.cus, u[1].slice(0, 200)); } catch (e) { if (/duplicate|unique/i.test(e.message || '')) return 'Another client is already matched to them.'; throw e; }
+      delete S.one[c.id]; stripe(1);
+    }, now && async function () { await api.pair(c.id, null); delete S.st.clients[c.id]; delete S.one[c.id]; }, { save: 'Match', saved: 'Matched', del: 'Unmatch', deleted: 'Unmatched' });
   }
   async function space(c, x, on) { var P = portal(c.id), s = (P.spaces || []).filter(function (y) { return y !== x; }); if (on) s.push(x); put('portals', await api.portal(Object.assign({}, P, { spaces: ORDER.filter(function (y) { return s.indexOf(y) >= 0; }) })), 'client_id'); if (x === 'calendar' && !DEMO) put('clients', await api.client({ id: c.id, has_calendar: on })); }
 
@@ -571,7 +643,7 @@
   function menu(b) {
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
     m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p>' + (DEMO ? '' : '<button data-m="me">Your profile</button>') + '<button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && (S.tx.can || S.tx.no && S.tx.no.length) ? '<button data-m="tx">Codes by text<small>' + (!S.tx.can ? 'Not set up' : S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
-    m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = null; S.extra = {}; last = ''; login(); }
+    m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = S.st = null; S.sta = 0; S.one = {}; S.extra = {}; last = ''; login(); }
       if (k === 'me') profile();
       if (k === 'tx') texting();
       if (k === 'pw') sheet('Change password', [['c', 'Current password', 'current'], ['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) {
