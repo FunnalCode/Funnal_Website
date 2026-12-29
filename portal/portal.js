@@ -7,6 +7,7 @@
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var DEMO = (function () { try { var q = new URLSearchParams(location.search); return q.has('demo') ? (q.get('demo') === 'team' ? 'team' : 'client') : ''; } catch (e) { return ''; } })();
   var CODE = (function () { try { return new URLSearchParams(location.search).get('demo') === 'code'; } catch (e) { return false; } })();
+  var HI = /[?&]demo=welcome\b/.test(location.search);
   // Embedded in the Packages page: the demo without its strip and account buttons, showing the spaces picked there
   var EMBED = (function () { try { return !!DEMO && new URLSearchParams(location.search).has('embed') && window.top !== window; } catch (e) { return false; } })(), WITH = null;
   var $ = function (s, n) { return (n || root).querySelector(s); }, $$ = function (s, n) { return [].slice.call((n || root).querySelectorAll(s)); };
@@ -35,6 +36,7 @@
     folder: ic('<path d="M3.500 7A1.500 1.500 0 0 1 5 5.500h4.200L11.500 8H19a1.500 1.500 0 0 1 1.500 1.500V18a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 18z"/>'),
     sign: ic('<path d="M3.500 19.500h17M5 15.500c3-9 6.500-12 7.500-10.500s-3.800 9.500-2.500 10.500 3-3.500 4.200-3.200.3 2.700 1.500 2.900 1.800-.7 2.800-1.200"/>'),
     guide: ic('<path d="M12 6.500C10 5 7 4.500 3.500 4.500v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13c-3.500 0-6.500.5-8.500 2zM12 6.500v13"/>'),
+    changes: ic('<path d="M4.500 19.500 14 10M12.500 8.500l3 3M10.500 4v3M9 5.500h3M19 12.500v3M17.500 14h3M18.500 4v2.500M17.200 5.200h2.600"/>'), inbox: ic('<path d="M4 13.500 6.200 6A2 2 0 0 1 8.100 4.500h7.800A2 2 0 0 1 17.800 6l2.200 7.500V18a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18z"/><path d="M4 13.500h4.500l1.200 2.200h4.600l1.200-2.200H20"/>'), cam: ic('<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="m5 17.500 4.500-4 3 2.500 3-3 4 3.500"/>'), send: ic('<path d="M12 19V5.500M6 11l6-6 6 6"/>', 2.200), share: ic('<path d="M12 14.500V3.500M8.500 6.500 12 3l3.500 3.500M8 10H6.500A1.500 1.500 0 0 0 5 11.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7.500a1.500 1.500 0 0 0-1.500-1.500H16"/>'),
     lock: ic('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>'),
     mail: ic('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.500 8 6 8-6"/>'), chat: ic('<path d="M20.500 11.500a8 8 0 0 1-11.800 7L4 20l1.500-4.500a8 8 0 1 1 15-4z"/>'),
     moon: '<span class="cp-m">' + ic('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>') + '</span>', sun: '<span class="cp-s">' + ic('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/>') + '</span>'
@@ -80,7 +82,7 @@
       var t = c.currentTime + .005 + at, o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .04, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(g0); o.start(t); o.stop(t + dur + .03);
     }
-    var L = { night: function () { [[659.250, .05, .7, .05], [493.880, .17, .9, .045], [329.630, .3, 1.1, .04]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, day: function () { [[329.630, .05, .7, .045], [493.880, .17, .8, .045], [659.250, .29, .9, .045], [987.770, .42, .9, .025]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, tap: function () { tone(1700, 0, .04, 'sine', .024); }, open: function () { tone(430, 0, .17, 'sine', .04, 780); }, close: function () { tone(660, 0, .13, 'sine', .03, 390); }, save: function () { tone(784, 0, .12, 'sine', .045); tone(1175, .075, .22, 'sine', .04); }, off: function () { tone(660, 0, .1, 'sine', .03, 440); }, all: function () { [523.250, 659.250, 783.990, 1046.500].forEach(function (f, i) { tone(f, i * .07, .34, 'triangle', .045); }); }, err: function () { tone(330, 0, .12, 'triangle', .045); tone(247, .11, .2, 'triangle', .045); }, hello: function () { [392, 523.250, 659.250].forEach(function (f, i) { tone(f, i * .09, .3, 'sine', .035); }); } };
+    var L = { send: function () { tone(520, 0, .13, 'sine', .035, 990); }, ping: function () { tone(880, 0, .14, 'sine', .04); tone(1318.500, .09, .26, 'sine', .035); }, build: function () { [196, 246.900, 293.700, 392, 493.900].forEach(function (f, i) { tone(f, i * .5, 1.5, 'sine', .022 + i * .004); }); }, ta: function () { [523.250, 659.250, 783.990, 1046.500, 1318.500].forEach(function (f, i) { tone(f, i * .06, .9, 'triangle', .04); }); }, night: function () { [[659.250, .05, .7, .05], [493.880, .17, .9, .045], [329.630, .3, 1.1, .04]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, day: function () { [[329.630, .05, .7, .045], [493.880, .17, .8, .045], [659.250, .29, .9, .045], [987.770, .42, .9, .025]].forEach(function (n) { tone(n[0], n[1], n[2], 'sine', n[3]); }); }, tap: function () { tone(1700, 0, .04, 'sine', .024); }, open: function () { tone(430, 0, .17, 'sine', .04, 780); }, close: function () { tone(660, 0, .13, 'sine', .03, 390); }, save: function () { tone(784, 0, .12, 'sine', .045); tone(1175, .075, .22, 'sine', .04); }, off: function () { tone(660, 0, .1, 'sine', .03, 440); }, all: function () { [523.250, 659.250, 783.990, 1046.500].forEach(function (f, i) { tone(f, i * .07, .34, 'triangle', .045); }); }, err: function () { tone(330, 0, .12, 'triangle', .045); tone(247, .11, .2, 'triangle', .045); }, hello: function () { [392, 523.250, 659.250].forEach(function (f, i) { tone(f, i * .09, .3, 'sine', .035); }); } };
     function p(n) { if (EMBED) try { if (localStorage.getItem('fnl-sound') === '0') return; } catch (e) {} if (on) try { L[n](); } catch (e) {} }
     p.on = function () { return on; }; p.set = function (v) { on = v; try { localStorage.setItem('cc-sound', v ? 'on' : 'off'); } catch (e) {} if (v) p('tap'); };
     return p;
@@ -97,8 +99,8 @@
   /* ---- what each space is, and the stages a project goes through ---- */
   var SP = {
     home: { n: 'Home', i: 'home' }, start: { n: 'Getting started', s: 'To do', i: 'start' }, calendar: { n: 'Calendar', i: 'calendar' }, website: { n: 'Website', i: 'website' }, crm: { n: 'CRM', i: 'crm' },
-    branding: { n: 'Branding', i: 'branding' }, docs: { n: 'Documents', s: 'Files', i: 'docs' }, payments: { n: 'Payments', i: 'payments' }
-  }, ORDER = ['start', 'calendar', 'website', 'crm', 'branding', 'docs', 'payments'];
+    branding: { n: 'Branding', i: 'branding' }, docs: { n: 'Documents', s: 'Files', i: 'docs' }, payments: { n: 'Payments', i: 'payments' }, changes: { n: 'Changes', i: 'changes' }, chat: { n: 'Chat', i: 'chat' }
+  }, ORDER = ['start', 'calendar', 'website', 'crm', 'branding', 'docs', 'payments', 'changes', 'chat'];
   var STAGE = {
     website: [['Onboarding', 'We\u2019re gathering what we need. Once your steps are ticked, we start designing.'], ['Build', 'We\u2019re designing and building it. We\u2019ll send you a private link the moment there\u2019s something to see.'], ['Revise', 'Have a good look round and tell us what to change. You get up to three rounds.'], ['Launch', 'Final checks, then we point your address at the new site.'], ['Live', 'It\u2019s out in the world. We keep it safe, quick and up to date.']],
     crm: [['Plan', 'We\u2019re mapping out how you work, so the system fits you.'], ['Build', 'We\u2019re building it around the way you already do things.'], ['Test', 'Have a play and try to break it. Tell us what you find.'], ['Launch', 'Moving your real customers and jobs in.'], ['Live', 'It\u2019s yours. We keep it running and add to it as you grow.']],
@@ -139,8 +141,19 @@
       async me(e) { return ok(await sb.from('cc_members').select('*').eq('email', e).maybeSingle()); },
       async all() {
         var r = await Promise.all([sb.from('cc_clients').select('*').order('name')].concat(T.map(function (t) { return sb.from(t).select('*'); }), [sb.from('cp_people').select('email,name,title,photo')]));
-        return { clients: ok(r[0]).filter(function (c) { return c.slug !== 'funnal'; }), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]), people: r[6].error ? [] : r[6].data };
+        return { clients: ok(r[0]).filter(function (c) { return c.slug !== 'funnal'; }), portals: ok(r[1]), projects: ok(r[2]), tasks: ok(r[3]), docs: ok(r[4]), payments: ok(r[5]), people: r[6].error ? [] : r[6].data, welcomed: await sb.from('cp_welcomed').select('email').then(function (x) { return x.error ? true : x.data.length > 0; }) };
       },
+      async talk() {
+        var t = admin(), r = await Promise.all([sb.from('cp_messages').select('*').order('created_at', { ascending: false }).limit(400), sb.from('cp_requests').select('*').order('created_at', { ascending: false }).limit(200), sb.from('cp_seen').select('*'), t ? sb.from('cp_events').select('*').order('id', { ascending: false }).limit(40) : { data: [] }, t ? sb.from('cp_alerts').select('email') : { data: [] }]).then(function (l) { return l.map(ok); });
+        return { messages: r[0], requests: r[1], seen: r[2], events: r[3], alerts: r[4].map(function (x) { return x.email; }) };
+      },
+      async say(c, b, p) { return one(ok(await sb.rpc('cp_say', { c: c, p_body: b, p_photo: p }))); },
+      async ask(c, a, b, p) { return one(ok(await sb.rpc('cp_ask', { c: c, p_about: a, p_body: b, p_photo: p }))); },
+      async saw(c) { ok(await sb.rpc('cp_saw', { c: c })); }, async hello() { ok(await sb.rpc('cp_hello')); }, async unveil(id) { return one(ok(await sb.rpc('cp_unveil', { p: id }))); }, async alertMe(v) { ok(await sb.rpc('cp_alert_me', { p_on: v })); },
+      async request(id, o) { return ok(await sb.from('cp_requests').update(o).eq('id', id).select().single()); }, async unrequest(id) { ok(await sb.from('cp_requests').delete().eq('id', id)); },
+      async photo(c, b) { var n = c + '/' + crypto.randomUUID() + '.jpg'; ok(await sb.storage.from('portal').upload(n, b, { contentType: 'image/jpeg' })); return n; },
+      async photos(l) { var o = {}, r = await sb.storage.from('portal').createSignedUrls(l, 43200); (r.data || []).forEach(function (x) { if (x.signedUrl) o[x.path] = x.signedUrl; }); return o; },
+      listen(f) { try { var h = sb.channel('cp-talk'); ['cp_messages', 'cp_requests'].forEach(function (t) { h.on('postgres_changes', { event: '*', schema: 'public', table: t }, f); }); h.subscribe(); } catch (e) { console.warn(e); } },
       async profile(n, t, p) { var r = ok(await sb.rpc('cp_profile', { p_name: n, p_title: t, p_photo: p })); return Array.isArray(r) ? r[0] : r; },
       async review(id) { var r = await sb.from('cc_posts').select('id', { count: 'exact', head: true }).eq('client_id', id).eq('status', 'review'); return r.error ? 0 : r.count || 0; },
       async nextPost(id) { var r = await sb.from('cc_posts').select('title,post_date,post_type').eq('client_id', id).in('status', ['approved', 'scheduled']).gte('post_date', iso(new Date())).order('post_date').limit(1); return r.error ? null : r.data[0]; },
@@ -155,6 +168,7 @@
       async unmember(e) { ok(await sb.from('cc_members').delete().eq('email', e).eq('role', 'client')); }
     };
   }
+  function one(r) { return Array.isArray(r) ? r[0] : r; }
   function strip(o) { var x = Object.assign({}, o); delete x.created_at; delete x.updated_at; return x; }
 
   /* ---- data: the demo. Everything below is made up and forgotten when the page closes. ---- */
@@ -162,8 +176,8 @@
     var t = today(), id = 1, D = function (n) { return iso(add(t, n)); }, nid = function () { return 'n' + (id++); };
     function C(key, name, contact, accent, sp, open, extra) { return Object.assign({ id: key, slug: key, name: name, contact_name: contact, accent: accent, logo_url: null, platforms: ['instagram', 'facebook'], posts_per_block: 16, block_days: 28, billing_start: null, billing_amount: null, billing_every: '4weeks', _sp: sp, _open: open }, extra || {}); }
     var cl = [
-      C('larkmoor', 'Larkmoor House', 'Beth', '#5E7F6C', ['start', 'calendar', 'website', 'crm', 'docs', 'payments'], true, { billing_start: D(-19), billing_amount: 649 }),
-      C('tenon', 'Tenon', 'Tom', '#2F6B4F', ['start', 'crm', 'docs', 'payments'], true), C('orlestone', 'Orlestone', 'Imogen', '#7FA2D2', ['start', 'website', 'branding', 'docs'], false)
+      C('larkmoor', 'Larkmoor House', 'Beth', '#5E7F6C', ['start', 'calendar', 'website', 'crm', 'docs', 'payments', 'changes', 'chat'], true, { billing_start: D(-19), billing_amount: 649 }),
+      C('tenon', 'Tenon', 'Tom', '#2F6B4F', ['start', 'crm', 'docs', 'payments', 'changes', 'chat'], true), C('orlestone', 'Orlestone', 'Imogen', '#7FA2D2', ['start', 'website', 'branding', 'docs', 'changes', 'chat'], false)
     ];
     var db = { clients: cl, portals: cl.map(function (c) { return { client_id: c.id, is_open: c._open, spaces: c._sp, note: null, note_at: null, contacts: [], drive_url: null, stripe_url: null }; }), projects: [], tasks: [], docs: [], payments: [] };
     var L = db.portals[0]; L.note = 'The barn photos are gorgeous. We\u2019ve put the sunset one right at the top of your new home page.'; L.note_at = new Date().toISOString(); L.drive_url = 'https://drive.google.com/'; L.stripe_url = 'https://stripe.com/';
@@ -180,12 +194,20 @@
     var mem = [{ email: 'beth@larkmoor.example', name: 'Beth', role: 'client', client_id: 'larkmoor' }, { email: 'tom@tenon.example', name: 'Tom', role: 'client', client_id: 'tenon' }];
     var Sp = function (n, a, l, st) { return { on: D(n), due: null, amount: a, cur: 'gbp', state: st || 'paid', back: 0, label: l, url: 'https://invoice.stripe.com/' }; }, Sn = function (n, a, e) { return { on: D(n), amount: a, cur: 'gbp', every: e }; };
     var str = { larkmoor: { label: 'Larkmoor House', list: [Sp(-11, 99, 'Website care plan'), Sp(-19, 649, 'Social media'), Sp(-41, 99, 'Website care plan'), Sp(-47, 649, 'Social media')], next: [Sn(9, 649, '4weeks')] }, tenon: { label: 'Tenon Joinery Ltd', list: [Sp(-3, 99, 'CRM care', 'failed'), Sp(-33, 99, 'CRM care')], next: [] } };
+    var H = function (h) { return new Date(Date.now() - h * 36e5).toISOString(); }, M = function (c, us, b, h) { return { id: nid(), client_id: c, us: us, who_email: null, who: us ? 'Sam' : cl.find(function (x) { return x.id === c; }).contact_name, body: b, photo: null, created_at: H(h) }; }, Rq = function (c, a, b, s, h, rp) { return { id: nid(), client_id: c, about: a, body: b, photo: null, status: s, reply: rp || null, who: '', us: false, created_at: H(h), done_at: null }; };
+    var tk = { messages: [M('larkmoor', false, 'We\u2019ve had two new viewings from the reel already!', 27), M('larkmoor', true, 'That\u2019s brilliant. The barn one?', 26.900), M('larkmoor', false, 'Yes, the one at sunset.', 26.800), M('larkmoor', true, 'Lovely. We\u2019ll make another for spring. Your new home page is ready to look at too.', 2), M('tenon', false, 'Can we add a box for the site address?', 5)],
+      requests: [Rq('larkmoor', 'website', 'Could the viewings button be a bit bigger on phones?', 'doing', 6, 'Good shout. On it today.'), Rq('larkmoor', 'website', 'Please swap the ceremony photo for the new one.', 'done', 50), Rq('tenon', 'crm', 'A box for the site address on every job.', 'new', 5)], seen: [{ client_id: 'larkmoor', us: false, at: H(20) }, { client_id: 'larkmoor', us: true, at: H(1) }], alerts: [],
+      events: [{ id: 3, client_id: 'tenon', kind: 'chat', who: 'Tom', line: 'Can we add a box for the site address?', created_at: H(5) }, { id: 2, client_id: 'larkmoor', kind: 'approve', who: 'Beth', line: 'Our year in 30 seconds', created_at: H(23) }, { id: 1, client_id: 'larkmoor', kind: 'step', who: 'Beth', line: 'Upload your logo and brand files', created_at: H(30) }] };
     function key(tb) { return tb.replace('cp_', ''); }
     function cp(x) { return JSON.parse(JSON.stringify(x)); }
     return {
       async user() { return { email: DEMO === 'team' ? 'sam@funnal.co.uk' : 'beth@larkmoor.example' }; }, async signIn() { return this.user(); }, async signOut() {}, async passed() { return !CODE; },
       async door(o) { await new Promise(function (r) { setTimeout(r, 500); }); return o.do === 'check' && o.code === '000000' ? { error: 'wrong' } : { ok: true, wait: 0 }; },
       async stripe(o) { await new Promise(function (r) { setTimeout(r, 350); }); if (o.do === 'one') return cp(Object.assign({ on: !!str[o.client] }, str[o.client])); if (o.do === 'all') return cp({ key: '', clients: str }); return { key: '', customers: [{ id: 'cus_larkmoor', name: 'Larkmoor House', email: 'beth@larkmoor.example' }, { id: 'cus_tenon1', name: 'Tenon Joinery Ltd', email: 'tom@tenon.example' }, { id: 'cus_orlestone', name: 'Orlestone', email: 'imogen@orlestone.example' }] }; },
+      async talk() { var x = cp(tk); if (DEMO !== 'team') { ['messages', 'requests', 'seen'].forEach(function (k) { x[k] = x[k].filter(function (m) { return m.client_id === 'larkmoor'; }); }); x.events = []; } return x; }, listen() {}, async hello() {}, async alertMe() {}, async photo(c, b) { var n = nid(); S.ph[n] = URL.createObjectURL(b); return n; }, async photos() { return {}; },
+      async say(c, b, p) { var u = DEMO === 'team', m = M(c, u, b, 0); m.photo = p; tk.messages.push(m); if (!u && tk.messages.filter(function (x) { return x.client_id === c && !x.us; }).length < 5) setTimeout(function () { tk.messages.push(M(c, true, 'Thanks, Beth. We\u2019ll take a look and come back to you here.', 0)); talk(); }, 2600); return cp(m); },
+      async ask(c, a, b, p) { var q = Rq(c, a, b, 'new', 0); q.photo = p; q.us = DEMO === 'team'; tk.requests.push(q); return cp(q); }, async saw(c) { var u = DEMO === 'team', x = tk.seen.find(function (y) { return y.client_id === c && y.us === u; }); if (x) x.at = H(0); else tk.seen.push({ client_id: c, us: u, at: H(0) }); },
+      async request(id, o) { return cp(Object.assign(tk.requests.find(function (x) { return x.id === id; }), o)); }, async unrequest(id) { tk.requests = tk.requests.filter(function (x) { return x.id !== id; }); }, async unveil(id) { var p = db.projects.find(function (x) { return x.id === id; }); p.revealed_at = H(0); return cp(p); },
       async pair(id, cus, label) { if (cus) str[id] = { label: label, list: [], next: [] }; else delete str[id]; },
       async me() { return DEMO === 'team' ? { email: 'sam@funnal.co.uk', name: 'Sam', role: 'admin' } : { email: 'beth@larkmoor.example', name: 'Beth', role: 'client', client_id: 'larkmoor' }; },
       async all() { var x = cp(db); if (DEMO !== 'team') Object.keys(x).forEach(function (k) { x[k] = x[k].filter(function (r) { return (r.client_id || r.id) === 'larkmoor'; }); }); return x; },
@@ -193,7 +215,7 @@
       async tick(i, v) { var r = db.tasks.find(function (x) { return x.id === i; }); r.done_at = v ? new Date().toISOString() : null; return cp(r); },
       async save(tb, o) { var a = db[key(tb)], r = o.id && a.find(function (x) { return x.id === o.id; }); if (r) Object.assign(r, o); else { r = Object.assign({ id: nid() }, o); a.push(r); } return cp(r); },
       async many(tb, l) { var s = this, o = []; for (var i = 0; i < l.length; i++) o.push(await s.save(tb, l[i])); return o; },
-      async portal(o) { var r = db.portals.find(function (x) { return x.client_id === o.client_id; }); if (r) Object.assign(r, o); else { r = Object.assign({ is_open: false, spaces: ['start', 'docs', 'payments'], contacts: [] }, o); db.portals.push(r); } return cp(r); },
+      async portal(o) { var r = db.portals.find(function (x) { return x.client_id === o.client_id; }); if (r) Object.assign(r, o); else { r = Object.assign({ is_open: false, spaces: ['start', 'docs', 'payments', 'changes', 'chat'], contacts: [] }, o); db.portals.push(r); } return cp(r); },
       async client(o) { var r = o.id && db.clients.find(function (x) { return x.id === o.id; }); if (r) Object.assign(r, o); else { r = Object.assign({ id: nid() }, o); db.clients.push(r); } return cp(r); },
       async del(tb, i) { db[key(tb)] = db[key(tb)].filter(function (x) { return x.id !== i; }); },
       async members() { return cp(mem); }, async member(o) { mem.push(o); }, async unmember(e) { mem = mem.filter(function (m) { return m.email !== e; }); }
@@ -201,7 +223,7 @@
   }
 
   /* ---- state ---- */
-  var api = null, S = { me: null, m: null, D: null, extra: {}, members: null, busy: {}, st: null, sta: 0, one: {} };
+  var api = null, S = { me: null, m: null, D: null, extra: {}, members: null, busy: {}, st: null, sta: 0, one: {}, T: null, Ts: '', ta: 0, tb: 0, ph: {}, pend: {}, draft: {}, known: {} };
   function admin() { return S.m && S.m.role === 'admin'; }
   function cl(slug) { return S.D.clients.find(function (c) { return c.slug === slug || c.id === slug; }); }
   function of(k, id) { return S.D[k].filter(function (x) { return x.client_id === id; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0) || String(a.created_at || '').localeCompare(b.created_at || ''); }); }
@@ -376,51 +398,54 @@
   /* ---- the frame around everything ---- */
   function parse() {
     var h = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
-    if (admin()) { if (h[0] === 'as' && cl(h[1])) return { v: 'as', c: cl(h[1]), s: h[2] || 'home' }; if (h[0] === 'client' && cl(h[1])) return { v: 'edit', c: cl(h[1]) }; return { v: 'clients' }; }
+    if (admin()) { if (h[0] === 'as' && cl(h[1])) return { v: 'as', c: cl(h[1]), s: h[2] || 'home' }; if (h[0] === 'client' && cl(h[1])) return { v: 'edit', c: cl(h[1]) }; if (h[0] === 'chat' && cl(h[1])) return { v: 'chat', c: cl(h[1]) }; if (h[0] === 'inbox') return { v: 'inbox' }; return { v: 'clients' }; }
     return { v: 'me', c: S.D.clients.find(function (c) { return c.id === S.m.client_id; }) || S.D.clients[0], s: h[0] || 'home' };
   }
   function href(r, s) { return '#/' + (r.v === 'as' ? 'as/' + encodeURIComponent(r.c.slug || r.c.id) + '/' : '') + s; }
   function spaces(c) { var s = portal(c.id).spaces || []; return ORDER.filter(function (k) { return s.indexOf(k) >= 0; }); }
+  function team(r) { return r.v !== 'me' && r.v !== 'as'; }
+  // Five fit along the bottom of a phone. Chat always gets one of them.
+  function split(nav) { if (nav.length <= 5) return { bar: nav, rest: [] }; var ch = nav.filter(function (n) { return n.k === 'chat'; }), bar = nav.filter(function (n) { return n.k !== 'chat'; }).slice(0, 4 - ch.length).concat(ch); return { bar: bar, rest: nav.filter(function (n) { return bar.indexOf(n) < 0; }) }; }
   function navOf(r) {
-    if (r.v === 'clients' || r.v === 'edit') return [{ k: 'clients', n: 'Clients', i: 'clients', h: '#/clients', on: true }];
+    if (team(r)) { var n = 0; S.D.clients.forEach(function (c) { n += unread(c.id); }); n += T().requests.filter(function (q) { return q.status === 'new' && !q.us && cl(q.client_id); }).length; return [{ k: 'clients', n: 'Clients', i: 'clients', h: '#/clients', on: r.v === 'clients' || r.v === 'edit' }, { k: 'inbox', n: 'Inbox', i: 'inbox', h: '#/inbox', on: r.v === 'inbox' || r.v === 'chat', c: n }]; }
     var st = steps(r.c.id);
-    return ['home'].concat(spaces(r.c)).map(function (k) { return { k: k, n: SP[k].n, sn: SP[k].s, i: SP[k].i, h: href(r, k), on: k === r.s, c: k === 'start' ? st.mine.filter(function (t) { return !t.optional; }).length : k === 'calendar' ? S.extra[r.c.id] && S.extra[r.c.id].review || 0 : 0 }; });
+    return ['home'].concat(spaces(r.c)).map(function (k) { return { k: k, n: SP[k].n, sn: SP[k].s, i: SP[k].i, h: href(r, k), on: k === r.s, c: k === 'start' ? st.mine.filter(function (t) { return !t.optional; }).length : k === 'calendar' ? S.extra[r.c.id] && S.extra[r.c.id].review || 0 : k === 'chat' && r.v === 'me' ? unread(r.c.id) : 0 }; });
   }
+  function link(n) { return '<a href="' + n.h + '" class="' + (n.on ? 'on' : '') + '"' + (n.on ? ' aria-current="page"' : '') + ' data-k="' + n.k + '">' + I[n.i] + '<span' + (n.sn ? ' data-s="' + n.sn + '"' : '') + '>' + n.n + '</span>' + (n.c ? '<i aria-label="' + n.c + ' waiting">' + n.c + '</i>' : '') + '</a>'; }
   function frame(r) {
     site(DEMO && !EMBED);
-    var nav = navOf(r), phone = nav.length > 5 ? nav.slice(0, 4) : nav, rest = nav.slice(phone.length);
-    var li = function (n) { return '<a href="' + n.h + '" class="' + (n.on ? 'on' : '') + '"' + (n.on ? ' aria-current="page"' : '') + ' data-k="' + n.k + '">' + I[n.i] + '<span' + (n.sn ? ' data-s="' + n.sn + '"' : '') + '>' + n.n + '</span>' + (n.c ? '<i aria-label="' + n.c + ' waiting">' + n.c + '</i>' : '') + '</a>'; };
+    var nav = navOf(r), two = split(nav), phone = two.bar, rest = two.rest;
     var ini = pic(face(S.m.email).photo, S.m.name || S.m.email);
-    root.className = (EMBED ? 'emb ' : '') + (r.v === 'clients' || r.v === 'edit' ? 'adm ' : '') + (r.v === 'as' ? 'as ' : '') + (DEMO ? 'dem' : '');
+    root.className = (EMBED ? 'emb ' : '') + (team(r) ? 'adm ' : '') + (r.v === 'as' ? 'as ' : '') + (DEMO ? 'dem' : '');
     root.innerHTML = '<a class="cp-skip" href="#cp-main">Skip to content</a>' +
       (r.v === 'as' ? '<div class="cp-strip">This is what ' + esc(r.c.contact_name || r.c.name) + ' sees.<a href="#/client/' + encodeURIComponent(r.c.slug || r.c.id) + '">Back to editing</a></div>' : DEMO ? '<div class="cp-strip">A made-up business. Nothing is saved.<a href="https://www.funnal.co.uk/contact">Say hello</a></div>' : '') +
       '<header class="cp-top"><a class="cp-logo" href="' + nav[0].h + '" aria-label="Funnal, home">' + LOGO + '</a><button class="cp-ib" data-theme-tgl aria-label="Light or dark">' + I.moon + I.sun + '</button><div class="cp-me"><button class="cp-av" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Your account">' + ini + '</button></div></header>' +
-      '<nav class="cp-side" aria-label="Your portal"><div class="cp-nav"><span class="cp-ind"></span>' + nav.map(li).join('') + '</div></nav>' +
+      '<nav class="cp-side" aria-label="Your portal"><div class="cp-nav"><span class="cp-ind"></span>' + nav.map(link).join('') + '</div></nav>' +
       '<main id="cp-main" tabindex="-1"></main>' +
-      (nav.length > 1 ? '<nav class="cp-tabs" aria-label="Your portal"><span class="cp-tin"></span>' + phone.map(li).join('') + (rest.length ? '<button data-more class="' + (rest.some(function (n) { return n.on; }) ? 'on' : '') + '">' + I.more + '<span>More</span></button>' : '') + '</nav>' : '');
-    S.rest = rest.map(li).join('');
+      (nav.length > 1 ? '<nav class="cp-tabs" aria-label="Your portal"><span class="cp-tin"></span>' + phone.map(link).join('') + (rest.length ? '<button data-more class="' + (rest.some(function (n) { return n.on; }) ? 'on' : '') + '">' + I.more + '<span>More</span></button>' : '') + '</nav>' : '');
+    S.rest = rest.map(link).join('');
     slide(1);
   }
   function slide(now) { var q = $('.cp-tabs .on'), z = $('.cp-tin'); if (q && z) { if (now) z.style.transition = 'none'; z.style.transform = 'translateX(' + (q.offsetLeft + q.offsetWidth / 2 - 28) + 'px)'; if (now) { void z.offsetWidth; z.style.transition = ''; } } var a = $('.cp-nav a.on'), d = $('.cp-ind'); if (!a || !d) return; if (now) d.style.transition = 'none'; d.style.transform = 'translateY(' + a.offsetTop + 'px)'; d.style.height = a.offsetHeight + 'px'; if (now) { void d.offsetWidth; d.style.transition = ''; } }
+  function badges() { var r = S.r; var nav = navOf(r); $$('.cp-side a,.cp-tabs a').forEach(function (a) { var n = nav.find(function (x) { return x.k === a.dataset.k; }), b = $('i', a); if (!n) return; a.classList.toggle('on', n.on); if (n.on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (b && !n.c) b.remove(); else if (b) b.textContent = n.c; else if (n.c) a.insertAdjacentHTML('beforeend', '<i>' + n.c + '</i>'); }); var mo = $('[data-more]'); if (mo) mo.classList.toggle('on', split(nav).rest.some(function (n) { return n.on; })); S.rest = split(nav).rest.map(link).join(''); }
   var last = '';
   function render(soft) {
     var r = parse(), key = r.v + '|' + (r.c ? r.c.id : ''), fresh = last !== key; S.r = r;
     if (r.v === 'me' && !r.c) { renderNone(); return; }
     if ((r.v === 'me' || r.v === 'as') && r.s !== 'home' && spaces(r.c).indexOf(r.s) < 0) r.s = 'home';
-    if (fresh || soft === 'frame') frame(r); else { var nav = navOf(r); $$('.cp-side a,.cp-tabs a').forEach(function (a) { var n = nav.find(function (x) { return x.k === a.dataset.k; }), b = $('i', a); if (!n) return; a.classList.toggle('on', n.on); if (n.on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (b && !n.c) b.remove(); else if (b) b.textContent = n.c; else if (n.c) a.insertAdjacentHTML('beforeend', '<i>' + n.c + '</i>'); }); var mo = $('[data-more]'); if (mo) mo.classList.toggle('on', nav.slice(4).some(function (n) { return n.on; })); slide(); }
+    if (fresh || soft === 'frame') frame(r); else { badges(); slide(); }
     last = key;
-    var m = $('#cp-main'), v = r.v === 'clients' ? viewClients() : r.v === 'edit' ? viewEdit(r.c) : VIEW[r.s](r.c, r);
+    var m = $('#cp-main'), v = r.v === 'clients' ? viewClients() : r.v === 'inbox' ? viewInbox() : r.v === 'chat' ? room(r.c) : r.v === 'edit' ? viewEdit(r.c) : VIEW[r.s](r.c, r);
     m.className = 'v-' + (r.s || r.v) + (soft ? '' : ' in'); m.innerHTML = v;
     arrive(m, soft);
     if (!soft) scrollTo(0, 0);
-    document.title = (r.v === 'clients' ? 'Clients' : r.v === 'edit' ? r.c.name : r.s === 'home' ? r.c.name : SP[r.s].n) + ' | Funnal';
-    if (r.s === 'calendar') mountCal(r.c);
-    if (r.c && r.v !== 'edit' && !S.extra[r.c.id] && spaces(r.c).indexOf('calendar') >= 0) Promise.all([api.review(r.c.id), api.nextPost(r.c.id)]).then(function (x) { S.extra[r.c.id] = { review: x[0], next: x[1] }; calm(function () { if (S.r && S.r.c === r.c && S.r.v !== 'edit' && S.r.s !== 'calendar') render(1); else if (S.r && S.r.s === 'calendar') render.badge(); }); }).catch(function () { S.extra[r.c.id] = { review: 0 }; });
+    document.title = (r.v === 'clients' ? 'Clients' : r.v === 'inbox' ? 'Inbox' : r.v === 'edit' || r.v === 'chat' ? r.c.name : r.s === 'home' ? r.c.name : SP[r.s].n) + ' | Funnal';
+    if (r.s === 'calendar') mountCal(r.c); document.documentElement.classList.remove('cp-kb'); if ($('.cp-chat', m)) mountRoom(r.c);
+    if (r.c && !team(r) && !S.extra[r.c.id] && spaces(r.c).indexOf('calendar') >= 0) Promise.all([api.review(r.c.id), api.nextPost(r.c.id)]).then(function (x) { S.extra[r.c.id] = { review: x[0], next: x[1] }; calm(function () { if (S.r && S.r.c === r.c && !team(S.r) && S.r.s !== 'calendar' && S.r.s !== 'chat') render(1); else if (S.r && S.r.c) badges(); }); }).catch(function () { S.extra[r.c.id] = { review: 0 }; });
     if (r.v === 'clients' || r.v === 'edit') stripe();
     else if (r.c && (r.s === 'home' || r.s === 'payments') && spaces(r.c).indexOf('payments') >= 0 && !S.one[r.c.id]) { S.one[r.c.id] = { on: false }; api.stripe({ do: 'one', client: r.c.id }).then(function (x) { S.one[r.c.id] = x; if (x.on) calm(function () { if (S.r && S.r.c === r.c && (S.r.s === 'home' || S.r.s === 'payments') && S.r.v !== 'edit') render(1); }); }).catch(function (e) { console.warn(e); }); }
     if (r.v === 'edit' && !S.members) api.members().then(function (x) { S.members = x; calm(function () { if (S.r && S.r.v === 'edit') render(1); }); }).catch(fail);
   }
-  render.badge = function () { var n = S.extra[S.r.c.id].review; $$('a[data-k=calendar]').forEach(function (a) { if (n && !$('i', a)) a.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); }); };
 
   /* ---- who has paid, straight from Stripe ---- */
   function cash(n, cur) { return !cur || cur === 'gbp' ? money(n) : new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur.toUpperCase() }).format(n); }
@@ -460,6 +485,149 @@
     return !x ? (pays(c).some(function (p) { return /^funnal$/i.test(p.paid_to) && p.amount; }) ? '<em>Not matched</em>' : '') : x.gone ? '<em class="no">Check match</em>' : o.length ? '<em class="no">' + (o[0].state === 'failed' ? 'Failed' : 'Late') + '</em>' : l && l.state === 'paid' ? '<em class="ok">Paid ' + short(l.on) + '</em>' : l ? '<em>' + PAID[l.state] + '</em>' : '<em>Not paid yet</em>';
   }
 
+  /* ---- chat and change requests. Clients are never emailed: they see what's new when they come back. ---- */
+  var ABOUT = { website: 'Website', social: 'Social posts', crm: 'CRM', branding: 'Branding', other: 'Something else' }, RQ = { 'new': 'Asked', doing: 'Doing', done: 'Done' }, RN = { 'new': 0, doing: 1, done: 2 };
+  function T() { return S.T || { messages: [], requests: [], seen: [], events: [], alerts: [] }; }
+  function ours() { return admin() && !(S.r && S.r.v === 'as'); }
+  function has(c, k) { return spaces(c).indexOf(k) >= 0; }
+  function ms(s) { return s ? Date.parse(s) : 0; }
+  function seenAt(id, us) { return ms((T().seen.find(function (x) { return x.client_id === id && x.us === us; }) || {}).at); }
+  function chats(id) { return T().messages.filter(function (m) { return m.client_id === id; }).sort(function (a, b) { return ms(a.created_at) - ms(b.created_at); }); }
+  function unread(id) { var me = ours(), at = seenAt(id, me); return chats(id).filter(function (m) { return m.us !== me && ms(m.created_at) > at; }).length; }
+  function asks(id) { return T().requests.filter(function (q) { return q.client_id === id; }).sort(function (a, b) { return RN[a.status] - RN[b.status] || ms(b.created_at) - ms(a.created_at); }); }
+  function links(t) { return esc(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https:\/\/(www\.)?/, '').slice(0, 44) + '</a>'; }); }
+  function ago(s) { var d = new Date(s), n = Math.round((today() - dt(iso(d))) / 864e5); return n <= 0 ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : n === 1 ? 'Yesterday' : n < 7 ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function snap(p, k) { var u = S.ph[p]; return p ? '<button type="button" class="cp-snap ' + (k || '') + '" data-snap="' + esc(p) + '" aria-label="Open the photo">' + (safe(u) || /^blob:|^data:image/.test(u || '') ? '<img src="' + esc(u) + '" alt="">' : '') + '</button>' : ''; }
+  async function talk() {
+    if (!S.D || !S.m || S.tb) return; S.tb = 1; S.ta = Date.now();
+    try {
+      var x = await api.talk(), need = x.messages.concat(x.requests).map(function (m) { return m.photo; }).filter(function (p) { return p && !S.ph[p]; });
+      if (need.length) Object.assign(S.ph, await api.photos(need.slice(0, 100)));
+      var sig = JSON.stringify(x), old = S.T, me = ours(), fresh = old && x.messages.some(function (m) { return m.us !== me && !old.messages.some(function (o) { return o.id === m.id; }); });
+      if (sig !== S.Ts) { S.T = x; S.Ts = sig; if (fresh) SND('ping'); calm(retalk); }
+    } catch (e) { console.warn(e); } S.tb = 0;
+  }
+  // Something new arrived: refresh what's on screen without ever pulling the rug from under someone who is typing
+  function retalk() {
+    if (!S.r || !$('#cp-main')) return; badges(); var a = document.activeElement, busy = $('.cp-sheet') || $('.cp-full') || a && a !== document.body && /INPUT|TEXTAREA/.test(a.tagName) && $('#cp-main').contains(a);
+    if ($('.cp-msgs')) { paint(); return; } if (!busy && (S.r.v === 'clients' || S.r.v === 'inbox' || S.r.v === 'edit' || S.r.s === 'home' || S.r.s === 'changes')) render(1);
+  }
+  function who(m) { var f = face(m.who_email); return '<span class="cp-av">' + pic(f.photo, f.name || m.who) + '</span>'; }
+  function bubbles(c) {
+    var me = ours(), l = chats(c.id).concat((S.pend[c.id] || [])), day = '', o = '', at = seenAt(c.id, !me), lastMine = null; l.forEach(function (m) { if (m.us === me && !m.pend) lastMine = m; });
+    if (!l.length) return '<div class="cp-hey"><span class="fs">' + faces(c) + '</span><b>' + (me ? 'Say hello to ' + esc(c.contact_name || c.name) + '.' : 'Say hello.') + '</b><p>' + (me ? 'They\u2019ll see it next time they open their portal.' : 'Ask us anything. Big or small.') + '</p>' + (me || S.r.v === 'as' ? '' : '<div class="cp-chips">' + ['Quick question', 'I\u2019ve had an idea', 'Something\u2019s not right'].map(function (t) { return '<button type="button" class="cp-chip" data-start="' + t + '">' + t + '</button>'; }).join('') + '</div>') + '</div>';
+    l.forEach(function (m, i) {
+      var d = iso(new Date(m.created_at)), n = l[i + 1], p = l[i - 1], mine = m.us === me, near = function (z) { return z && z.us === m.us && z.who === m.who && Math.abs(ms(z.created_at) - ms(m.created_at)) < 3e5 && iso(new Date(z.created_at)) === d; };
+      if (d !== day) { day = d; o += '<p class="cp-dayl">' + (d === iso(today()) ? 'Today' : d === iso(add(today(), -1)) ? 'Yesterday' : fmt(d)) + '</p>'; }
+      o += '<div class="cp-msg ' + (mine ? 'me' : 'them') + (near(p) ? ' j' : '') + (near(n) ? '' : ' z') + (S.known[m.id] ? '' : ' new') + (m.pend ? ' ' + m.pend : '') + '" data-id="' + esc(m.id) + '">' + (mine ? '' : near(n) ? '<span class="cp-av sp"></span>' : who(m)) + '<div>' + (!mine && !near(p) ? '<small class="nm">' + esc(face(m.who_email).name || m.who || (m.us ? 'Funnal' : c.name)) + '</small>' : '') + (m.photo ? snap(m.photo, 'big') : '') + (m.body ? '<p>' + links(m.body) + '</p>' : '') +
+        (m.pend === 'bad' ? '<button type="button" class="cp-lk" data-again="' + esc(m.id) + '">Not sent. Try again</button>' : near(n) ? '' : '<small class="tm">' + (m.pend ? 'Sending\u2026' : new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + (m === lastMine && at >= ms(m.created_at) ? ', seen' : '')) + '</small>') + '</div></div>'; S.known[m.id] = 1;
+    }); return o;
+  }
+  function faces(c) { return people(c).slice(0, 3).map(function (p) { var q = face(p.email); return '<span class="cp-av">' + pic(q.photo, q.name || p.name) + '</span>'; }).join(''); }
+  function room(c) {
+    var me = ours(), names = people(c).map(function (p) { return face(p.email).name || p.name; }), ro = S.r.v === 'as';
+    return '<section class="cp-chat"><header class="cp-chh cp-rise">' + (me ? '<a class="cp-ib" href="#/inbox" aria-label="Back to the inbox">' + I.back + '</a>' + mark(c) : '<span class="fs">' + faces(c) + '</span>') + '<div><h1>' + (me ? esc(c.name) : 'Chat') + '</h1><p class="cp-mu">' + (me ? '<a href="#/client/' + encodeURIComponent(c.slug || c.id) + '">Open their page</a>' : 'With ' + esc(names.join(' and ')) + '. Replies land here.') + '</p></div></header>' +
+      (me && !portal(c.id).is_open ? '<p class="cp-warn">Their portal is closed, so they can\u2019t see this yet.</p>' : me && !has(c, 'chat') ? '<p class="cp-warn">Chat is switched off for them.</p>' : '') + '<div class="cp-msgs" role="log" aria-live="polite">' + bubbles(c) + '</div>' +
+      (ro ? '<p class="cp-comp ro">They write here. You answer from your inbox.</p>' : '<form class="cp-comp"><span class="pv" hidden></span><label class="cp-ib" title="Add a photo"><span class="cp-sr">Add a photo</span>' + I.cam + '<input type="file" accept="image/*"></label><textarea name="t" rows="1" maxlength="2000" placeholder="Write a message" aria-label="Write a message">' + esc(S.draft[c.id] || '') + '</textarea><button class="cp-ib go" type="submit" aria-label="Send">' + I.send + '</button></form>') + '</section>';
+  }
+  function paint() { var b = $('.cp-msgs'); if (!b || !S.r.c) return; var low = innerHeight + scrollY > document.documentElement.scrollHeight - 160; b.innerHTML = bubbles(S.r.c); if (low) bottom(1); saw(); }
+  function bottom(soft) { scrollTo({ top: document.documentElement.scrollHeight, behavior: soft && !REDUCED ? 'smooth' : 'auto' }); }
+  function saw() { var c = S.r && S.r.c; if (!c || S.r.v === 'as' || document.hidden || !$('.cp-msgs') || !unread(c.id)) return; var me = ours(), s = T().seen, x = s.find(function (y) { return y.client_id === c.id && y.us === me; }); if (x) x.at = new Date().toISOString(); else s.push({ client_id: c.id, us: me, at: new Date().toISOString() }); badges(); api.saw(c.id).catch(function (e) { console.warn(e); }); }
+  async function send(c, m) {
+    var id = c.id;
+    try { if (m.file && !m.up) { m.up = await api.photo(id, m.file); S.ph[m.up] = S.ph[m.photo]; } var r = await api.say(id, m.body, m.up || null); S.known[r.id] = 1; S.pend[id] = S.pend[id].filter(function (x) { return x !== m; }); S.T = S.T || T(); if (!S.T.messages.some(function (x) { return x.id === r.id; })) S.T.messages.push(r); }
+    catch (e) { console.warn(e); m.pend = 'bad'; SND('err'); } if ($('.cp-msgs') && S.r.c === c) paint();
+  }
+  function mountRoom(c) {
+    setTimeout(function () { bottom(); }, 0); saw(); var f = $('form.cp-comp'); if (!f) return; var t = f.t, pick = null, pv = $('.pv', f), inp = $('[type=file]', f);
+    var grow = function () { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; f.classList.toggle('ok', !!(t.value.trim() || pick)); }, off = function () { pick = null; pv.hidden = true; pv.innerHTML = ''; grow(); }; t.oninput = function () { S.draft[c.id] = t.value; grow(); }; grow();
+    // The bar tucks away while typing. It comes back a beat later, so a tap on something else always lands.
+    var kb; t.onfocus = function () { clearTimeout(kb); document.documentElement.classList.add('cp-kb'); }; t.onblur = function () { clearTimeout(kb); kb = setTimeout(function () { if (document.activeElement !== t) document.documentElement.classList.remove('cp-kb'); }, 350); };
+    t.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); f.requestSubmit(); } };
+    inp.onchange = async function () { var x = inp.files[0]; inp.value = ''; if (!x) return; try { pick = await smaller(x); pv.hidden = false; pv.innerHTML = '<img src="' + pick.url + '" alt=""><button type="button" aria-label="Take the photo off">' + I.x + '</button>'; $('button', pv).onclick = off; SND('tap'); grow(); } catch (e) { toast('We couldn\u2019t open that picture. Please try a JPG or PNG.', 1); } };
+    $('.go', f).addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    f.onsubmit = function (e) {
+      e.preventDefault(); var b = t.value.trim(); if (!b && !pick) return; var id = 'p' + Date.now() + Math.random(), m = { id: id, client_id: c.id, us: ours(), who_email: S.m.email, who: S.m.name, body: b, photo: pick ? id : null, file: pick && pick.blob, created_at: new Date().toISOString(), pend: 'wait' };
+      if (pick) S.ph[id] = pick.url; (S.pend[c.id] = S.pend[c.id] || []).push(m); t.value = ''; S.draft[c.id] = ''; off(); SND('send'); $('.cp-msgs').innerHTML = bubbles(c); bottom(1); send(c, m);
+    };
+  }
+  // Any size of photo in, a tidy one out
+  function smaller(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), i = new Image(); i.onerror = function () { URL.revokeObjectURL(u); no(new Error('picture')); };
+      i.onload = function () { var k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { if (b) ok({ blob: b, url: URL.createObjectURL(b) }); else no(new Error('picture')); }, 'image/jpeg', .84); }; i.src = u;
+    });
+  }
+  function reqCard(q, team) {
+    var n = RN[q.status], b = snap(q.photo) + '<div><small>' + ABOUT[q.about] + ', ' + ago(q.created_at).replace('Yesterday', 'yesterday') + (team && q.us ? ', added by us' : '') + '</small><p class="bd">' + links(q.body) + '</p>' + (q.reply ? '<p class="rp">' + LOGO + '<span>' + links(q.reply) + '</span></p>' : '') + '<ol class="cp-mini s' + n + '" aria-label="' + RQ[q.status] + '">' + ['Asked', 'Doing', 'Done'].map(function (t, i) { return '<li class="' + (i < n || n === 2 ? 'on' : i === n ? 'now' : '') + '"><i>' + (i < n || n === 2 ? I.tick : '') + '</i>' + t + '</li>'; }).join('') + '</ol></div>';
+    return '<li class="cp-rq cp-rise ' + q.status + (q.photo ? ' ph' : '') + '">' + b + (team ? '<button class="cp-btn ghost" data-req="' + esc(q.id) + '">Update</button>' : '') + '</li>';
+  }
+  function askChange(c, about) {
+    var sp = spaces(c), o = [['website', 'website'], ['calendar', 'social'], ['crm', 'crm'], ['branding', 'branding']].filter(function (x) { return sp.indexOf(x[0]) >= 0; }).map(function (x) { return [x[1], ABOUT[x[1]]]; }).concat([['other', ABOUT.other]]);
+    sheet(ours() ? 'Add a change' : 'Ask for a change', [['about', 'What\u2019s it about?', 'pick', o], ['body', ours() ? 'What did they ask for?' : 'What would you like changed?', 'area'], ['photo', 'Add a photo or screenshot', 'snap']], { about: o.some(function (x) { return x[0] === about; }) ? about : o[0][0] }, async function (v) {
+      if (!v.body) return 'Tell us what to change.'; if (v.body.length > 2000) return 'That\u2019s a long one. Could you split it in two?'; var p = v.photo ? await api.photo(c.id, v.photo.blob) : null; if (p) S.ph[p] = v.photo.url; var r = await api.ask(c.id, v.about || 'other', v.body, p); S.T = S.T || T(); S.T.requests.unshift(r); if (S.r.v === 'me' && S.r.s !== 'changes') setTimeout(function () { location.hash = '#/changes'; }, 0);
+    }, null, { save: ours() ? 'Add' : 'Send it over', saved: ours() ? 'Added' : 'Got it. We\u2019ll take a look.' });
+  }
+  function editReq(id) {
+    var q = T().requests.find(function (x) { return x.id === id; }); if (!q) return;
+    sheet('Update this change', [['h', esc(q.body), 'hint'], ['status', 'Where it\u2019s up to', 'pick', [['new', 'Asked'], ['doing', 'Doing'], ['done', 'Done']]], ['reply', 'A reply, if you want one', 'area']], q, async function (o) { if ((o.reply || '').length > 600) return 'A little shorter, please.'; Object.assign(q, await api.request(q.id, { status: o.status, reply: o.reply, done_at: o.status === 'done' ? q.done_at || new Date().toISOString() : null })); }, async function () { await api.unrequest(q.id); S.T.requests = S.T.requests.filter(function (x) { return x.id !== q.id; }); }, { saved: 'Saved. They\u2019ll see it in their portal.' });
+  }
+  var EV = { chat: ['sent a message', 'chat'], change: ['asked for a change', 'changes'], step: ['ticked off a step', 'tick'], comment: ['left a comment', 'chat'], post: ['added a post', 'calendar'], approve: ['approved a post', 'tick'], welcome: ['logged in for the first time', 'home'], unveil: ['unveiled their new website', 'website'] };
+  function viewInbox() {
+    var l = S.D.clients.map(function (c) { var m = chats(c.id); return { c: c, m: m[m.length - 1], n: unread(c.id) }; }).sort(function (a, b) { return ms(b.m && b.m.created_at) - ms(a.m && a.m.created_at) || a.c.name.localeCompare(b.c.name); }), q = T().requests.filter(function (x) { return x.status !== 'done' && cl(x.client_id); }).sort(function (a, b) { return RN[a.status] - RN[b.status] || ms(a.created_at) - ms(b.created_at); });
+    var ev = T().events.filter(function (e) { return cl(e.client_id); }).slice(0, 12);
+    return head('Inbox', 0, 0, 'inbox') + '<section class="cp-card cp-rise"><ul class="cp-inb">' + l.map(function (x) { return '<li><a href="#/chat/' + encodeURIComponent(x.c.slug || x.c.id) + '"' + (x.n ? ' class="un"' : '') + '>' + mark(x.c) + '<span><b>' + esc(x.c.name) + '</b><small>' + (x.m ? (x.m.us ? 'You: ' : '') + esc(x.m.body || 'Sent a photo') : 'No messages yet') + '</small></span><em>' + (x.m ? ago(x.m.created_at) : '') + (x.n ? '<i>' + x.n + '</i>' : '') + '</em></a></li>'; }).join('') + '</ul></section>' +
+      '<h2 class="cp-sh cp-rise">Changes to make</h2>' + (q.length ? '<ul class="cp-rqs">' + q.map(function (x) { return '<li class="cp-rqh cp-rise">' + mark(cl(x.client_id), 'xs') + esc(cl(x.client_id).name) + '</li>' + reqCard(x, 1); }).join('') + '</ul>' : '<section class="cp-card cp-rise"><div class="cp-clear">' + ring(1, I.tick) + '<p><b>All done.</b>Nobody\u2019s waiting on a change.</p></div></section>') +
+      (ev.length ? '<h2 class="cp-sh cp-rise">Lately</h2><section class="cp-card cp-rise"><ul class="cp-ev">' + ev.map(function (e) { var v = EV[e.kind] || ['did something', 'home'], c = cl(e.client_id); return '<li><span class="ic">' + I[v[1]] + '</span><p><b>' + esc(e.who || c.name) + '</b> ' + (e.kind === 'unveil' && e.line !== 'website' ? 'unveiled their new ' + (e.line === 'crm' ? 'CRM' : 'brand') : v[0]) + (e.line && e.kind !== 'unveil' ? '<small>' + esc(e.line) + '</small>' : '') + '</p><em>' + ago(e.created_at) + '</em></li>'; }).join('') + '</ul></section>' : '');
+  }
+
+  /* ---- the two big moments: the first hello, and unveiling something finished ---- */
+  // Their logo drawn line by line. Only the shapes and colours are taken from the file, nothing else in it.
+  async function drawn(c) {
+    var u = portal(c.id).mark_url || c.logo_url || ''; if (!/\.svg(#tile)?$/.test(u) || !safe(u)) return mark(c, 'xl');
+    try {
+      var d = new DOMParser().parseFromString(await (await fetch(u.replace(/#.*$/, ''))).text(), 'image/svg+xml'), v = (d.documentElement.getAttribute('viewBox') || '').trim(), p = [].slice.call(d.querySelectorAll('path')); if (!/^[-\d.\s]+$/.test(v) || p.length < 2 || p.length > 12) return mark(c, 'xl'); var w = v.split(/\s+/)[2] / 130;
+      return '<span class="cp-mark xl tl dr"><svg viewBox="' + v + '" aria-hidden="true">' + p.map(function (x, i) { var a = x.getAttribute('d') || '', f = hex(x.getAttribute('fill')); return /^[-MmLlHhVvCcSsQqTtAaZz\d.,\s]+$/.test(a) ? '<path d="' + a + '" fill="' + f + '" fill-rule="evenodd"' + (i ? ' class="ln" pathLength="1" stroke="' + f + '" stroke-width="' + w.toFixed(1) + '"' : '') + '/>' : ''; }).join('') + '</svg></span>';
+    } catch (e) { return mark(c, 'xl'); }
+  }
+  function full(k, c, h, ready) {
+    var prev = document.activeElement, w = document.createElement('div'); w.className = 'cp-full ' + k; w.style.setProperty('--a', hex(c.accent)); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.innerHTML = aura(c) + '<button class="cp-ib cp-fx" data-shut aria-label="Close">' + I.x + '</button><div class="in">' + h + '</div>';
+    function shut() { if (w.dataset.off) return; w.dataset.off = 1; w.classList.add('out'); document.documentElement.classList.remove('cp-lock'); document.removeEventListener('keydown', kd); setTimeout(function () { w.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); if (S.r) render(1); }, REDUCED ? 0 : 450); }
+    function kd(e) { if (e.key === 'Escape') shut(); if (e.key === 'Tab') { var q = $$('button,a[href]', w), a = q[0], z = q[q.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && (document.activeElement === z || !w.contains(document.activeElement))) { e.preventDefault(); a.focus(); } } }
+    document.addEventListener('keydown', kd); w.addEventListener('click', function (e) { var b = e.target.closest('[data-shut]'); if (b) { SND('tap'); shut(); } }); document.documentElement.classList.add('cp-lock'); root.appendChild(w); var go = $('.cp-btn', w); if (go) go.focus({ preventScroll: true }); if (ready) ready(w, shut); return w;
+  }
+  async function welcome(c, real) {
+    var r = S.r.v === 'edit' ? { v: 'as', c: c } : S.r, st = steps(c.id), first = has(c, 'start') && st.mine.filter(function (t) { return !t.optional; })[0], nm = real && S.m.name ? S.m.name.split(' ')[0] : c.contact_name, l = spaces(c).filter(function (k) { return k !== 'start'; }), names = people(c).map(function (p) { return face(p.email).name || p.name; }), k = await drawn(c);
+    full('wel', c, k + '<h1>' + say('Hello' + (nm ? ', ' + nm : '') + '.') + ' <span>' + say('Welcome in.') + '</span></h1><p class="ld">Everything we\u2019re making together, all in one place.</p><ul class="cp-in6">' + l.map(function (x, i) { return '<li style="--n:' + i + '"><span class="ic">' + I[SP[x].i] + '</span>' + SP[x].n + '</li>'; }).join('') + '</ul>' +
+      (first ? '<div class="cp-1st"><small>First thing</small><b>' + esc(first.title) + '</b>' + (first.detail ? '<p>' + esc(first.detail) + '</p>' : '') + '</div><a class="cp-btn" data-shut href="' + href(r, 'start') + '">Let\u2019s go' + I.arrow + '</a>' : '<button class="cp-btn" data-shut>Have a look round' + I.arrow + '</button>') + '<p class="sg"><span class="fs">' + faces(c) + '</span>' + esc(names.join(' and ')) + ', Funnal</p>');
+    if (real && !DEMO) api.hello().then(function () { S.D.welcomed = true; }).catch(function (e) { console.warn(e); });
+  }
+  function wrapped(p) { return !!(p.reveal_at && !p.revealed_at); }
+  var NEW = { website: 'website', crm: 'system', branding: 'brand' };
+  function present(c, p) { return '<section class="cp-gift cp-rise" style="--a:' + hex(c.accent) + '">' + aura(c) + '<span class="bx">' + mark(c, 'xl') + '</span><div><h2>Your new ' + NEW[p.kind] + ' is ready.</h2><p>Turn your sound up. It\u2019s a good one.</p></div><button class="cp-btn" data-unveil="' + esc(p.id) + '">Unveil it</button></section>'; }
+  async function reveal(c, p) {
+    SND('build'); var mine = S.r.v === 'me', k = await drawn(c), nm = mine && S.m.name && !DEMO ? S.m.name.split(' ')[0] : c.contact_name, v = '<div class="cp-stage"><div class="fr">' + (p.kind === 'branding' ? '' : '<span class="t"><i></i><i></i><i></i></span>') + '<span class="im">' + (safe(p.image_url) ? '<img src="' + safe(p.image_url) + '" alt="A picture of it">' : '<span class="bl">' + mark(c, 'lg') + '<b>' + esc(c.name) + '</b></span>') + '</span><span class="cu l"></span><span class="cu r"></span><span class="gl"></span></div></div>';
+    full('rev', c, '<div class="op">' + k + '</div><h1>' + say((nm ? nm + ', m' : 'M') + 'eet your new ' + NEW[p.kind] + '.') + '</h1>' + v + '<div class="bt">' + (safe(p.url) ? btn('Have a look round', safe(p.url)) : '') + (has(c, 'changes') && mine ? '<button class="cp-btn ghost" data-shut data-then>Ask for a change</button>' : '<button class="cp-btn ghost" data-shut>Close</button>') + '</div>', function (w) {
+      var im = $('.im img', w); if (im) im.onerror = function () { im.remove(); }; setTimeout(function () { if (w.isConnected) { SND('ta'); confetti($('.fr', w)); } }, REDUCED ? 0 : 4000); var t = $('[data-then]', w); if (t) t.addEventListener('click', function () { setTimeout(function () { askChange(c, p.kind); }, 480); });
+    });
+    if (mine && wrapped(p)) try { put('projects', await api.unveil(p.id)); } catch (e) { console.warn(e); }
+  }
+
+  /* ---- on their phone like an app ---- */
+  var ALONE = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode:standalone)').matches), IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1, TOUCH = !!(window.matchMedia && matchMedia('(hover:none)').matches), offer = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; });
+  function appy(c) {
+    var u = c && portal(c.id).mark_url || '', m = u.match(/^(https:\/\/cdn\.jsdelivr\.net\/gh\/FunnalCode\/[\w@/.-]+\/img\/[a-z0-9-]+)\.svg#tile$/), b = m ? m[1] : B + 'img/funnal', H = document.head, tag = function (n, a) { var x = document.createElement(n); Object.keys(a).forEach(function (k) { x.setAttribute(k, a[k]); }); x.setAttribute('data-cp', ''); H.appendChild(x); };
+    H.querySelectorAll('link[rel~="apple-touch-icon"],link[rel=manifest],meta[name=apple-mobile-web-app-title],[data-cp]').forEach(function (x) { x.remove(); });
+    tag('link', { rel: 'apple-touch-icon', href: b + '-app.png' }); tag('link', { rel: 'manifest', href: b + '.webmanifest', crossorigin: 'anonymous' }); tag('meta', { name: 'apple-mobile-web-app-title', content: m && c ? c.name.replace(/^the\s+/i, '').split(' ').slice(0, 2).join(' ') : 'Funnal' }); tag('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); tag('meta', { name: 'mobile-web-app-capable', content: 'yes' }); tag('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' });
+    if (ALONE) { var v = document.querySelector('meta[name=viewport]'); if (v && !/viewport-fit/.test(v.content)) v.content += ',viewport-fit=cover'; document.documentElement.classList.add('cp-alone'); }
+  }
+  async function addApp() {
+    if (offer) { offer.prompt(); try { await offer.userChoice; } catch (e) {} offer = null; return; }
+    sheet('On your home screen', [['h', IOS ? '<ol class="cp-how"><li>' + I.share + '<span>Tap <b>Share</b> in Safari. It may be behind the three dots.</span></li><li>' + I.plus + '<span>Choose <b>Add to Home Screen</b>.</span></li><li>' + I.tick + '<span>Tap <b>Add</b>. You\u2019ll log in once more, then you\u2019re set.</span></li></ol>' : '<ol class="cp-how"><li>' + I.more + '<span>Open your browser\u2019s menu.</span></li><li>' + I.plus + '<span>Choose <b>Add to Home screen</b> or <b>Install</b>.</span></li></ol>', 'hint']], {}, async function () { try { localStorage.setItem('cp-app', '1'); } catch (e) {} }, null, { save: 'Got it', saved: '' });
+  }
+  function appCard() { var d; try { d = localStorage.getItem('cp-app'); } catch (e) {} return DEMO || ALONE || !TOUCH || d || S.r.v !== 'me' ? '' : '<div class="cp-ask app cp-rise"><span><b>Keep this on your phone</b>One tap from your home screen, like an app.</span><button class="cp-btn ghost" data-app>Show me</button><button class="cp-ib" data-noapp aria-label="Not now">' + I.x + '</button></div>'; }
+
   /* ---- what a client sees ---- */
   function project(id, k) { return of('projects', id).filter(function (p) { return p.kind === k; }); }
   function track(p) { var s = STAGE[p.kind]; return '<ol class="cp-track" style="--p:' + p.stage / 4 + '"><li class="pl" aria-hidden="true">' + LOGO + '</li>' + s.map(function (x, i) { return '<li style="--k:' + i + '" class="' + (i < p.stage || p.stage === 4 ? 'on' : i === p.stage ? 'now' : '') + '"' + (i === p.stage ? ' aria-current="step"' : '') + '><i>' + (i < p.stage || p.stage === 4 ? I.tick : '') + '</i><span>' + x[0] + '</span></li>'; }).join('') + '</ol>'; }
@@ -473,15 +641,16 @@
     return function (c) {
       var l = project(c.id, k);
       return head(SP[k].n, 0, 0, SP[k].i) + (l.length ? l.map(function (p) {
+        if (wrapped(p)) return present(c, p);
         var s = STAGE[k][p.stage], up = p.stage === 4;
         return '<section class="cp-card cp-proj cp-rise">' + visual(p, c) + '<div class="cp-pj">' + (p.name ? '<small>' + esc(p.name) + '</small>' : '') + '<h2>' + s[0] + (up ? '<i class="cp-live"></i>' : '') + '</h2><p>' + (k === 'website' && !p.stage && !steps(c.id).all.length ? 'We\u2019re gathering what we need, then we start designing.' : s[1]) + '</p>' + (up && p.live_on ? '<p class="cp-mu">Live since ' + fmt(p.live_on, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
-          (safe(p.url) ? btn(up ? k === 'crm' ? 'Open your CRM' : k === 'branding' ? 'Open your files' : 'Visit your website' : 'Have a look', safe(p.url)) : '') + '</div>' + track(p) + (p.note ? '<div class="cp-note">' + LOGO + '<p>' + esc(p.note) + '</p></div>' : '') + '</section>';
-      }).join('') : empty(SP[k].i, 'Nothing here yet', 'We\u2019ll fill this in when we start.')) + ask(c, 'Want something changed?', SP[k].n + ' change');
+          (p.revealed_at ? '<button class="cp-lk cp-ag" data-unveil="' + esc(p.id) + '">Watch the reveal again</button>' : '') + (safe(p.url) ? btn(up ? k === 'crm' ? 'Open your CRM' : k === 'branding' ? 'Open your files' : 'Visit your website' : 'Have a look', safe(p.url)) : '') + '</div>' + track(p) + (p.note ? '<div class="cp-note">' + LOGO + '<p>' + esc(p.note) + '</p></div>' : '') + '</section>';
+      }).join('') : empty(SP[k].i, 'Nothing here yet', 'We\u2019ll fill this in when we start.')) + ask(c, 'Want something changed?', SP[k].n + ' change', k);
     };
   }
   function people(c) { var p = portal(c.id).contacts; return Array.isArray(p) && p.length ? p : TEAM; }
   function reach(p, subj) { return (safe(p.whatsapp) ? '<a class="cp-ib" href="' + safe(p.whatsapp) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(p.name) + '">' + I.chat + '</a>' : '') + (/^\S+@\S+\.\S+$/.test(p.email || '') ? '<a class="cp-ib" href="mailto:' + esc(p.email) + (subj ? '?subject=' + encodeURIComponent(subj) : '') + '" aria-label="Email ' + esc(p.name) + '">' + I.mail + '</a>' : ''); }
-  function ask(c, t, subj) { var p = people(c)[0]; return '<div class="cp-ask cp-rise"><span><b>' + t + '</b>Tell ' + esc(p.name) + ' and we\u2019ll sort it.</span>' + reach(p, subj + ' for ' + c.name) + '</div>'; }
+  function ask(c, t, subj, k) { if (k && has(c, 'changes')) return '<div class="cp-ask cp-rise"><span><b>' + t + '</b>Tell us what, and watch it get done.</span><button class="cp-btn" data-askfor="' + k + '">Ask for a change</button></div>'; if (!k && has(c, 'chat')) return '<div class="cp-ask cp-rise"><span><b>' + t + '</b>Ask us in the chat.</span><a class="cp-btn" href="' + href(S.r, 'chat') + '">Open chat</a></div>'; var p = people(c)[0]; return '<div class="cp-ask cp-rise"><span><b>' + t + '</b>Tell ' + esc(p.name) + ' and we\u2019ll sort it.</span>' + reach(p, subj + ' for ' + c.name) + '</div>'; }
   function head(t, s, x, i) { return '<div class="cp-h cp-rise">' + (i ? '<span class="cp-hi">' + I[i] + '</span>' : '') + '<h1>' + say(t) + (s ? ' <span>' + s + '</span>' : '') + '</h1>' + (x || '') + '</div>'; }
   var VIEW = {
     home: function (c, r) {
@@ -489,6 +658,7 @@
       var wait = [];
       if (has('calendar') && ex.review) wait.push('<li class="cp-step"><a class="cp-ck go" href="' + href(r, 'calendar') + '" aria-hidden="true" tabindex="-1">' + I.calendar + '</a><div><b>' + plural(ex.review, 'post') + ' to check</b><p>Have a read, then approve or ask for a change.</p><a class="cp-lk" href="' + href(r, 'calendar') + '">Open the calendar' + I.arrow + '</a></div></li>');
       if (has('payments')) owed(S.one[c.id]).forEach(function (p) { if (safe(p.url)) wait.push('<li class="cp-step"><a class="cp-ck go" href="' + href(r, 'payments') + '" aria-hidden="true" tabindex="-1">' + I.payments + '</a><div><b>' + cash(p.amount, p.cur) + ' to pay</b><p>' + (p.state === 'failed' ? 'The last try didn\u2019t go through.' : 'It was due' + (p.due ? ' on ' + fmt(p.due, { day: 'numeric', month: 'long' }) : ' a little while ago') + '.') + '</p><a class="cp-lk" href="' + safe(p.url) + '" target="_blank" rel="noopener">Pay it securely' + I.out + '</a></div></li>'); });
+      var un = has('chat') && S.r.v === 'me' ? unread(c.id) : 0; if (un) { var lm = chats(c.id).filter(function (m) { return m.us; }).pop(); wait.unshift('<li class="cp-step"><a class="cp-ck go" href="' + href(r, 'chat') + '" aria-hidden="true" tabindex="-1">' + I.chat + '</a><div><b>' + esc(face(lm.who_email).name || lm.who || 'Funnal') + ' sent you ' + (un === 1 ? 'a message' : un + ' messages') + '</b><p class="cut">' + esc(lm.body || 'A photo') + '</p><a class="cp-lk" href="' + href(r, 'chat') + '">Open the chat' + I.arrow + '</a></div></li>'); }
       var must = st.mine.filter(function (t) { return !t.optional; }), list = has('start') ? must.concat(st.mine.filter(function (t) { return t.optional; })) : [], n = must.length * (has('start') ? 1 : 0) + wait.length;
       var W = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things'][n] || n + ' things';
       var tile = function (k, a, b, v) { return '<a class="cp-tile cp-rise" href="' + href(r, k) + '"><span class="ic">' + I[SP[k].i] + '</span>' + (v || '') + '<b>' + SP[k].n + '</b><small>' + a + '</small>' + (b ? '<em>' + b + '</em>' : '') + '</a>'; };
@@ -497,18 +667,22 @@
         if (k === 'start') return tile(k, st.pc === 1 ? 'All done' : st.done + ' of ' + st.all.length + ' done', '', '<span class="cp-bar"><i style="--w:' + st.pc + '"></i></span>');
         if (k === 'calendar') return tile(k, ex.next ? 'Next up, ' + fmt(ex.next.post_date, { weekday: 'long' }) : 'Your posts, planned', ex.next && ex.next.title ? esc(ex.next.title) : '', week(ex));
         if (STAGE[k]) { var p = project(c.id, k)[0]; return tile(k, p ? STAGE[k][p.stage][0] : 'Coming soon', '', p ? dots(5, p.stage === 4 ? 5 : p.stage) : ''); }
+        if (k === 'chat') { var cm = chats(c.id).pop(); return tile(k, un ? plural(un, 'new message') : cm ? 'Last one ' + ago(cm.created_at).replace('Yesterday', 'yesterday').replace(/^(\d\d:)/, 'at $1') : 'Ask us anything', '', '<span class="cp-typ" aria-hidden="true"><i></i><i></i><i></i></span>'); }
+        if (k === 'changes') { var rq = asks(c.id), op = rq.filter(function (q) { return q.status !== 'done'; }).length; return tile(k, op ? plural(op, 'change') + ' on the go' : rq.length ? 'All done' : 'Ask for anything', ''); }
         if (k === 'docs') return tile(k, plural(of('docs', c.id).length, 'file'), '', '<span class="cp-fan" aria-hidden="true"><i></i><i></i><i></i></span>');
         return tile(k, up ? money0(up.p) + until(up.d).replace(/^In/, 'in').replace('Today', 'today').replace('Tomorrow', 'tomorrow') : pays(c).length ? 'What you pay, and who to' : 'Nothing due', '', up ? '<span class="cp-day" aria-hidden="true"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span>' : '');
       }).join('');
       var who = S.r && S.r.v === 'me' && !DEMO && S.m.name ? S.m.name.split(' ')[0] : c.contact_name;
       return '<section class="cp-hero cp-rise">' + aura(c) + '<span class="cp-fly" aria-hidden="true">' + LOGO + '</span>' + mark(c, 'xl') + '<div><p>' + fmt(new Date()) + '</p><h1>' + say(hello() + (who ? ', ' + who : '') + '.') + ' <span>' + say(n ? W + ' waiting on you.' : 'You\u2019re all caught up.') + '</span></h1></div></section>' +
-        (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
+        of('projects', c.id).filter(function (p) { return wrapped(p) && has(p.kind); }).map(function (p) { return present(c, p); }).join('') + (P.note ? '<div class="cp-note cp-rise">' + LOGO + '<p>' + esc(P.note) + '</p></div>' : '') +
         '<div class="cp-two' + (up && has('payments') ? '' : ' one') + '"><section class="cp-card cp-rise"><div class="cp-ch"><h2>Waiting on you</h2>' + (has('start') && st.all.length ? '<a class="cp-lk" href="' + href(r, 'start') + '">See all' + I.arrow + '</a>' : '') + '</div>' +
         (wait.length || list.length ? '<ul class="cp-steps">' + wait.join('') + list.slice(0, 4 - wait.length).map(function (t) { return step(t); }).join('') + '</ul>' : '<div class="cp-clear">' + ring(1, I.tick) + '<p><b>Nothing at all.</b>Go and have a brew. We\u2019ve got it from here.</p></div>') + '</section>' +
         (up && has('payments') ? '<a class="cp-card cp-next cp-rise" href="' + href(r, 'payments') + '"><h2>Next payment</h2><span class="cp-leaf"><small>' + fmt(up.d, { month: 'short' }) + '</small><b>' + dt(up.d).getDate() + '</b></span><p>' + (up.p.amount ? num(up.p.amount, 1) : '<b>' + esc(up.p.paid_to) + '</b>') + esc(up.p.label) + '</p><em>' + until(up.d) + '</em></a>' : '') + '</div>' +
         '<h2 class="cp-sh cp-rise">Your spaces</h2><div class="cp-tiles">' + tiles + '</div>' +
-        '<h2 class="cp-sh cp-rise">Your team</h2><div class="cp-team">' + people(c).map(function (p) { var q = face(p.email), nm = q.name || p.name; return '<div class="cp-pp cp-rise"><span class="cp-av">' + pic(q.photo, nm) + '</span><p><b>' + esc(nm) + '</b>' + esc(q.title || p.role || 'Funnal') + '</p>' + reach(p) + '</div>'; }).join('') + '</div>';
+        '<h2 class="cp-sh cp-rise">Your team</h2><div class="cp-team">' + people(c).map(function (p) { var q = face(p.email), nm = q.name || p.name; return '<div class="cp-pp cp-rise"><span class="cp-av">' + pic(q.photo, nm) + '</span><p><b>' + esc(nm) + '</b>' + esc(q.title || p.role || 'Funnal') + '</p>' + reach(p) + '</div>'; }).join('') + '</div>' + appCard();
     },
+    chat: function (c) { return room(c); },
+    changes: function (c) { var l = asks(c.id), o = l.filter(function (q) { return q.status !== 'done'; }), d = l.filter(function (q) { return q.status === 'done'; }), b = '<button class="cp-btn" data-askfor="">' + I.plus + 'Ask for a change</button>'; return head('Changes', 0, l.length ? b : '', 'changes') + (l.length ? (o.length ? '<ul class="cp-rqs">' + o.map(function (q) { return reqCard(q); }).join('') + '</ul>' : '<section class="cp-card cp-rise"><div class="cp-clear">' + ring(1, I.tick) + '<p><b>All done.</b>Everything you asked for is finished.</p></div></section>') + (d.length ? '<h2 class="cp-sh cp-rise">Done</h2><ul class="cp-rqs dn">' + d.map(function (q) { return reqCard(q); }).join('') + '</ul>' : '') : '<div class="cp-empty cp-rise">' + I.changes + '<b>Want something changed?</b><p>Tell us what, add a photo if it helps, and watch it get done.</p>' + b + '</div>'); },
     start: function (c) {
       var st = steps(c.id), open = st.all.filter(function (t) { return !t.done_at; }), done = st.all.filter(function (t) { return t.done_at; }), d = safe(portal(c.id).drive_url);
       if (!st.all.length) return head('Getting started') + empty('start', 'Nothing to do yet', 'Your first steps will show up here.');
@@ -584,7 +758,7 @@
     var chase = bad.map(function (u) { return '<a class="cp-ask late cp-rise" href="#/client/' + encodeURIComponent(u.c.slug || u.c.id) + '"><span><b>' + esc(u.c.name) + ', ' + cash(u.p.amount, u.p.cur) + '</b>' + (u.p.state === 'failed' ? 'Their payment didn\u2019t go through.' : 'Late' + (u.p.due ? ', due ' + short(u.p.due) : '') + '.') + '</span>' + I.arrow + '</a>'; }).join('');
     return '<div class="cp-h cp-rise"><div><p class="cp-mu">' + fmt(new Date()) + '</p><h1>' + say(hello() + (S.m.name ? ', ' + S.m.name.split(' ')[0] : '') + '.') + '</h1></div><button class="cp-btn" data-new>' + I.plus + 'New client</button></div>' +
       (DEMO ? '' : '<div class="cp-bans">' + banner('crew', 'Crew', 'Your DMs, the game and today', 'https://www.funnal.co.uk/crew') + banner('pipe', 'Pipeline', 'Prospects, quotes and your diary', 'https://www.funnal.co.uk/crew#pipeline') + '</div>') +
-      '<div class="cp-figs">' + fig(l.length, l.length === 1 ? 'client' : 'clients') + fig(wait, wait === 1 ? 'thing to chase' : 'things to chase') + fig(Math.round(due), 'due in 30 days', 1) + '</div>' + chase + stripeSet() +
+      '<div class="cp-figs">' + fig(l.length, l.length === 1 ? 'client' : 'clients') + fig(wait, wait === 1 ? 'thing to chase' : 'things to chase') + fig(Math.round(due), 'due in 30 days', 1) + '</div>' + knock() + chase + stripeSet() +
       (l.length ? '<div class="cp-cls">' + l.map(function (c) {
         var P = portal(c.id), s = steps(c.id), k = encodeURIComponent(c.slug || c.id), n = upcoming(pays(c), 1)[0];
         return '<a class="cp-cl cp-rise" style="--a:' + hex(c.accent) + '" href="#/client/' + k + '">' + mark(c) + '<span class="n"><b>' + esc(c.name) + '</b><small class="' + (P.is_open ? 'open' : '') + '">' + (P.is_open ? 'Open' : 'Not open yet') + '</small></span><span class="sp">' + spaces(c).filter(function (x) { return x !== 'start' && x !== 'docs' && x !== 'payments'; }).map(function (x) { return '<i title="' + SP[x].n + '">' + I[SP[x].i] + '</i>'; }).join('') + '</span>' +
@@ -593,17 +767,26 @@
       (pay.length ? '<h2 class="cp-sh cp-rise">Coming in</h2><ol class="cp-line cp-rise">' + pay.slice(0, 5).map(function (u, i) { return '<li style="--k:' + i + '" class="' + (i ? '' : 'on') + '"><i></i><b>' + fmt(u.d, { day: 'numeric', month: 'short' }) + '</b><small>' + esc(u.c.name) + ', ' + money(u.p.amount) + '</small></li>'; }).join('') + '</ol>' : '') +
       (got.length ? '<h2 class="cp-sh cp-rise">Paid lately</h2><section class="cp-card cp-rise"><ul class="cp-pays rc">' + got.slice(0, 6).map(function (u) { return payRow(Object.assign({}, u.p, { label: u.c.name })); }).join('') + '</ul></section>' : '');
   }
+  function knock() {
+    var l = []; S.D.clients.forEach(function (c) {
+      var n = unread(c.id), q = T().requests.filter(function (x) { return x.client_id === c.id && x.status === 'new' && !x.us; }).length, k = encodeURIComponent(c.slug || c.id), m = chats(c.id).filter(function (x) { return !x.us; }).pop(), nm = esc(c.contact_name || c.name);
+      if (n) l.push('<a class="cp-ask new cp-rise" href="#/chat/' + k + '">' + mark(c) + '<span><b>' + nm + ' sent ' + (n === 1 ? 'a message' : n + ' messages') + '</b><small class="cut">' + esc(m.body || 'A photo') + '</small></span>' + I.arrow + '</a>');
+      if (q) l.push('<a class="cp-ask new cp-rise" href="#/inbox">' + mark(c) + '<span><b>' + nm + ' asked for ' + (q === 1 ? 'a change' : q + ' changes') + '</b>Have a look and move it along.</span>' + I.arrow + '</a>');
+    }); return l.join('');
+  }
   function row(k, id, t, s, x) { return '<li><button class="r" data-edit="' + k + ':' + esc(id) + '"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>' + (x || '') + '</li>'; }
   function box(h, b, add, hint) { return '<section class="cp-card cp-ed cp-rise"><div class="cp-ch"><h2>' + h + '</h2>' + (add ? '<button class="cp-lk" data-edit="' + add + ':">' + I.plus + 'Add</button>' : '') + '</div>' + (hint ? '<p class="cp-mu">' + hint + '</p>' : '') + b + '</section>'; }
   function viewEdit(c) {
     var P = portal(c.id), t = of('tasks', c.id), pj = of('projects', c.id), d = of('docs', c.id), py = of('payments', c.id), ms = (S.members || []).filter(function (m) { return m.client_id === c.id && m.role === 'client'; }), k = encodeURIComponent(c.slug || c.id);
     var ul = function (x) { return x ? '<ul class="cp-rows">' + x + '</ul>' : ''; };
-    return '<a class="cp-back cp-rise" href="#/clients">' + I.back + 'Clients</a><div class="cp-eh cp-rise">' + mark(c, 'lg') + '<div><h1>' + say(c.name) + '</h1><button class="cp-lk" data-edit="client:' + esc(c.id) + '">Name, logo and social payment</button></div><a class="cp-btn ghost" href="#/as/' + k + '/home">See what they see</a></div>' +
+    return '<a class="cp-back cp-rise" href="#/clients">' + I.back + 'Clients</a><div class="cp-eh cp-rise">' + mark(c, 'lg') + '<div><h1>' + say(c.name) + '</h1><button class="cp-lk" data-edit="client:' + esc(c.id) + '">Name, logo and social payment</button></div><a class="cp-btn ghost" href="#/chat/' + k + '">Chat' + (unread(c.id) ? ' <i class="cp-n">' + unread(c.id) + '</i>' : '') + '</a><a class="cp-btn ghost" href="#/as/' + k + '/home">See what they see</a></div>' +
       '<label class="cp-open cp-rise"><span><b>' + (P.is_open ? 'Their portal is open' : 'Their portal is closed') + '</b>' + (P.is_open ? 'They can log in and see everything below.' : 'Get it ready first. They can\u2019t see any of this yet.') + '</span><input type="checkbox" role="switch" data-open' + (P.is_open ? ' checked' : '') + '><i></i></label>' +
       '<div class="cp-eg"><div>' +
       box('Their spaces', '<div class="cp-chips">' + ORDER.map(function (x) { var on = (P.spaces || []).indexOf(x) >= 0; return '<button class="cp-chip' + (on ? ' on' : '') + '" data-space="' + x + '" aria-pressed="' + on + '">' + I[SP[x].i] + SP[x].n + '</button>'; }).join('') + '</div>') +
       box('Getting started', ul(t.map(function (x, i) { return row('tasks', x.id, esc(x.title), (x.done_at ? 'Done ' + fmt(x.done_at, { day: 'numeric', month: 'short' }) : x.owner === 'funnal' ? 'Ours to do' : 'Theirs to do') + (x.optional ? ', optional' : ''), '<span class="mv"><button data-mv="' + esc(x.id) + ':-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + I.up + '</button><button data-mv="' + esc(x.id) + ':1" aria-label="Move down"' + (i < t.length - 1 ? '' : ' disabled') + '>' + I.down + '</button></span>'); }).join('')) + '<div class="cp-chips rd"><small>Ready-made</small>' + Object.keys(READY).map(function (x) { return '<button class="cp-chip" data-ready="' + x + '">' + I.plus + READY[x].n + '</button>'; }).join('') + '</div>', 'tasks') +
-      box('Projects', ul(pj.map(function (x) { return row('projects', x.id, SP[x.kind].n + (x.name ? ', ' + esc(x.name) : ''), STAGE[x.kind][x.stage][0]); }).join('')), 'projects', pj.length ? '' : 'A website, CRM or brand, and the stage it\u2019s at.') + '</div><div>' +
+      box('Their first hello', '<div class="cp-chips"><button class="cp-chip" data-welcome>' + I.home + 'See their welcome</button></div>', 0, 'Plays once, the first time they log in.') +
+      box('Projects', ul(pj.map(function (x) { return row('projects', x.id, SP[x.kind].n + (x.name ? ', ' + esc(x.name) : ''), STAGE[x.kind][x.stage][0] + (wrapped(x) ? ', waiting to be unveiled' : x.revealed_at ? ', unveiled ' + fmt(iso(new Date(x.revealed_at)), { day: 'numeric', month: 'short' }) : ''), x.reveal_at ? '<button class="cp-lk" data-unveil="' + esc(x.id) + '">Watch</button>' : ''); }).join('')), 'projects', pj.length ? '' : 'A website, CRM or brand, and the stage it\u2019s at.') + '</div><div>' +
+      box('Changes', (function (l) { return l.length ? '<ul class="cp-rqs in">' + l.slice(0, 4).map(function (q) { return reqCard(q, 1); }).join('') + '</ul>' : ''; })(asks(c.id).filter(function (q) { return q.status !== 'done'; })) + '<div class="cp-chips"><button class="cp-chip" data-askfor="">' + I.plus + 'Add one for them</button></div>', 0, asks(c.id).some(function (q) { return q.status !== 'done'; }) ? '' : 'Nothing waiting. What they ask for lands here.') +
       box('A note from us', '<textarea class="cp-in" data-note rows="3" maxlength="400" aria-label="Note" placeholder="Shows at the top of their home. Keep it friendly.">' + esc(P.note || '') + '</textarea>') +
       box('Documents', ul(d.map(function (x) { return row('docs', x.id, esc(x.title), KIND[x.kind][0]); }).join('')), 'docs', d.length ? '' : 'Links to files in Google Drive.') +
       box('Payments', ul((c.billing_start && c.billing_amount ? row('client', c.id, 'Social media', money(c.billing_amount) + ' ' + EVERY[c.billing_every === '4weeks' ? '4weeks' : 'month'] + ', shared with the calendar') : '') + py.map(function (x) { return row('payments', x.id, esc(x.label), (x.amount ? money(x.amount) + ' ' + EVERY[x.every] : cap(EVERY[x.every])) + (/^funnal$/i.test(x.paid_to) ? '' : ', to ' + esc(x.paid_to))); }).join('')), 'payments') + stripeBox(c) +
@@ -620,12 +803,14 @@
       if (f[2] === 'pick') return '<fieldset><legend>' + f[1] + '</legend><div class="cp-chips">' + f[3].map(function (o) { return '<label class="cp-chip"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></fieldset>';
       if (f[2] === 'hint') return '<p class="cp-mu cp-hint">' + f[1] + '</p>';
       if (f[2] === 'photo') return '<div class="cp-ph"><span class="cp-av">' + pic(val, S.m.name) + '</span><span><label class="cp-lk">' + f[1] + '<input type="file" accept="image/jpeg,image/png"></label><button type="button" class="cp-lk" data-rm' + (val ? '' : ' hidden') + '>Remove</button></span></div>';
+      if (f[2] === 'snap') return '<div class="cp-sn" data-sn="' + n + '"><label class="cp-chip">' + I.cam + '<span>' + f[1] + '</span><input type="file" accept="image/*"></label><span class="pv" hidden></span></div>';
       if (f[2] === 'list') return '<fieldset class="cp-list"><legend>' + f[1] + '</legend><input class="cp-in" type="search" data-lq placeholder="Search" aria-label="Search"><div>' + f[3].map(function (o) { return '<label data-t="' + esc((o[1] + ' ' + o[2]).toLowerCase()) + '"><input type="radio" name="' + n + '" value="' + esc(o[0]) + '"' + (val === o[0] ? ' checked' : '') + '><i></i><span><b>' + esc(o[1]) + '</b>' + esc(o[2]) + '</span>' + (o[3] ? '<em>Looks right</em>' : '') + '</label>'; }).join('') + '<p class="cp-mu" hidden>Nobody by that name.</p></div></fieldset>';
       if (f[2] === 'tick') return '<label class="cp-open sm"><span><b>' + f[1] + '</b></span><input type="checkbox" role="switch" name="' + n + '"' + (val ? ' checked' : '') + '><i></i></label>';
       return '<label class="cp-f"><span>' + f[1] + '</span>' + (f[2] === 'area' ? '<textarea class="cp-in" name="' + n + '" rows="3">' + esc(val) + '</textarea>' : '<input class="cp-in" name="' + n + '" type="' + (f[2] === 'current' ? 'password' : f[2] || 'text') + '" value="' + esc(val) + '"' + (f[2] === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + (f[3] ? ' placeholder="' + esc(f[3]) + '"' : '') + (f[2] === 'password' ? ' autocomplete="new-password"' : f[2] === 'current' ? ' autocomplete="current-password"' : f[2] === 'tel' ? ' autocomplete="tel"' : '') + '>') + '</label>';
     }).join('') + '<div class="cp-err" role="alert"></div><div class="cp-sf">' + (del ? '<button type="button" class="cp-btn ghost bad" data-del>' + say.del + '</button>' : '') + '<button class="cp-btn" type="submit">' + say.save + '</button></div></form>';
     root.appendChild(w); document.documentElement.classList.add('cp-lock'); SND('open');
     var lq = $('[data-lq]', w); if (lq) lq.oninput = function () { var q = lq.value.trim().toLowerCase(), n = 0; $$('.cp-list label', w).forEach(function (l) { l.hidden = l.dataset.t.indexOf(q) < 0; if (!l.hidden) n++; }); $('.cp-list p', w).hidden = !!n; };
+    var snaps = {}; $$('[data-sn]', w).forEach(function (z) { var p = $('[type=file]', z), v = $('.pv', z), n = z.dataset.sn; p.onchange = async function () { var q = p.files[0]; p.value = ''; if (!q) return; try { snaps[n] = await smaller(q); v.hidden = false; v.innerHTML = '<img src="' + snaps[n].url + '" alt=""><button type="button" aria-label="Take the photo off">' + I.x + '</button>'; $('button', v).onclick = function () { delete snaps[n]; v.hidden = true; }; SND('tap'); } catch (e) { $('.cp-err', w).textContent = 'We couldn\u2019t open that picture. Please try a JPG or PNG.'; SND('err'); } }; });
     var f = $('form', w); function shut() { w.classList.add('out'); document.documentElement.classList.remove('cp-lock'); document.removeEventListener('keydown', kd); setTimeout(function () { w.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); }, REDUCED ? 0 : 240); }
     function kd(e) { if (e.key === 'Escape') { SND('close'); shut(); } if (e.key === 'Tab') { var q = $$('button,input,textarea', f).filter(function (x) { return x.offsetParent; }), a = q[0], z = q[q.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }
     document.addEventListener('keydown', kd);
@@ -633,7 +818,7 @@
     var D = $('[data-del]', w); if (D) D.onclick = async function () { if (!D.dataset.sure) { D.dataset.sure = 1; D.textContent = 'Sure? Tap again'; setTimeout(function () { if (D.isConnected) { delete D.dataset.sure; D.textContent = say.del; } }, 3000); return; } try { await del(); shut(); SND('off'); render(1); toast(say.deleted); } catch (e) { fail(e); } };
     f.onsubmit = async function (e) {
       e.preventDefault(); var o = {}, er = $('.cp-err', f), b = $('[type=submit]', f); er.textContent = '';
-      fields.forEach(function (x) { if (x[2] === 'hint' || x[2] === 'photo') return; var i = f.elements[x[0]]; o[x[0]] = x[2] === 'list' ? ($('[name=' + x[0] + ']:checked', f) || {}).value || null : x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
+      fields.forEach(function (x) { if (x[2] === 'hint' || x[2] === 'photo') return; if (x[2] === 'snap') { o[x[0]] = snaps[x[0]] || null; return; } var i = f.elements[x[0]]; o[x[0]] = x[2] === 'list' ? ($('[name=' + x[0] + ']:checked', f) || {}).value || null : x[2] === 'tick' ? i.checked : x[2] === 'number' ? (i.value === '' ? null : +i.value) : x[2] === 'password' || x[2] === 'current' ? i.value : (i.value || '').trim() || null; });
       for (var i = 0; i < fields.length; i++) { var x = fields[i]; if (x[2] === 'url' && o[x[0]] && !safe(o[x[0]])) { er.textContent = x[1] + ' needs to be a link starting https://'; SND('err'); f.elements[x[0]].focus(); return; } }
       b.disabled = true; try { var bad = await save(o); if (bad) { er.textContent = bad; SND('err'); b.disabled = false; return; } shut(); SND('save'); if (S.r) render(1); if (say.saved) toast(say.saved); } catch (x) { b.disabled = false; er.textContent = /duplicate/i.test(x.message || '') ? 'That\u2019s already in use.' : 'That didn\u2019t save. Please try again.'; console.warn(x); SND('err'); }
     };
@@ -643,7 +828,7 @@
   function slugify(s) { return String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/\b(company|co|ltd|limited)\b/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   var ED = {
     tasks: ['step', [['title', 'What needs doing'], ['detail', 'A little more detail', 'area'], ['owner', 'Who does it', 'pick', [['client', 'Them'], ['funnal', 'Us']]], ['link', 'Link', 'url', 'https://'], ['link_label', 'Words on the link', 'text', 'Open the guide'], ['optional', 'Optional', 'tick']], { owner: 'client' }, 'title'],
-    projects: ['project', [['kind', 'What is it', 'pick', [['website', 'Website'], ['crm', 'CRM'], ['branding', 'Branding']]], ['stage', 'Stage', 'pick', [0, 1, 2, 3, 4].map(function (n) { return [n, n + 1]; })], ['name', 'Name, if they have more than one'], ['url', 'Link for them to open', 'url', 'https://'], ['image_url', 'Picture of it', 'url', 'https://'], ['note', 'A note about this', 'area'], ['live_on', 'Live since', 'date']], { kind: 'website', stage: 0 }],
+    projects: ['project', [['kind', 'What is it', 'pick', [['website', 'Website'], ['crm', 'CRM'], ['branding', 'Branding']]], ['stage', 'Stage', 'pick', [0, 1, 2, 3, 4].map(function (n) { return [n, n + 1]; })], ['name', 'Name, if they have more than one'], ['url', 'Link for them to open', 'url', 'https://'], ['image_url', 'Picture of it', 'url', 'https://'], ['note', 'A note about this', 'area'], ['live_on', 'Live since', 'date'], ['reveal', 'Unveil it. Hidden until they tap, then the big reveal', 'tick']], { kind: 'website', stage: 0 }],
     docs: ['document', [['title', 'Name'], ['url', 'Google Drive link', 'url', 'https://drive.google.com/\u2026'], ['kind', 'Type', 'pick', [['agreement', 'Agreement'], ['guide', 'Guide'], ['brand', 'Brand'], ['folder', 'Folder'], ['other', 'Other']]], ['note', 'Small print under the name', 'text', 'Signed']], { kind: 'agreement' }, 'title', 'url'],
     payments: ['payment', [['label', 'What it\u2019s for', 'text', 'Website care plan'], ['amount', 'Amount (\u00A3)', 'number'], ['every', 'How often', 'pick', [['month', 'Monthly'], ['4weeks', 'Four weeks'], ['year', 'Yearly'], ['once', 'One-off']]], ['starts_on', 'First payment', 'date'], ['ends_on', 'Last payment, if there is one', 'date'], ['paid_to', 'Paid to'], ['note', 'Note']], { every: 'month', paid_to: 'Funnal' }, 'label']
   };
@@ -664,7 +849,8 @@
     if (k === 'members') return sheet('Add a login', [['name', 'Their name'], ['email', 'Their email', 'email']], {}, async function (o) { if (!/^\S+@\S+\.\S+$/.test(o.email || '')) return 'Please add their email.'; await api.member({ email: o.email.toLowerCase(), name: o.name, role: 'client', client_id: c.id }); S.members = await api.members(); setTimeout(function () { toast('Added. Now create their login in Supabase.'); }, 50); });
     var E = ED[k], cur = id && S.D[k].find(function (x) { return x.id === id; });
     var F = E[1]; if (k === 'projects' && cur) F = F.filter(function (f) { return f[0] !== 'kind'; }).map(function (f) { return f[0] === 'stage' ? ['stage', 'Stage', 'pick', STAGE[cur.kind].map(function (s, i) { return [i, s[0]]; })] : f; });
-    sheet((cur ? 'Edit ' : 'New ') + E[0], F, cur || E[2], async function (o) {
+    sheet((cur ? 'Edit ' : 'New ') + E[0], F, k === 'projects' ? Object.assign({}, cur || E[2], { reveal: !!(cur && wrapped(cur)) }) : cur || E[2], async function (o) {
+      if (k === 'projects') { if (o.reveal && !o.url && !o.image_url) return 'To unveil it, please add the link or a picture first.'; if (o.reveal && !(cur && wrapped(cur))) { o.reveal_at = new Date().toISOString(); o.revealed_at = null; } if (!o.reveal && cur && wrapped(cur)) o.reveal_at = null; delete o.reveal; }
       for (var i = 3; i < 5; i++) if (E[i] && !o[E[i]]) return i === 3 ? 'Please add a name.' : 'Please add the link.';
       if ('stage' in o) o.stage = +o.stage; if (k === 'projects' && !o.name) o.name = ''; if (k === 'payments' && !o.paid_to) o.paid_to = 'Funnal';
       if (cur) o.id = cur.id; else { o.client_id = c.id; o.sort = nextSort(k, c.id); } put(k, await api.save('cp_' + k, o));
@@ -701,9 +887,18 @@
     if ('themeTgl' in d) { flip(b); return; }
     if ('menu' in d) { menu(b); return; }
     if ('more' in d) { var o = $('.cp-moreb'); if (o) { o.remove(); return; } SND('open'); var n = document.createElement('div'); n.className = 'cp-moreb'; n.innerHTML = '<nav aria-label="More">' + S.rest + '</nav>'; n.onclick = function (x) { if (x.target === n) n.remove(); }; root.appendChild(n); $$('a', n).forEach(function (a) { a.classList.toggle('on', a.dataset.k === S.r.s); }); return; }
+    if (d.snap) { var su = S.ph[d.snap]; if (!su) return; SND('open'); var lb = document.createElement('div'); lb.className = 'cp-lb'; lb.innerHTML = '<img src="' + esc(su) + '" alt="The photo"><button class="cp-ib" aria-label="Close">' + I.x + '</button>'; var off = function () { lb.remove(); document.removeEventListener('keydown', ky); b.focus({ preventScroll: true }); }, ky = function (x) { if (x.key === 'Escape') off(); }; lb.onclick = function (x) { x.stopPropagation(); off(); }; document.addEventListener('keydown', ky); root.appendChild(lb); $('button', lb).focus(); return; }
+    if (d.start) { var ta = $('.cp-comp textarea'); if (ta) { ta.value = d.start + ': '; ta.focus(); ta.dispatchEvent(new Event('input')); } return; }
+    if (d.again) { var pm = (S.pend[S.r.c.id] || []).find(function (x) { return x.id === d.again; }); if (pm) { pm.pend = 'wait'; paint(); send(S.r.c, pm); } return; }
+    if ('askfor' in d) { if (S.r.v === 'as') { toast('They tap this to ask for a change.'); return; } askChange(S.r.c, d.askfor); return; }
+    if (d.unveil) { var up = S.D.projects.find(function (x) { return x.id === d.unveil; }); if (up) reveal(S.r.c, up); return; }
+    if ('welcome' in d) { welcome(S.r.c); return; }
+    if ('app' in d) { addApp(); return; } if ('noapp' in d) { try { localStorage.setItem('cp-app', '1'); } catch (x) {} SND('tap'); b.closest('.cp-ask').remove(); return; }
+    if (b.closest('.cp-full')) return;
     if (b.classList.contains('cp-ck') && b.tagName === 'BUTTON') { tick(b.closest('.cp-step')); return; }
     if (!admin()) return; var c = S.r.c;
     try {
+      if (d.req) editReq(d.req);
       if ('new' in d) edit('new');
       if (d.edit) { var q = d.edit.split(':'); edit(q[0], q[1]); }
       if (d.space) { SND('tap'); await space(c, d.space, !b.classList.contains('on')); render(1); }
@@ -722,8 +917,10 @@
   root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('im')) t.closest('.cp-shot').classList.add('no'); else if (t && t.tagName === 'IMG' && t.parentNode.classList.contains('cp-mark')) { t.parentNode.classList.remove('img', 'tl'); t.parentNode.textContent = (t.alt || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(); } }, true);
   function menu(b) {
     var h = b.parentNode, m = $('.cp-menu', h); if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; } SND('tap'); b.setAttribute('aria-expanded', 'true');
-    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p>' + (DEMO ? '' : '<button data-m="me">Your profile</button>') + '<button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && (S.tx.can || S.tx.no && S.tx.no.length) ? '<button data-m="tx">Codes by text<small>' + (!S.tx.can ? 'Not set up' : S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
-    m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = S.st = null; S.sta = 0; S.one = {}; S.extra = {}; last = ''; login(); }
+    m = document.createElement('div'); m.className = 'cp-menu'; m.innerHTML = '<p><b>' + esc(S.m.name || 'Hello') + '</b>' + esc(S.m.email) + '</p>' + (DEMO ? '' : '<button data-m="me">Your profile</button>') + '<button data-m="snd">Sounds<small>' + (SND.on() ? 'On' : 'Off') + '</small></button>' + (DEMO ? '' : (S.tx && (S.tx.can || S.tx.no && S.tx.no.length) ? '<button data-m="tx">Codes by text<small>' + (!S.tx.can ? 'Not set up' : S.tx.phone ? 'On' : 'Off') + '</small></button>' : '') + (admin() ? '<button data-m="al">Email alerts<small>' + (T().alerts.indexOf(S.m.email) >= 0 ? 'On' : 'Off') + '</small></button>' : '') + (TOUCH && !ALONE ? '<button data-m="app">Add to your phone</button>' : '') + '<button data-m="pw">Change password</button><button data-m="out">Log out</button>'); h.appendChild(m);
+    m.onclick = async function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.m; if (!k) return; e.stopPropagation(); if (k === 'snd') { SND.set(!SND.on()); $('small', m).textContent = SND.on() ? 'On' : 'Off'; return; } m.remove(); if (k === 'out') { try { await api.signOut(); } catch (x) {} S.me = S.m = S.D = S.members = S.st = S.T = null; S.Ts = ''; S.ph = {}; S.pend = {}; S.draft = {}; S.known = {}; S.sta = 0; S.one = {}; S.extra = {}; last = ''; login(); }
+      if (k === 'al') { var av = T().alerts.indexOf(S.m.email) < 0; try { await api.alertMe(av); S.T = Object.assign({}, T(), { alerts: T().alerts.filter(function (x) { return x !== S.m.email; }).concat(av ? [S.m.email] : []) }); SND(av ? 'save' : 'off'); toast(av ? 'We\u2019ll email you when clients do something' : 'Email alerts are off'); } catch (x) { fail(x); } return; }
+      if (k === 'app') addApp();
       if (k === 'me') profile();
       if (k === 'tx') texting();
       if (k === 'pw') sheet('Change password', [['c', 'Current password', 'current'], ['a', 'New password', 'password'], ['b', 'And again', 'password']], {}, async function (o) {
@@ -866,7 +1063,9 @@
     S.D = await api.all(); S.at = Date.now();
     if (!admin() && !S.D.portals.length) { renderNone(); return; }
     if (!DEMO) api.door({ do: 'texts' }).then(function (x) { S.tx = x; }).catch(function () {});
-    last = ''; render(); if (EMBED) { try { window.parent.postMessage({ cp: 'ready' }, location.origin); } catch (e) {} if (WITH) show(WITH); }
+    appy(admin() ? null : S.D.clients.find(function (c) { return c.id === S.m.client_id; })); last = ''; render(); talk(); if (!S.lis) { S.lis = 1; api.listen(function () { S.tb = 0; talk(); }); setInterval(function () { if (!document.hidden && S.D && S.r && !EMBED && Date.now() - S.ta > ($('.cp-msgs') ? 5e3 : 4e4)) talk(); }, 2500); }
+    if (HI || !DEMO && !admin() && S.D.welcomed === false) welcome(S.r.c, 1);
+    if (EMBED) { try { window.parent.postMessage({ cp: 'ready' }, location.origin); } catch (e) {} if (WITH) show(WITH); }
   }
   // The Packages page says what has been picked, and the demo shows a portal to match
   var FULL = null;
@@ -884,7 +1083,7 @@
   addEventListener('resize', function () { slide(1); });
   if (matchMedia('(hover:hover)').matches) root.addEventListener('pointermove', function (e) { var c = e.target.closest && e.target.closest('.cp-tile,.cp-cl,.cp-next,.cp-doc,.cp-ban'); if (!c) return; var b = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - b.left).toFixed(0) + 'px'); c.style.setProperty('--my', (e.clientY - b.top).toFixed(0) + 'px'); }, { passive: true });
   // Coming back to the tab after a while quietly fetches anything new
-  document.addEventListener('visibilitychange', async function () { if (document.visibilityState !== 'visible' || !S.D || !S.r || DEMO || Date.now() - S.at < 6e4 || $('.cp-sheet') || S.r.s === 'calendar' || S.r.v === 'edit') return; try { S.D = await api.all(); S.extra = {}; S.at = Date.now(); render(1); } catch (e) {} });
+  document.addEventListener('visibilitychange', async function () { if (document.visibilityState === 'visible' && S.D && S.r) { saw(); talk(); } if (document.visibilityState !== 'visible' || !S.D || !S.r || DEMO || Date.now() - S.at < 6e4 || $('.cp-sheet') || $('.cp-full') || $('.cp-msgs') || S.r.s === 'calendar' || S.r.v === 'edit') return; try { S.D = await api.all(); S.extra = {}; S.at = Date.now(); render(1); } catch (e) {} });
   (async function () {
     try { api = DEMO ? demo() : live(window.CC_CONFIG); } catch (e) { door('<h1>Something <span>got stuck.</span></h1><p>Please refresh the page.</p>'); return; }
     try { S.me = await api.user(); if (S.me) await enter(); else login(); } catch (e) { console.warn(e); login('We couldn\u2019t load your portal. Please try again.'); }

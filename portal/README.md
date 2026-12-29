@@ -29,3 +29,10 @@ Profiles (`people.sql`): name, picture and, for Funnal, a job title. Saved only 
 - `stripe.sql`: `cp_stripe` says which Stripe customer each client is. Only Funnal can read it. A client only ever gets their own payments, with the portal and Payments space open.
 - `portal-logo.sql`: `cp_portals.mark_url` is a square logo just for the portal, so the Content Calendar keeps the full one.
 - Light and dark: `flip()` and `flare()` are the website's own sweep (`themeSet` and `themeFlare` in `funnal.js`), copied across. If one changes, change the other.
+
+## Chat, changes and alerts
+- `talk.sql` holds the tables and rules, `talk-live.sql` the private photo storage, instant updates and the timer. Everything is written through functions (`cp_say`, `cp_ask`, `cp_saw`, `cp_hello`, `cp_unveil`), so nobody can write as somebody else.
+- **Clients are never emailed.** `portal-alerts.ts` emails only Funnal logins that switched on Email alerts in the account menu, and drops any other address. It waits 90 seconds so a few messages make one email.
+- New spaces: `changes` and `chat`. Chat always keeps a place on a phone's bottom bar (`split()`).
+- First login plays `welcome()`. "Unveil it" on a project hides it from the client until they tap, then plays `reveal()`. Funnal can watch both without using them up. `?demo=welcome` shows the first one.
+- Home screen icon: `appy()` swaps `.svg#tile` in `mark_url` for `-app.png` and `.webmanifest`, so a new client logo needs those files beside it in `img/`. Otherwise it is Funnal's.

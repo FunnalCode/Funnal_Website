@@ -1,0 +1,6 @@
+-- The parts that only exist on Supabase itself: private photo storage, instant updates and the timer
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('portal', 'portal', false, 3145728, array['image/jpeg']) on conflict (id) do nothing;
+create policy "portal photos add" on storage.objects for insert to authenticated with check (case when bucket_id = 'portal' and name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.jpg$' then public.cp_can(split_part(name, '/', 1)::uuid) else false end);
+create policy "portal photos read" on storage.objects for select to authenticated using (case when bucket_id = 'portal' and name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.jpg$' then public.cp_can(split_part(name, '/', 1)::uuid) else false end);
+alter publication supabase_realtime add table public.cp_messages, public.cp_requests;
+select cron.schedule('cp-alerts', '* * * * *', $$select net.http_post(url:='https://uyycrmgszzbfltfeveen.supabase.co/functions/v1/portal-alerts', headers:='{"Content-Type":"application/json"}'::jsonb, body:='{}'::jsonb) where exists (select 1 from public.cp_events where sent_at is null and tries < 3 and created_at < now() - interval '90 seconds')$$);
