@@ -231,7 +231,9 @@ html.cp-emb{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 /* the code from your email */
 #cp-root .cp-fg{justify-self:center;margin-top:2px}.cp-door p b{overflow-wrap:anywhere}
 .cp-code{position:relative;width:100%;height:64px;transition:height .55s var(--e)}.cp-code.up{height:250px}
-.cp-code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:20px;border:0;padding:0!important;z-index:2;cursor:text;caret-color:transparent}.cp-code.up input{pointer-events:none}
+.cp-code input{position:absolute;inset:0;width:100%;height:100%;font-size:20px;border:0;padding:0!important;z-index:2;cursor:text;caret-color:transparent;background:none!important;box-shadow:none!important;outline:0!important;color:transparent!important;-webkit-text-fill-color:transparent;-webkit-appearance:none;appearance:none}/* see-through, not opacity 0: Safari shows no Paste menu on that */
+.cp-code input::selection{background:transparent}.cp-code input:-webkit-autofill{-webkit-text-fill-color:transparent!important;transition:background-color 99999s 99999s}.cp-code input::-webkit-contacts-auto-fill-button,.cp-code input::-webkit-credentials-auto-fill-button{visibility:hidden;position:absolute;right:0}
+.cp-paste{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--surf);color:var(--ink);font-weight:600;font-size:14px;margin:4px 0 6px;transition:opacity .3s,transform .2s}.cp-paste:active{transform:scale(.97)}.cp-paste svg{width:17px;height:17px}.cp-code.up input{pointer-events:none}
 .cp-code .bx{position:absolute;left:50%;top:50%;width:0;height:0}
 .cp-code .bx i{position:absolute;left:0;top:0;width:clamp(38px,11.5vw,54px);height:clamp(48px,14vw,62px);border-radius:17px;display:grid;place-items:center;background:var(--surf);color:var(--ink);font-style:normal;font-weight:600;font-size:25px;letter-spacing:-.02em;transition:box-shadow .25s,background-color .35s,color .35s,opacity .3s}
 .cp-code .bx i.v{box-shadow:0 8px 20px rgba(40,51,56,.07)}
@@ -268,4 +270,4 @@ html:not(.cp-site) .fn-hdr,html:not(.cp-site) .fn-backdrop{display:none!importan
 .cp-site #cp-main{padding-top:26px;scroll-margin-top:80px}
 .cp-site .dem .cp-cal{height:calc(100dvh - 142px)}.cp-site #cp-main.v-calendar{padding-top:12px}
 @media(max-width:860px){.cp-site #cp-root{min-height:calc(100dvh - 99px)}.cp-site #cp-main{padding-top:16px}.cp-site .dem .cp-cal{height:calc(100dvh - 99px - 68px - 39px - env(safe-area-inset-bottom))}}
-.cp-door .cp-keep,.cp-door .cp-again,.cp-door>.cp-lk{transition:opacity .3s}.cp-code.up~.cp-keep,.cp-code.up~.cp-again,.cp-code.up~.cp-lk,.cp-code.up~.cp-mu{opacity:.35;pointer-events:none}
+.cp-door .cp-keep,.cp-door .cp-again,.cp-door>.cp-lk{transition:opacity .3s}.cp-code.up~.cp-keep,.cp-code.up~.cp-again,.cp-code.up~.cp-paste,.cp-code.up~.cp-lk,.cp-code.up~.cp-mu{opacity:.35;pointer-events:none}

@@ -23,6 +23,7 @@ const page = (b: string) => `<!doctype html><html lang="en-GB"><body style="marg
 
 export async function handle(req: Request, env: (k: string) => string | undefined, call: typeof fetch = fetch, later: (p: Promise<unknown>) => void = () => {}) {
   const from = req.headers.get('origin') || '', head: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin' };
+  const host = SITES.test(from) ? new URL(from).hostname : 'www.funnal.co.uk'; // phones only offer to fill the code in on the site named in the text
   if (SITES.test(from)) { head['Access-Control-Allow-Origin'] = from; head['Access-Control-Allow-Headers'] = 'authorization, apikey, content-type'; head['Access-Control-Allow-Methods'] = 'POST'; head['Access-Control-Max-Age'] = '86400'; }
   const say = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: head });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: head });
@@ -51,7 +52,7 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     let j: any = {}; try { j = await r.json(); } catch (_) { /* no detail */ } if (!r.ok) throw new Error('text ' + r.status + ' ' + (j.code || '')); return j;
   };
   const text = (to: string, code: string) => uk(to)
-    ? twilio(`https://api.twilio.com/2010-04-01/Accounts/${tw[0]}/Messages.json`, { To: to, From: env('TWILIO_FROM') || 'Funnal', Body: `${code} is your Funnal code. Never share it.\n\n@www.funnal.co.uk #${code}` })
+    ? twilio(`https://api.twilio.com/2010-04-01/Accounts/${tw[0]}/Messages.json`, { To: to, From: env('TWILIO_FROM') || 'Funnal', Body: `${code} is your Funnal code. Never share it.\n\n@${host} #${code}` })
     : twilio(`https://verify.twilio.com/v2/Services/${vs}/Verifications`, { To: to, Channel: 'sms' });
   // was this code made by Twilio? Then ask Twilio, and turn its answer into ours so the tries still count
   const asked = async (to: string, mine: string, code: string, q: string) => {

@@ -28,7 +28,7 @@
     payments: ic('<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.800h3"/>'),
     clients: ic('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.6-3.400 3.200-5 6.500-5s5.900 1.600 6.500 5M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.900c1.900.7 3.100 2.200 3.500 4.600"/>'),
     more: ic('<path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/>', 3),
-    crew: ic('<circle cx="12" cy="5.500" r="2.200"/><path d="M12 7.700V20.500M8 11h8M4.500 13.500c.4 4.200 3.400 7 7.500 7s7.100-2.800 7.500-7M4.500 13.500 3 15.500M4.500 13.500l2.300 1.200M19.500 13.500l1.500 2M19.500 13.500l-2.300 1.200"/>'), pipe: ic('<path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/>'),
+    paste: ic('<rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 5a3 3 0 0 1 6 0v1.500H9zM9 12h6M9 16h4"/>'), crew: ic('<circle cx="12" cy="5.500" r="2.200"/><path d="M12 7.700V20.500M8 11h8M4.500 13.500c.4 4.200 3.400 7 7.500 7s7.100-2.800 7.500-7M4.500 13.500 3 15.500M4.500 13.500l2.300 1.200M19.500 13.500l1.500 2M19.500 13.500l-2.300 1.200"/>'), pipe: ic('<path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/>'),
     tick: ic('<path class="cp-tk" d="m5.500 12.500 4.200 4.200 8.800-9.200"/>', 2.600),
     arrow: ic('<path d="M5 12h14M13 6l6 6-6 6"/>', 2), out: ic('<path d="M8 16 17 7M9.500 7H17v7.500"/>', 2), back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>', 2),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>', 2.200), plus: ic('<path d="M12 5v14M5 12h14"/>', 2.200), up: ic('<path d="m6 15 6-6 6 6"/>', 2.200), down: ic('<path d="m6 9 6 6 6-6"/>', 2.200),
@@ -615,7 +615,7 @@
   // Six boxes. When they're full they lift into a ring and circle while the code is checked, then fold into the Funnal plane, which takes off.
   function codeStep(o) {
     door('<h1>' + o.h + '</h1><p>' + o.p + '</p><div class="cp-code"><input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Your six-number code" autocapitalize="off" spellcheck="false"><div class="bx" aria-hidden="true"><u></u>' + '<i></i>'.repeat(6) + '<b>' + LOGO + '</b></div></div><div class="cp-err" role="alert">' + esc(o.err || '') + '</div>' +
-      (o.keep ? '<label class="cp-keep"><input type="checkbox"><i></i><span>Trust this device for 30 days</span></label>' : '') + '<p class="cp-mu cp-again"><button type="button" data-again></button>' + (o.other ? '<button type="button" data-other hidden>Email it instead</button>' : '') + '</p><button class="cp-lk" data-back>' + (o.bk || (o.keep ? 'Use a different login' : 'Back to log in')) + '</button>' + (CODE ? '<p class="cp-mu">This is a demo, so any six numbers will do. Try six zeros to see it say no.</p>' : ''));
+      (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="cp-paste" data-paste>' + I.paste + 'Paste code</button>' : '') + (o.keep ? '<label class="cp-keep"><input type="checkbox"><i></i><span>Trust this device for 30 days</span></label>' : '') + '<p class="cp-mu cp-again"><button type="button" data-again></button>' + (o.other ? '<button type="button" data-other hidden>Email it instead</button>' : '') + '</p><button class="cp-lk" data-back>' + (o.bk || (o.keep ? 'Use a different login' : 'Back to log in')) + '</button>' + (CODE ? '<p class="cp-mu">This is a demo, so any six numbers will do. Try six zeros to see it say no.</p>' : ''));
     var box = $('.cp-code'), inp = $('input', box), bs = $$('.bx i', box), ring = $('.bx u', box), plane = $('.bx b', box), er = $('.cp-err'), ag = $('[data-again]'), ot = $('[data-other]'), ty = o.text ? 'text' : 'email', busy = false, was = '', left = 0, tm;
     var st = { mix: 0, r: 1, spin: 0, on: false }, step = function () { return (box.clientWidth - bs[0].offsetWidth) / 5; };
     function place() {
@@ -642,7 +642,12 @@
       busy = false; inp.readOnly = false; inp.value = was = ''; inp.focus(); show();
     }
     inp.oninput = function () { if (busy) return; var v = inp.value.replace(/\D/g, '').slice(0, 6); if (v.length > was.length) SND('tap'); was = v; if (inp.value !== v) inp.value = v; if (v) er.textContent = ''; show(); if (v.length === 6) go(); };
-    inp.onfocus = inp.onblur = show; inp.onkeydown = inp.onselect = function () { requestAnimationFrame(function () { try { inp.setSelectionRange(9, 9); } catch (x) {} }); };
+    // Paste: from Safari's own menu, a keyboard, or the button. The whole message is fine, we find the six numbers in it
+    function dig(t) { var m = /(?:^|\D)(\d{3})[\s-]?(\d{3})(?!\d)/.exec(t || ''); return m ? m[1] + m[2] : ''; }
+    function drop(t) { var c = dig(t); if (busy) return; if (!c) { er.textContent = 'There\u2019s no six-number code in what you copied.'; return inp.focus(); } inp.value = c; was = ''; inp.oninput(); }
+    inp.onpaste = function (e) { var t = e.clipboardData && e.clipboardData.getData('text'); if (!t) return; e.preventDefault(); drop(t); };
+    var pb = $('[data-paste]'); if (pb) pb.onclick = async function () { var t; try { t = await navigator.clipboard.readText(); } catch (x) { return inp.focus(); } drop(t); };
+    inp.onfocus = inp.onblur = show; inp.onkeydown = function () { requestAnimationFrame(function () { try { inp.setSelectionRange(9, 9); } catch (x) {} }); };
     function count(n) { left = n; clearInterval(tm); var t = function () { ag.disabled = left > 0; ag.textContent = left > 90 ? 'You can get another code in ' + Math.ceil(left / 60) + ' minutes' : left > 0 ? 'No ' + ty + '? Send another in ' + left + 's' : 'No ' + ty + '? Send another'; if (ot) ot.hidden = left > 0; if (left-- <= 0 || !ag.isConnected) clearInterval(tm); }; t(); tm = setInterval(t, 1000); }
     ag.onclick = async function () { ag.disabled = true; SND('tap'); try { var r = await o.send(); if (r.error) throw r; count(r.wait || 30); if (!r.wait) { toast('Another one\u2019s on its way'); er.textContent = ''; } } catch (x) { count(0); er.textContent = 'We couldn\u2019t send that. Please try again.'; } };
     if (ot) ot.onclick = async function () { ot.disabled = true; SND('tap'); try { var r = await o.other(); if (r.error) throw r; if (!r.wait) { ot.remove(); ot = null; ty = 'email'; o.send = o.other; er.textContent = ''; } else ot.disabled = false; count(r.wait || 30); inp.focus(); } catch (x) { ot.disabled = false; er.textContent = 'We couldn\u2019t send that. Please try again.'; } };
