@@ -273,12 +273,27 @@ html.cp-emb{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .cp-aura i:nth-child(3){width:46%;aspect-ratio:1;left:38%;top:-40%;background:radial-gradient(closest-side,color-mix(in srgb,#fff 60%,transparent),transparent);animation:cp-au1 13s ease-in-out infinite alternate-reverse}
 [data-theme=dark] .cp-aura i:nth-child(3){opacity:.08}
 @keyframes cp-au1{to{transform:translate(-26%,18%) scale(1.18)}}@keyframes cp-au2{to{transform:translate(34%,-20%) scale(1.25)}}
-/* the plane: a big quiet pane of glass in the corner. Light draws it once, then runs round its edge now and then. It never crosses the words */
-.cp-fly{--gl:rgba(255,255,255,.44);--li:rgba(255,255,255,.98);position:absolute;z-index:0;right:-30px;top:-46px;width:290px;height:290px;pointer-events:none}#cp-root .cp-fly svg{width:100%;height:100%;overflow:visible}.cp-fly path{fill:var(--gl);stroke:var(--li);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:0 1100;stroke-opacity:0}
-.cp-fly{animation:cp-drift 11s ease-in-out 3s infinite}@keyframes cp-drift{50%{transform:translate(-5px,6px) rotate(1.4deg)}}
-.cp-fly path{animation:cp-pane 1.3s ease 1.25s backwards,cp-trace 2.3s cubic-bezier(.5,0,.15,1) .35s backwards,cp-glint 9s cubic-bezier(.45,0,.3,1) 5s 4}@keyframes cp-pane{from{fill:transparent}}@keyframes cp-trace{0%{stroke-dasharray:0 1100;stroke-opacity:1}62%{stroke-dasharray:1100 0;stroke-opacity:1}100%{stroke-dasharray:1100 0;stroke-opacity:0}}@keyframes cp-glint{0%{stroke-dasharray:0 1100;stroke-dashoffset:0;stroke-opacity:0}6%{stroke-opacity:1}14%{stroke-dasharray:190 910}26%{stroke-opacity:1}34%,100%{stroke-dasharray:0 1100;stroke-dashoffset:-1000;stroke-opacity:0}}
-[data-theme=dark] .cp-fly{--gl:rgba(255,255,255,.055);--li:rgba(255,255,255,.62)}
-@media(max-width:860px){.cp-fly{right:-26px;top:-36px;width:172px;height:172px}.cp-fly path{stroke-width:3.6}}
+/* sky:start. sky.js draws it. The sun, or the moon, is where it really is at that time of day */
+.cp-hero{--s1:#fff6dd;--s2:#ffcd86;--ring:rgba(255,255,255,.3);--cl:rgba(255,255,255,.82);--went:0ms}
+.cp-hero[data-sky=dawn]{background:linear-gradient(115deg,#fbe3e2,#ffe3cf 55%,#ffd9b8);--s1:#fff0d2;--s2:#ffb07c}
+.cp-hero[data-sky=day]{background:linear-gradient(115deg,#fbeae4,#eaf0f2 52%,#cfe3ef)}
+.cp-hero[data-sky=dusk]{background:linear-gradient(115deg,#ffe2d0,#fbc3ae 50%,#c7a3c6);--s1:#ffe3b8;--s2:#ff8a6b;--cl:rgba(255,240,236,.66)}
+.cp-hero[data-sky=night]{background:linear-gradient(115deg,#25323d,#33425a 55%,#514a72);--ring:rgba(255,255,255,.055);--cl:rgba(196,206,232,.2)}
+[data-theme=dark] .cp-hero[data-sky=dawn]{background:linear-gradient(115deg,#33282d,#463631 60%,#5a4335)}[data-theme=dark] .cp-hero[data-sky=day]{background:linear-gradient(115deg,#2c2a2d,#2a363f 55%,#34505f)}[data-theme=dark] .cp-hero[data-sky=dusk]{background:linear-gradient(115deg,#35282c,#573a3a 55%,#5d4462)}[data-theme=dark] .cp-hero[data-sky=night]{background:linear-gradient(115deg,#18212a,#222c42 55%,#37345a)}
+[data-theme=dark] .cp-hero:not([data-sky=night]){--ring:rgba(255,255,255,.07);--cl:rgba(255,255,255,.2)}
+#cp-root .cp-hero[data-sky=night] h1,#cp-root .cp-hero[data-sky=night] h1 span{color:#fff}#cp-root .cp-hero[data-sky=night] p{color:#c4cede}#cp-root .cp-hero[data-sky=dusk] h1 span{opacity:.82}:root:not([data-theme=dark]) .cp-hero[data-sky=dusk] p{color:#6a5454}
+.cp-hero[data-sky] .cp-aura i:nth-child(1){opacity:.35}.cp-hero[data-sky=night] .cp-aura i{opacity:.5}.cp-hero[data-sky=night] .cp-aura i:nth-child(3){opacity:.05}
+.cp-fly{position:absolute;z-index:0;right:14px;top:0;width:288px;height:192px;pointer-events:none}.cp-fly:not([data-sky]) svg{display:none}#cp-root .cp-fly svg{width:100%;height:100%;overflow:visible}
+.cp-fly .s1{stop-color:var(--s1)}.cp-fly .s2{stop-color:var(--s2)}
+.cp-fly .arc{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:.01 2.4;animation:cp-fd 1.4s ease backwards;animation-delay:calc(var(--went) + .3s)}[data-theme=dark] .cp-fly .arc,.cp-hero[data-sky=night] .arc{stroke-opacity:.26}
+.cp-fly .up{animation:cp-sun 2.1s cubic-bezier(.2,.75,.2,1) backwards;animation-delay:calc(var(--went) + .15s)}@keyframes cp-sun{from{transform:translate(-34px,86px);opacity:0}45%{opacity:1}}
+.cp-fly .ha circle{fill:var(--ring);animation:cp-ha 6s ease-in-out infinite}.cp-fly .ha circle:nth-child(2){animation-delay:-.7s}.cp-fly .ha circle:nth-child(3){animation-delay:-1.4s}@keyframes cp-ha{50%{transform:scale(1.09)}}
+.cp-fly .mo{fill:#fdf6e4}.cp-fly .cl{fill:var(--cl)}
+.cp-fly .cl.a{animation:cp-ca 13s ease-in-out infinite alternate}.cp-fly .cl.b{animation:cp-ca 19s ease-in-out infinite alternate-reverse}@keyframes cp-ca{from{transform:translateX(-11px)}to{transform:translateX(13px)}}
+.cp-fly .st{fill:#fff;animation:cp-tw calc(2.6s + var(--n)*.23s) ease-in-out calc(var(--n)*-.71s) infinite}@keyframes cp-tw{0%,100%{opacity:.95}50%{opacity:.25}}.cp-fly .sp{animation-name:cp-spk}@keyframes cp-spk{0%,100%{opacity:1;transform:none}50%{opacity:.35;transform:scale(.55) rotate(45deg)}}
+.cp-fly .sh{stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:0;animation:cp-sh 11s linear 3s infinite}@keyframes cp-sh{0%{opacity:0;transform:translateX(-20px) scaleX(.2)}1.5%{opacity:.95}5%{opacity:.8}8%,100%{opacity:0;transform:translateX(120px) scaleX(1)}}
+@media(max-width:860px){.cp-fly{right:0;width:207px;height:138px}}
+/* sky:end */
 .cp-hero .cp-mark{animation:cp-bob 7s ease-in-out 1.2s infinite}.in .cp-hero .cp-mark{animation:cp-in .9s var(--e) .12s both,cp-bob 7s ease-in-out 1.2s infinite}@keyframes cp-bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
 .cp-mark.tl img{padding:0;object-fit:cover}.cp-mark.img:not(.tl)::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(63,81,96,.12)}
 .cp-mark{position:relative}.in .cp-hero .cp-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-110%);animation:cp-gl 1.3s ease-in-out .9s}@keyframes cp-gl{to{transform:translateX(110%)}}
