@@ -78,8 +78,8 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
   const open=rows.filter(r=>r.stage in P_IDX&&r.stage!=='client').length;const cl=rows.filter(r=>r.stage==='client').length;
   const evT=typeof evLive==='function'?evLive().filter(e=>evDay(e)===G.today).length:0;
   const tdN=typeof todoOpen==='function'?todoOpen(S.me).length:0;const tdOver=typeof todoOpen==='function'&&todoOpen(S.me).some(x=>x.due&&x.due<=G.today);
-  const views=[['today','Today','today',due,'due'],['todo','To-do','todo',tdN,tdOver?'due':''],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['quotes','Quotes','doc',typeof qhCount==='function'?qhCount():0],['analytics','Analytics','chart',0]];
-  const crumbs={todo:'To-do',today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',quotes:'Quotes',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
+  const views=[['today','Today','today',due,'due'],['inbox','Inbox','inbox',typeof ixUnread==='function'?ixUnread():0,'due'],['todo','To-do','todo',tdN,tdOver?'due':''],['board','Board','board',open],['calendar','Calendar','cal',evT],['clients','Clients','clients',cl],['quotes','Quotes','doc',typeof qhCount==='function'?qhCount():0],['analytics','Analytics','chart',0]];
+  const crumbs={inbox:'Inbox',todo:'To-do',today:'Today',board:'Board',calendar:'Calendar',clients:'Clients',quotes:'Quotes',analytics:'Analytics'};const dark=typeof hcTheme==='function'&&hcTheme()==='dark';
   const mrr=Math.round(PIPE.rows.filter(r=>r.stage==='client').reduce((a,r)=>a+pMonthly(r),0));const goal=pGoal();const gp=Math.min(100,Math.round(mrr/goal*100));
   root.classList.toggle('rail',CRM.rail);
   const P={side:`
@@ -99,7 +99,7 @@ function crmRender(first){const root=document.getElementById('crm');if(!root)ret
       <button class="cIconBtn cSetTop" data-c="settings" aria-label="Settings">${cSvg('cog')}</button><button class="cIconBtn cThemeTop" data-c="theme" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${cSvg(dark?'sun':'moon')}</button>
       <button class="crmPrimary crmAddBtn" data-c="add">${cSvg('plus')}<span>New prospect</span></button>
      </div>
-    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):CRM.view==='quotes'?crmQuotesPage():CRM.view==='todo'?crmTodo(rows):crmToday(rows,items)}</main>`}`};
+    </header>`,err:`${PIPE.err?`<div class="crmErr">${cEsc(PIPE.err)} <button data-c="reload">Try again</button></div>`:''}`,main:`${!PIPE.ready?'<div class="crmLoading"><i></i><i></i><i></i></div>':`<main class="crmMain view-${CRM.view} ${CRM.anim?'enter':''}" data-scroll="main">${CRM.view==='inbox'&&typeof crmInbox==='function'?crmInbox(rows):CRM.view==='board'?crmBoard(rows):CRM.view==='clients'?crmClients(rows):CRM.view==='calendar'?crmCal(rows):CRM.view==='analytics'?crmAnalytics(rows):CRM.view==='quotes'?crmQuotesPage():CRM.view==='todo'?crmTodo(rows):crmToday(rows,items)}</main>`}`};
   P.topK=P.top.replace(/value="[^"]*" aria-label="Search prospects"/,'');const prevP=el.__p;let swapped=false;
   const col=el.querySelector(':scope>.cMainCol');
   if(!prevP||!col){el.innerHTML=P.side+`<div class="cMainCol">${P.top}${P.err}${P.main}</div><button class="crmFab" data-c="add" aria-label="New prospect">${cSvg('plus')}</button>`;swapped=true;}
