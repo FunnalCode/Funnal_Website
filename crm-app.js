@@ -65,7 +65,8 @@
   var OP = { sol: 'solitaire', halo: 'halo', cath: 'cathedral', pear: 'pear', eband: 'band', emer: 'emerald', pend: 'pendant', brac: 'bracelet', hoop: 'hoops', perl: 'pearls', box: 'packaging', sketch: 'sketch', stone: 'stone', work: 'workshop', desk: 'consultation', embr: 'embrace' };
   // Tenon's photos, from its own brand kit: file, and which part to keep when it's cropped
   var TP = { ext: ['extension', 62], side: ['side-extension', 42], loft: ['loft', 60], kit: ['kitchen', 55], kit2: ['kitchen-light', 55], bath: ['bathroom', 40], join: ['joinery', 48], gar: ['garage', 48], barn: ['barn-doors', 48], porch: ['porch', 42], hse: ['whole-house', 52], mark: ['marking-out', 55] };
-  var photo0 = photo; photo = function (n, w, h) { if (TP[n]) return BASE + 'assets/tenon/' + TP[n][0] + (Math.max(w, h) > 320 ? '' : '-s') + '.webp'; return OP[n] ? BASE + 'assets/orlestone/' + OP[n] + (Math.max(w, h) > 320 ? '' : '-s') + '.webp' : photo0(n, w, h); };
+  var size = function (w, h) { return Math.max(w, h) <= 320 ? '-s' : emb || window.innerWidth < 760 ? '-m' : ''; }; // the small preview and phones get middle-sized photos
+  var photo0 = photo; photo = function (n, w, h) { return TP[n] ? BASE + 'assets/tenon/' + TP[n][0] + size(w, h) + '.webp' : OP[n] ? BASE + 'assets/orlestone/' + OP[n] + size(w, h) + '.webp' : photo0(n, w, h); };
   var img = function (n, w, h, c) { if (OP[n]) return '<span class="pd' + (c ? ' ' + c : '') + ' r-' + n + '"><img alt="" draggable="false" onerror="this.style.opacity=0" src="' + photo(n, w, h) + '"></span>'; return '<img alt="" draggable="false" onerror="this.style.opacity=0"' + (c ? ' class="' + c + '"' : '') + (TP[n] ? ' style="object-position:50% ' + TP[n][1] + '%"' : '') + ' src="' + photo(n, w, h) + '">'; };
 
   // each business has its own four colours to pick from; the first is its own brand colour

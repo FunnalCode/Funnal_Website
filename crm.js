@@ -20,6 +20,7 @@
   function silk(cv, get) {
     var gl = !still && cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
     if (!gl) return null;
+    var soft = false; try { var gx = gl.getExtension('WEBGL_debug_renderer_info'); soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(gx ? gx.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch (e) { } // no graphics chip: one still picture
     var sh = function (t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform float t,r;uniform vec3 A,B,C;void main(){vec2 p=(v-.5)*vec2(r,1.)*2.2;p=mat2(.82,-.57,.57,.82)*p;for(float i=1.;i<4.;i++){p.x+=.55/i*sin(i*1.5*p.y+t*.32+i*1.7);p.y+=.38/i*cos(i*1.3*p.x+t*.24+i);}float f=sin(p.x*1.6+p.y*2.4);float g=pow(.5+.5*f,2.);float h=pow(.5+.5*sin(p.y*4.2+p.x*1.1),9.);vec3 c=mix(A,B,g);c+=C*h*.34*g;c*=.72+.4*(1.-length(v-.5));gl_FragColor=vec4(c,1.);}'));
@@ -29,7 +30,7 @@
     var U = {}; ['t', 'r', 'A', 'B', 'C'].forEach(function (u) { U[u] = gl.getUniformLocation(p, u); });
     var cur = get().map(function (c) { return c.slice(); }), on = false, last = 0;
     var fr = function (now) {
-      if (!on) return; requestAnimationFrame(fr);
+      if (!on) return; if (soft) on = false; else requestAnimationFrame(fr);
       if (now - last < 32 || d.hidden) return; last = now;
       var w = Math.min(520, cv.clientWidth), h = Math.round(w * cv.clientHeight / Math.max(1, cv.clientWidth));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
@@ -75,7 +76,12 @@
     Array.prototype.forEach.call(sb, function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tm); si = i; paint(); if (window.FnlCRM) window.FnlCRM.show(S[i][0], 'today'); }); });
     var launch = function () { var r = st.getBoundingClientRect(); busy = true; app({ b: S[si][0], v: 'today', from: r, back: go }); };
     window.addEventListener('resize', slide); if (d.fonts && d.fonts.ready) d.fonts.ready.then(slide); go.addEventListener('click', launch); lv.addEventListener('click', launch); paint();
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) start(); }, { rootMargin: '200px' }).observe(st); else { vis = true; start(); }
+    // the demo's code is fetched once the page itself has loaded and it's close, but it only starts running when it can really be seen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) start(); }, { rootMargin: '0px 0px -12% 0px' }).observe(st);
+      var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); load().catch(function () { }); } }, { rootMargin: '500px' }), arm = function () { setTimeout(function () { near.observe(st); }, 600); };
+      if (d.readyState === 'complete') arm(); else window.addEventListener('load', arm);
+    } else { vis = true; start(); }
   }
 
   // everything below the showroom: four cards, two ways in, the steps and one list of details. The long versions stay behind buttons
