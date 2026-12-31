@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || d).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
   var el = function (h) { var t = d.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
   var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-  var img = function (n) { return '<img src="' + T + n + '.webp" alt="" loading="lazy" decoding="async">'; };
+  var img = function (n) { return '<img src="' + T + n + '.webp" alt=""' + (n === 'web' ? '' : ' loading="lazy"') + ' decoding="async">'; }; // 'web' is the big picture people land on, so it doesn't wait
   var ic = function (p, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var OK = ic('<path d="m5 12.500 4.500 4.500L19 7"/>', 3), DOWN = ic('<path d="M12 5v14M6 13l6 6 6-6"/>'), NEXT = ic('<path d="M5 12h14M13 6l6 6-6 6"/>'), PLUS = ic('<path d="M12 5v14M5 12h14"/>', 2.400), X = ic('<path d="M6 6l12 12M18 6 6 18"/>', 2.400), CHEV = ic('<path d="m6 9 6 6 6-6"/>', 2.200), CAL = ic('<path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7"/>');
   var HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6.200-8.500 11.200-8.500 11.200z"/></svg>';
@@ -411,5 +411,6 @@
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ct-again]')) setTimeout(function () { ui['bp-biz'].value = ''; ui['bp-site'].value = ''; emit(); }, 0); });
   emit();
   enter($$('.px-x'), 3); enter($$('.px-ev,.px-rc,.px-qt2'), 3);
+  d.documentElement.classList.remove('px-w'); // the page's head holds a space for all of this, so the form below never jumps down the screen
   window.__px = { S: S, setAll: setAll, emit: emit };
 })();
