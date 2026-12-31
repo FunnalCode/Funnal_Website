@@ -1,6 +1,6 @@
 /* Funnal site stylesheet - generated from the approved redesign prototype. Classes are prefixed fn- so nothing clashes with older Webflow styles. */
-@font-face{font-family:"Inter Var";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Inter Var";font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter Var";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Inter Var";font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-italic.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 h1,h2,h3,h4,h5,h6,blockquote,.form-dropdown{font-family:"Inter Var",Inter,system-ui,sans-serif}
 .fn-acc-blue{--acc:var(--ac-blue)}
 .fn-acc-gold{--acc:var(--ac-gold)}
@@ -30,6 +30,9 @@ img{max-width: 100%}
 .fn-eyebrow{margin: 0px 0px 14px;font-size: 13px;font-weight: 600;letter-spacing: 0.02em;text-transform: uppercase;color: rgb(180, 180, 180)}
 .fn-muted{color: var(--mu)}
 .fn-fx-in{animation: 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal backwards running fxIn}
+/* the first words on a page are there from the first moment and settle into place, so nobody waits for them on a slow phone */
+.fn-hero .fn-fx-in,.fn-svc-hero .fn-fx-in,.fn-pg-hero .fn-fx-in{animation-name: fxUp;animation-duration: 0.7s}
+@keyframes fxUp { 0% { opacity: 0.3; transform: translateY(16px); } 100% { opacity: 1; transform: none; } }
 @keyframes fxIn { 0% { opacity: 0; transform: translateY(22px); filter: blur(12px); } 100% { opacity: 1; transform: none; filter: blur(0px); } }
 @supports (animation-timeline: view()){.fn-fx-reveal{animation-duration: auto;animation-timing-function: linear;animation-delay: 0s;animation-iteration-count: 1;animation-direction: normal;animation-fill-mode: both;animation-play-state: running;animation-name: fxIn;animation-timeline: view();animation-range: entry entry 85%}}
 .fn-hdr{position: sticky;top: 0px;z-index: 30;background: color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter: saturate(1.6) blur(16px);border-bottom: 1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
