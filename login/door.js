@@ -5,7 +5,7 @@
    This is the front door only. The real lock is in the database (login/rules.sql), which is why a lost connection is let through here. */
 (function () {
   'use strict';
-  var LIVE = false; // false: does nothing at all on funnal.co.uk, only on the preview. Turn on together with login/rules.sql
+  var LIVE = true; // false: does nothing at all on funnal.co.uk, only on the preview. Goes on together with login/rules.sql
   if (!LIVE && /(^|\.)funnal\.co\.uk$/.test(location.hostname)) return;
   var sup = window.supabase; if (!sup || !sup.createClient) return;
   var KEY = 'cc-auth', SEEN = 'fn-door', html = document.documentElement, TEAM = ((window.HL_SUPABASE || {}).emails) || null;
