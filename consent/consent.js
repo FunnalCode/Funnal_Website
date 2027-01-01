@@ -66,6 +66,8 @@
       }).observe(box, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
     });
   }
+  // any button or link marked data-ck-open (the one on the cookie policy page) opens the card too
+  d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ck-open]'); if (b && !e.defaultPrevented) { e.preventDefault(); show(b); } });
   function go() { if (ck.v === 'yes') start(false); link(); forms(); setTimeout(link, 1500); if (!ck.v && ck.ask && !ck.team) setTimeout(function () { if (!ck.v) show(); }, 1400); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();

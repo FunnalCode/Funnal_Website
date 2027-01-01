@@ -1,5 +1,5 @@
 (function (w, d) {
-  var LIVE = false, real = /(^|\.)funnal\.co\.uk$/.test(location.hostname); // false: preview only, the live site is left exactly as it is
+  var LIVE = true, real = /(^|\.)funnal\.co\.uk$/.test(location.hostname); // false would leave the live site exactly as it is
   if (real && !LIVE) return;
   var id = 'G-KXFQJQ4SLS', p = location.pathname.replace(/\/+$/, '') || '/', g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   w['ga-disable-' + id] = true;
