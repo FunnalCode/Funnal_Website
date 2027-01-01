@@ -2,7 +2,7 @@
    Sam and James get all four. A client gets a plain Home button on their calendar, and only once their portal is open. Nothing else on the pages is changed. */
 (function () {
   'use strict';
-  var LIVE = false, host = location.hostname; // false: shows on the preview only
+  var LIVE = true, host = location.hostname; // false: shows on the preview only
   if (!LIVE && /(^|\.)funnal\.co\.uk$/.test(host) || window.top !== window || /[?&](demo|embed)\b/.test(location.search)) return;
   var path = location.pathname.replace(/\/+$/, ''), crew = /^\/crew(-preview)?$/.test(path), portal = path === '/portal', cfg = window.CC_CONFIG || window.HL_SUPABASE; if (!cfg) return;
   var SHIP = crew ? path : /webflow\.io$/.test(host) ? '/crew-preview' : '/crew', doc = document, html = doc.documentElement;
