@@ -29,6 +29,13 @@ async function saveDay(platform: string, day: string, m: Record<string, unknown>
   await rest("hl_social_daily?on_conflict=platform,day", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ platform, day, m: merged, updated_at: new Date().toISOString() }) });
 }
 
+// The timers prove themselves with the same secret the morning email uses. Without it, or a signed-in Sam or James, nobody can start a sync.
+let CRON_KEY = "";
+async function timer(req: Request) {
+  const got = req.headers.get("x-cron-key") || ""; if (got.length < 32) return false;
+  if (!CRON_KEY) { const r = await rest("hl_private?k=eq.cron_secret&select=v"); CRON_KEY = (r && r[0] && r[0].v) || ""; }
+  return CRON_KEY.length >= 32 && got === CRON_KEY;
+}
 async function who(req: Request) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!tok) return null;
   const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: req.headers.get("apikey") || SRK, Authorization: `Bearer ${tok}` } });
@@ -176,7 +183,7 @@ Deno.serve(async (req) => {
         return back(`social=${st.p}_ok`);
       } catch (e) { await saveAuth(st.p, { last_error: (e as Error).message }); return back(`social=${st.p}_failed`); }
     }
-    if (route === "sync" && !req.headers.get("x-hl-user")) return J(await syncAll());
+    if (route === "sync" && await timer(req)) return J(await syncAll());
     const w = await who(req); if (!w) return J({ error: "Sign in as Sam or James" }, 401);
     const body: any = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     const p = String(body.p || ""); const okP = p === "meta" || p === "tiktok";

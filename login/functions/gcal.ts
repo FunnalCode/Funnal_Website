@@ -22,6 +22,13 @@ async function saveAuth(p: Record<string, unknown>) { await rest("hl_gcal_auth?o
 async function cfg(k: string) { const r = await rest(`hl_catalogue?id=eq.cfg_${k}&select=note`); return (r && r[0] && r[0].note) || null; }
 async function setCfg(k: string, v: string) { await rest("hl_catalogue?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: "cfg_" + k, name: k, kind: "config", note: v, period: "one_off", active: false, sort: 999 }) }); }
 
+// The timers prove themselves with the same secret the morning email uses. Without it, or a signed-in Sam or James, nobody can start a sync.
+let CRON_KEY = "";
+async function timer(req: Request) {
+  const got = req.headers.get("x-cron-key") || ""; if (got.length < 32) return false;
+  if (!CRON_KEY) { const r = await rest("hl_private?k=eq.cron_secret&select=v"); CRON_KEY = (r && r[0] && r[0].v) || ""; }
+  return CRON_KEY.length >= 32 && got === CRON_KEY;
+}
 async function who(req: Request) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!tok) return null;
   const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: req.headers.get("apikey") || SRK, Authorization: `Bearer ${tok}` } });
@@ -173,7 +180,7 @@ Deno.serve(async (req) => {
         if (pick) { await saveAuth({ cal_id: pick.id }); await setCfg("gcal_cal", pick.id); } await sync(); } catch (e) { await saveAuth({ last_error: (e as Error).message }); }
       return back(st.ret, "gcal=ok");
     }
-    if (route === "sync" && !req.headers.get("x-hl-user")) {
+    if (route === "sync" && await timer(req)) {
       // cron or a manual "Sync now": both just run the sync, which is safe to repeat
       const r = await sync().catch((e) => ({ error: (e as Error).message })); return J(r);
     }

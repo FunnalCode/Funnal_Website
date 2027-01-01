@@ -26,6 +26,13 @@ async function gAuth() { return await one("hl_inbox_auth", "id=eq.gmail&select=*
 async function saveG(p: Record<string, unknown>) { await upsert("hl_inbox_auth", [{ id: "gmail", ...p, updated_at: new Date().toISOString() }]); }
 async function cfg(k: string) { const r = await one("hl_catalogue", `id=eq.cfg_${k}&select=note`); return (r && r.note) || null; }
 
+// The timers prove themselves with the same secret the morning email uses. Without it, or a signed-in Sam or James, nobody can start a sync.
+let CRON_KEY = "";
+async function timer(req: Request) {
+  const got = req.headers.get("x-cron-key") || ""; if (got.length < 32) return false;
+  if (!CRON_KEY) { const r = await rest("hl_private?k=eq.cron_secret&select=v"); CRON_KEY = (r && r[0] && r[0].v) || ""; }
+  return CRON_KEY.length >= 32 && got === CRON_KEY;
+}
 async function who(req: Request) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!tok) return null;
   const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: req.headers.get("apikey") || SRK, Authorization: `Bearer ${tok}` } });
@@ -215,7 +222,7 @@ Deno.serve(async (req) => {
       const first = syncAll().catch(() => { /* shown in status */ }); const ER = (globalThis as any).EdgeRuntime; if (ER && ER.waitUntil) ER.waitUntil(first); else await first;
       return back("inbox=ok");
     }
-    if (route === "sync" && !req.headers.get("x-hl-user")) return J(await syncAll());
+    if (route === "sync" && await timer(req)) return J(await syncAll());
     const w = await who(req); if (!w) return J({ error: "Sign in as Sam or James" }, 401);
     const body: any = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     if (route === "status") {
