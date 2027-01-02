@@ -68,7 +68,7 @@ async function matchCard(t: any) {
 async function meta() { const r = await one("hl_social_auth", "id=eq.meta&select=token,account"); return r && r.token && r.account ? r : null; }
 async function graph(path: string, tok: string, params: Record<string, string> = {}, init?: RequestInit) {
   const q = new URLSearchParams({ ...params, access_token: tok });
-  const r = await fetch(`${GRAPH}/${path}?${q}`, init); const j = await r.json().catch(() => ({}));
+  const r = await fetch(`${GRAPH}/${path}?${q}`, { signal: AbortSignal.timeout(20000), ...init }); const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) { const e = new Error((j.error && j.error.message) || `Meta ${r.status}`); (e as any).code = j.error && j.error.code; (e as any).sub = j.error && j.error.error_subcode; throw e; } return j;
 }
 async function metaSync(existing: Map<string, any>) {
@@ -77,10 +77,15 @@ async function metaSync(existing: Map<string, any>) {
   for (const [platform, plat, selfId] of [["instagram", "instagram", acc.ig_id], ["facebook", "messenger", acc.page_id]] as [string, string, string][]) {
     if (!selfId || !acc.page_id) continue; const pre = platform === "instagram" ? "ig:" : "fb:"; let n = 0;
     try {
-      const j = await graph(`${acc.page_id}/conversations`, m.token, { platform: plat, limit: "25", fields: "id,updated_time,participants,messages.limit(25){id,message,from,to,created_time,attachments}" });
-      for (const c of j.data || []) {
-        const id = pre + c.id; const old = existing.get(id);
-        if (old && old.meta && old.meta.updated === c.updated_time) continue;
+      // 2 Jan: asking for every chat and its messages in one go timed out on Instagram, and one bad chat failed the lot.
+      // So list the chats first, then open only the ones that changed, one at a time, and skip any that Meta won't give.
+      const ask = (n: string) => graph(`${acc.page_id}/conversations`, m.token, { platform: plat, limit: n, fields: "id,updated_time" });
+      const j = await ask("20").catch(() => ask("5")); let bad = 0, why = "";
+      for (const row of j.data || []) {
+        const id = pre + row.id; const old = existing.get(id);
+        if (old && old.meta && old.meta.updated === row.updated_time) continue;
+        let c: any; try { c = { ...(await graph(row.id, m.token, { fields: "participants,messages.limit(20){id,message,from,to,created_time,attachments}" })), id: row.id, updated_time: row.updated_time }; }
+        catch (e) { bad++; why = (e as Error).message; if (bad > 4) break; continue; }
         const parts = ((c.participants && c.participants.data) || []) as any[]; const peer = parts.find((p) => String(p.id) !== String(selfId)) || {};
         const msgs = (((c.messages && c.messages.data) || []) as any[]).map((x) => {
           const mine = x.from && String(x.from.id) === String(selfId);
@@ -96,7 +101,7 @@ async function metaSync(existing: Map<string, any>) {
         if (!old) { t.kind = "enquiry"; t.prospect_id = await matchCard(t); } else if (!old.prospect_id) { t.prospect_id = await matchCard(t); }
         await upsert("hl_inbox_threads", [t]); await upsert("hl_inbox_messages", msgs); n++;
       }
-      out[platform] = n;
+      out[platform] = bad ? { read: n, skipped: bad, why } : n;
     } catch (e) { out[platform] = { error: (e as Error).message }; }
   }
   return out;
