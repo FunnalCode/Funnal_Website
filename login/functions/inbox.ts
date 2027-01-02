@@ -68,23 +68,35 @@ async function matchCard(t: any) {
 async function meta() { const r = await one("hl_social_auth", "id=eq.meta&select=token,account"); return r && r.token && r.account ? r : null; }
 async function graph(path: string, tok: string, params: Record<string, string> = {}, init?: RequestInit) {
   const q = new URLSearchParams({ ...params, access_token: tok });
-  const r = await fetch(`${GRAPH}/${path}?${q}`, { signal: AbortSignal.timeout(20000), ...init }); const j = await r.json().catch(() => ({}));
+  const r = await fetch(`${GRAPH}/${path}?${q}`, { signal: AbortSignal.timeout(25000), ...init }); const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) { const e = new Error((j.error && j.error.message) || `Meta ${r.status}`); (e as any).code = j.error && j.error.code; (e as any).sub = j.error && j.error.error_subcode; throw e; } return j;
 }
 async function metaSync(existing: Map<string, any>) {
   const m = await meta(); if (!m) return { skip: "Meta not connected" };
   const acc = m.account || {}; const out: any = {};
+  const nap = (ms: number) => new Promise((r) => setTimeout(r, ms)); const stop = Date.now() + 80000;
   for (const [platform, plat, selfId] of [["instagram", "instagram", acc.ig_id], ["facebook", "messenger", acc.page_id]] as [string, string, string][]) {
     if (!selfId || !acc.page_id) continue; const pre = platform === "instagram" ? "ig:" : "fb:"; let n = 0;
     try {
-      // 2 Jan: asking for every chat and its messages in one go timed out on Instagram, and one bad chat failed the lot.
-      // So list the chats first, then open only the ones that changed, one at a time, and skip any that Meta won't give.
-      const ask = (n: string) => graph(`${acc.page_id}/conversations`, m.token, { platform: plat, limit: n, fields: "id,updated_time" });
-      const j = await ask("20").catch(() => ask("5")); let bad = 0, why = "";
-      for (const row of j.data || []) {
-        const id = pre + row.id; const old = existing.get(id);
+      // 2 Jan: Instagram times out, or says "reduce the amount of data", when asked for several chats at once (a known
+      // Meta fault). So walk its list one chat at a time, newest first, trying again when Meta stumbles, then open only
+      // the chats that changed. One bad chat is skipped, never the lot. The walk stops in time for the next 2-minute run.
+      let bad = 0, why = "";
+      const again = async (f: () => Promise<any>, tries = 3) => { for (let k = 1; ; k++) { try { return await f(); } catch (e) { if (k >= tries || (e as any).code === 190 || Date.now() > stop) throw e; await nap(1500 * k); } } };
+      const list: any[] = []; let after = "";
+      const step = platform === "instagram" ? 1 : 20, most = platform === "instagram" ? 15 : 1;
+      for (let k = 0; k < most && Date.now() < stop; k++) {
+        try { const j = await again(() => graph(`${acc.page_id}/conversations`, m.token, { platform: plat, limit: String(step), fields: "id,updated_time", ...(after ? { after } : {}) }));
+          list.push(...(j.data || [])); after = (j.paging && j.paging.next && j.paging.cursors && j.paging.cursors.after) || ""; if (!after) break; }
+        catch (e) { if (!list.length) throw e; why = `list stopped at ${list.length}: ${(e as Error).message}`; break; }
+      }
+      const got = new Set<string>();
+      for (const row of list) {
+        const id = pre + row.id; const old = existing.get(id); if (got.has(id)) continue; got.add(id);
         if (old && old.meta && old.meta.updated === row.updated_time) continue;
-        let c: any; try { c = { ...(await graph(row.id, m.token, { fields: "participants,messages.limit(20){id,message,from,to,created_time,attachments}" })), id: row.id, updated_time: row.updated_time }; }
+        if (Date.now() > stop) { why = why || "ran out of time, carries on next run"; break; }
+        const open = (n: number, att: string) => graph(row.id, m.token, { fields: `participants,messages.limit(${n}){id,message,from,to,created_time${att}}` });
+        let c: any; try { c = { ...(await open(20, ",attachments").catch(() => open(8, ",attachments")).catch(() => open(5, ""))), id: row.id, updated_time: row.updated_time }; }
         catch (e) { bad++; why = (e as Error).message; if (bad > 4) break; continue; }
         const parts = ((c.participants && c.participants.data) || []) as any[]; const peer = parts.find((p) => String(p.id) !== String(selfId)) || {};
         const msgs = (((c.messages && c.messages.data) || []) as any[]).map((x) => {
@@ -101,7 +113,7 @@ async function metaSync(existing: Map<string, any>) {
         if (!old) { t.kind = "enquiry"; t.prospect_id = await matchCard(t); } else if (!old.prospect_id) { t.prospect_id = await matchCard(t); }
         await upsert("hl_inbox_threads", [t]); await upsert("hl_inbox_messages", msgs); n++;
       }
-      out[platform] = bad ? { read: n, skipped: bad, why } : n;
+      out[platform] = bad || why ? { listed: list.length, read: n, skipped: bad, why } : n;
     } catch (e) { out[platform] = { error: (e as Error).message }; }
   }
   return out;
